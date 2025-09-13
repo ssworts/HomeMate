@@ -1,10 +1,43 @@
 import React from "react";
+import Button from "../components/Button";
 
 export default function LandingPage() {
+    //switch these to redirect/routing to respective pages
+    function handleClickLogin() {
+        alert("You logged in!");
+    }
+
+    function handleClickRegister() {
+        alert("You registered!");
+    }
+
     return (
-        <div>
-        <h1>Welcome to My App</h1>
-        <p>This is the landing page.</p>
-        </div>
+        <>
+            {/* i might make this header piece a component bc many screens use it i think */}
+            <div className="landing-header">
+            <h1>HomeMate</h1>
+            <h2>Find your place. Find your people.</h2>
+            <p>All your housing needs. All in one app.</p>
+            </div>
+
+            <div className="landing-left-block">
+                <h2>Subleasing doesn't mean compromising.</h2>
+                <p>Connect with your future roommates, avoid cranky landlords, and find your dream house!</p>
+                <Button onClick={handleClickRegister}>Register Now!</Button>
+            </div>
+
+            <div className="landing-right-block">
+                <h2>All your subleasing needs, just a click away!</h2>
+                <ul>
+                    <li>Verified listings</li>
+                    <li>Filter apartment preferences</li>
+                    <li>Match with compatible roommates</li>
+                    <li>Easy communication</li>
+                </ul>
+                <p>Already have an account?</p> 
+                {/* ^ should i make this text part of a dif comp like the button */}
+                <Button onClick={handleClickLogin}>Log In!</Button>
+            </div>
+        </>
     );
 }
