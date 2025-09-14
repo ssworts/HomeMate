@@ -5,7 +5,7 @@ body {
 .landingHeader {
     /* FIGMA IS A LIAR background-color: #EC221F; */
     background-color: #EE3F3C;
-    height: 25vh;
+    height: 30vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -17,6 +17,7 @@ body {
     color: black;
     padding-top: 10px;
     padding-bottom: 5px;
+    font-weight: bold;
 }
 
 .landingHeader h2 {
@@ -31,7 +32,7 @@ body {
 
 .splitScreen {
     display: flex;
-    height: 75vh;
+    height: 70vh;
 }
 
 .leftBlock, .rightBlock {
@@ -39,12 +40,51 @@ body {
   padding: 1rem;       /* for spacing */
   background-color: white;
   height: 100%;
+  font-weight: bold;
+
+  /* center vertically and horizontally w/i blocks */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;       /* makes text inside centered */
+  padding: 2rem;            /* adjust as needed */
+  box-sizing: border-box;   /* padding won't mess width */
+  gap: 1rem; /* space them out more */
 }
 
 .leftBlock {
   margin-right: 10px; /* red “divider” space */
+  background: url("../../assets/left-image.png") center/cover no-repeat;
 }
 
 .rightBlock {
   margin-left: 10px;  /* red “divider” space */
+  background: url("../../assets/right-image.png") center/cover no-repeat;
+}
+
+.leftBlock h2,
+.rightBlock h2,
+.leftBlock p,
+.rightBlock p,
+.leftBlock ul,
+.rightBlock ul {
+  margin: 0.5rem 0; /* reset/reduce default margins */
+}
+
+.leftBlock ul,
+.rightBlock ul {
+    list-style-position: inside;  /* bullets align with text */
+    padding: 0;
+    text-align: center;           /* keeps text + bullets centered */
+}
+
+.leftBlock > *, 
+.rightBlock > * {
+  max-width: 400px;   /* keep content narrow */
+  text-align: center;
+}
+
+.loginText p {
+    font-size: 12px;
 }

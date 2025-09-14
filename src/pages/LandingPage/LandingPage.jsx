@@ -18,7 +18,7 @@ export default function LandingPage() {
             {/* i might make this header piece a component bc many screens use it i think */}
             <div className={styles.landingHeader}>
                 <div className={styles.logoName}>
-                    <img src={logo} width={50} height={50}/>
+                    <img src={logo} width={60} height={60}/>
                     <h1>HomeMate</h1>
                 </div>
             <h2>Find your place. Find your people.</h2>
@@ -26,7 +26,6 @@ export default function LandingPage() {
             </div>
 
             <div className={styles.splitScreen}>
-                {/* <div className={styles.landingLeftBlock}> */}
                 <div className={styles.leftBlock}>
                     <h2>Subleasing doesn't mean compromising.</h2>
                     <p>Connect with your future roommates, avoid cranky landlords, and find your dream house!</p>
@@ -41,9 +40,11 @@ export default function LandingPage() {
                         <li>Match with compatible roommates</li>
                         <li>Easy communication</li>
                     </ul>
-                    <p>Already have an account?</p> 
-                    {/* ^ should i make this text part of a dif comp like the button */}
-                    <Button onClick={handleClickLogin}>Log In!</Button>
+                    <div className={styles.loginText}>
+                        <p>Already have an account?</p> 
+                        {/* ^ should i make this text part of a dif comp like the button */}
+                        <Button onClick={handleClickLogin}>Log In!</Button>
+                    </div>
                 </div>
             </div>
         </>
