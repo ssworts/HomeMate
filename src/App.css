@@ -38,6 +38,7 @@
 }
 
 
+/* global font inter, can use jura below if want to */
 body {
   font-family: "Inter", sans-serif;
   font-optical-sizing: auto;
@@ -51,3 +52,25 @@ body {
   font-weight: <weight>;
   font-style: normal;
 } */
+
+/* global spacing reset */
+body, h1, h2, h3, p {
+  margin: 0;
+  padding: 0;
+}
+
+/* global box sizing reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* button + input resets */
+button {
+  font: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+input, textarea {
+  font: inherit;
+}
