@@ -1,5 +1,5 @@
 import React from "react";
-import Button from "../components/Button";
+import Button from "../../components/Button/Button";
 
 export default function LandingPage() {
     //switch these to redirect/routing to respective pages
