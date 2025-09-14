@@ -1,0 +1,26 @@
+.landingHeader {
+    /* FIGMA IS A LIAR background-color: #EC221F; */
+    background-color: #EE3F3C;
+    height: 25vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+.landingHeader p {
+    color: black;
+    padding-top: 10px;
+    padding-bottom: 5px;
+}
+
+.landingHeader h2 {
+    padding-top: 5px;
+}
+
+.logoName {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

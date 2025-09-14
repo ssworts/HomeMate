@@ -1,5 +1,7 @@
 import React from "react";
 import Button from "../../components/Button/Button";
+import styles from './LandingPage.module.css';
+import logo from '../../assets/house-icon-logo.png';
 
 export default function LandingPage() {
     //switch these to redirect/routing to respective pages
@@ -14,8 +16,11 @@ export default function LandingPage() {
     return (
         <>
             {/* i might make this header piece a component bc many screens use it i think */}
-            <div className="landing-header">
-            <h1>HomeMate</h1>
+            <div className={styles.landingHeader}>
+                <div className={styles.logoName}>
+                    <img src={logo} width={50} height={50}/>
+                    <h1>HomeMate</h1>
+                </div>
             <h2>Find your place. Find your people.</h2>
             <p>All your housing needs. All in one app.</p>
             </div>

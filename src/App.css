@@ -67,8 +67,6 @@ body, h1, h2, h3, p {
 /* button + input resets */
 button {
   font: inherit;
-  border: none;
-  background: none;
   cursor: pointer;
 }
 input, textarea {
