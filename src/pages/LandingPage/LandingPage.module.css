@@ -1,3 +1,7 @@
+body {
+    background-color: #EE3F3C;
+}
+
 .landingHeader {
     /* FIGMA IS A LIAR background-color: #EC221F; */
     background-color: #EE3F3C;
@@ -23,4 +27,24 @@
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+.splitScreen {
+    display: flex;
+    height: 75vh;
+}
+
+.leftBlock, .rightBlock {
+  flex: 1;             /* makes them equal width */
+  padding: 1rem;       /* for spacing */
+  background-color: white;
+  height: 100%;
+}
+
+.leftBlock {
+  margin-right: 10px; /* red “divider” space */
+}
+
+.rightBlock {
+  margin-left: 10px;  /* red “divider” space */
 }

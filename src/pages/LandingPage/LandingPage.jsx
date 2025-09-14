@@ -25,23 +25,26 @@ export default function LandingPage() {
             <p>All your housing needs. All in one app.</p>
             </div>
 
-            <div className="landing-left-block">
-                <h2>Subleasing doesn't mean compromising.</h2>
-                <p>Connect with your future roommates, avoid cranky landlords, and find your dream house!</p>
-                <Button onClick={handleClickRegister}>Register Now!</Button>
-            </div>
+            <div className={styles.splitScreen}>
+                {/* <div className={styles.landingLeftBlock}> */}
+                <div className={styles.leftBlock}>
+                    <h2>Subleasing doesn't mean compromising.</h2>
+                    <p>Connect with your future roommates, avoid cranky landlords, and find your dream house!</p>
+                    <Button onClick={handleClickRegister}>Register Now!</Button>
+                </div>
 
-            <div className="landing-right-block">
-                <h2>All your subleasing needs, just a click away!</h2>
-                <ul>
-                    <li>Verified listings</li>
-                    <li>Filter apartment preferences</li>
-                    <li>Match with compatible roommates</li>
-                    <li>Easy communication</li>
-                </ul>
-                <p>Already have an account?</p> 
-                {/* ^ should i make this text part of a dif comp like the button */}
-                <Button onClick={handleClickLogin}>Log In!</Button>
+                <div className={styles.rightBlock}>
+                    <h2>All your subleasing needs, just a click away!</h2>
+                    <ul>
+                        <li>Verified listings</li>
+                        <li>Filter apartment preferences</li>
+                        <li>Match with compatible roommates</li>
+                        <li>Easy communication</li>
+                    </ul>
+                    <p>Already have an account?</p> 
+                    {/* ^ should i make this text part of a dif comp like the button */}
+                    <Button onClick={handleClickLogin}>Log In!</Button>
+                </div>
             </div>
         </>
     );
