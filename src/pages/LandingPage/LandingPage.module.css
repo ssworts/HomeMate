@@ -1,0 +1,154 @@
+/* base styles - desktop */
+body {
+    background-color: #EE3F3C;
+}
+
+.landingHeader {
+    /* FIGMA IS A LIAR background-color: #EC221F; */
+    background-color: #EE3F3C;
+    height: 30vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+.landingHeader p {
+    color: black;
+    padding-top: 10px;
+    padding-bottom: 5px;
+    font-weight: bold;
+}
+
+.landingHeader h2 {
+    padding-top: 5px;
+}
+
+.logoName {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.splitScreen {
+    display: flex;
+    height: 70vh;
+}
+
+.leftBlock, .rightBlock {
+  flex: 1;             /* makes them equal width */
+  padding: 1rem;       /* for spacing */
+  background-color: white;
+  height: 100%;
+  font-weight: bold;
+
+  /* center vertically and horizontally w/i blocks */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;       /* makes text inside centered */
+  padding: 2rem;            /* adjust as needed */
+  box-sizing: border-box;   /* padding won't mess width */
+  gap: 1rem; /* space them out more */
+}
+
+.leftBlock {
+  margin-right: 10px; /* red “divider” space */
+  background: url("../../assets/left-image.png") center/cover no-repeat;
+}
+
+.rightBlock {
+  margin-left: 10px;  /* red “divider” space */
+  background: url("../../assets/right-image.png") center/cover no-repeat;
+}
+
+.leftBlock h2,
+.rightBlock h2,
+.leftBlock p,
+.rightBlock p,
+.leftBlock ul,
+.rightBlock ul {
+  margin: 0.5rem 0; /* reset/reduce default margins */
+}
+
+.leftBlock ul,
+.rightBlock ul {
+    list-style-position: inside;  /* bullets align with text */
+    padding: 0;
+    text-align: center;           /* keeps text + bullets centered */
+}
+
+.leftBlock > *, 
+.rightBlock > * {
+  max-width: 400px;   /* keep content narrow */
+  text-align: center;
+}
+
+.loginText p {
+    font-size: 12px;
+}
+
+/* mobile styles */
+@media (max-width: 768px) {
+  body, html {
+    height: 100%; /* ensure full viewport height */
+  }
+
+  .landingHeader {
+    height: 20vh;
+  }
+  .splitScreen {
+    display: flex;
+    flex-direction: column;   /* stack blocks vertically */  
+    flex: 1;            /* fill remaining space */
+    height: 80vh;       /* fills rest after header */          
+  }
+
+  .leftBlock, 
+  .rightBlock {
+      flex: 1;            /* each gets half of splitScreen */
+      margin: 0;
+      width: 100%;
+      background-size: cover;   /* ensure background image still fills */
+  }
+  
+  .rightBlock {
+    margin-top: 5px;
+  }
+
+    /* convert lists into 2x2 square of circles */
+.leftBlock ul, 
+.rightBlock ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* two columns */
+    gap: 0.75rem; /* more breathing room */
+    padding: 0; /* remove bullets */
+    list-style: none;
+    justify-items: center;
+    align-items: center;                 
+}
+
+.leftBlock ul li,
+.rightBlock ul li {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem; /* space between ✅ and text */
+    background: none; /* remove white boxes */
+    border: none;
+
+    color: black;
+    font-weight: bold;
+    text-align: center;
+    width: 150px;               /* fixed width */
+    height: 60px;               /* fixed height */
+}
+
+/* add the ✅ emoji before each item */
+  .leftBlock ul li::before,
+  .rightBlock ul li::before {
+      content: "✅";
+  }
+}
