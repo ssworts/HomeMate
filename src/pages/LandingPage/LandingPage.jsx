@@ -2,15 +2,19 @@ import React from "react";
 import Button from "../../components/Button/Button";
 import styles from './LandingPage.module.css';
 import logo from '../../assets/house-icon-logo.png';
+import { useNavigate } from "react-router-dom";
 
 export default function LandingPage() {
+    const navigate = useNavigate();
     //switch these to redirect/routing to respective pages
     function handleClickLogin() {
-        alert("You logged in!");
+        console.log('Login button clicked!');
+        navigate('/login');
     }
 
     function handleClickRegister() {
-        alert("You registered!");
+        console.log('Register button clicked!');
+        navigate('/register');
     }
 
     return (
