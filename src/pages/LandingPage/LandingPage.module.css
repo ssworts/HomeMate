@@ -1,3 +1,4 @@
+/* base styles - desktop */
 body {
     background-color: #EE3F3C;
 }
@@ -87,4 +88,67 @@ body {
 
 .loginText p {
     font-size: 12px;
+}
+
+/* mobile styles */
+@media (max-width: 768px) {
+  body, html {
+    height: 100%; /* ensure full viewport height */
+  }
+
+  .landingHeader {
+    height: 20vh;
+  }
+  .splitScreen {
+    display: flex;
+    flex-direction: column;   /* stack blocks vertically */  
+    flex: 1;            /* fill remaining space */
+    height: 80vh;       /* fills rest after header */          
+  }
+
+  .leftBlock, 
+  .rightBlock {
+      flex: 1;            /* each gets half of splitScreen */
+      margin: 0;
+      width: 100%;
+      background-size: cover;   /* ensure background image still fills */
+  }
+  
+  .rightBlock {
+    margin-top: 5px;
+  }
+
+    /* convert lists into 2x2 square of circles */
+.leftBlock ul, 
+.rightBlock ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* two columns */
+    gap: 0.75rem; /* more breathing room */
+    padding: 0; /* remove bullets */
+    list-style: none;
+    justify-items: center;
+    align-items: center;                 
+}
+
+.leftBlock ul li,
+.rightBlock ul li {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem; /* space between ✅ and text */
+    background: none; /* remove white boxes */
+    border: none;
+
+    color: black;
+    font-weight: bold;
+    text-align: center;
+    width: 150px;               /* fixed width */
+    height: 60px;               /* fixed height */
+}
+
+/* add the ✅ emoji before each item */
+  .leftBlock ul li::before,
+  .rightBlock ul li::before {
+      content: "✅";
+  }
 }
