@@ -18,7 +18,7 @@ export default function LoginForm() {
                 <input type="password" id="pw" name="pw" required/><br/>                
             </form>
             {/* separated button into sep component for styling and reuse */}
-                <SubmitButton form="login">Log In</SubmitButton>
+            <SubmitButton form="login">Log In</SubmitButton>
         </div>
     )
 }
