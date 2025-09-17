@@ -4,7 +4,6 @@ body {
 }
 
 .landingHeader {
-    /* FIGMA IS A LIAR background-color: #EC221F; */
     background-color: #EE3F3C;
     height: 30vh;
     display: flex;
