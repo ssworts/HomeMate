@@ -1,13 +1,24 @@
 import React from "react";
+import SubmitButton from "../SubmitButton/SubmitButton";
 
 export default function LoginForm() {
+    function handleSubmit(event) {
+        event.preventDefault();
+        //handle submitted data here (api call, wtv)
+        console.log("Form submitted!");
+        alert("You logged in!");
+    }
+
     return (
-        <form>
-            <label for="email">Email:</label><br/>
-            <input type="email" id="email" name="email" placeholder="ex@example.com" required/><br/>
-            <label for="pw">Password:</label><br/>
-            <input type="password" id="pw" name="pw" required/><br/>
-            <input type="submit" value="Log In"/>
-        </form>
+        <div>
+            <form id="login" onSubmit={handleSubmit}>
+                <label for="email">Email:</label><br/>
+                <input type="email" id="email" name="email" placeholder="ex@example.com" required/><br/>
+                <label for="pw">Password:</label><br/>
+                <input type="password" id="pw" name="pw" required/><br/>                
+            </form>
+            {/* separated button into sep component for styling and reuse */}
+                <SubmitButton form="login">Log In</SubmitButton>
+        </div>
     )
 }
