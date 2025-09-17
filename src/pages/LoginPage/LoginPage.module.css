@@ -24,6 +24,11 @@
     flex: 6; /* 70% screen */
     background-color: #EE3F3C;
     margin-left: 10px; /* white “divider” space */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
 }
 
 .headerL {
