@@ -1,0 +1,227 @@
+.rect
+{
+    width: 796px;
+    height: 933px;
+    border-radius: 20px;
+    box-shadow:  0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+    background: rgba(236, 34, 31, 0.87);
+    display: grid;
+    place-items: center;
+    
+}
+
+body
+{
+    /* Font should be inter for everything*/
+    /* ALSO add the home mate logo and do mobile verison*/
+    /* ALSO fix padding offset on .flex-container*/
+    font-family: 'Inter', sans-serif;
+    background-color: white;
+
+}
+
+.formContent
+{
+    display: grid;
+    place-items: center;
+}
+
+
+
+.submit
+{
+    padding: 5px;
+    width: 300px;
+    height: auto;
+    margin-top: 10px;
+    
+    border: 1px solid rgba(131, 94, 94, 1);
+    border-radius: 12px;
+    box-shadow: 0px 2px 4px 0px rgba(60, 59, 59, 0.25);
+    background: rgba(60, 59, 59, 1);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.houseImage
+{
+    width: 525px;
+    height: 933px;
+    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
+    border-radius: 20px;
+    background-image: url('../../assets/RegisterAssets/House.png');
+    background-position: center;
+    background-size: fill;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    
+}
+
+.inputRect
+{
+    padding: 5px;
+    border-radius:15px;
+    width: 500px;
+    height: auto;
+    margin-top: 20px;
+    background-color: white;
+    display: flex;
+    border-color: rgb(60, 59, 59);
+    border-width: 5px;
+    margin-bottom: 10px;
+    box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.25);
+    
+    
+}
+
+.textBoxes
+{
+   width: 100%;
+   box-sizing: border-box;
+    border: none;
+    border-radius: 15px;
+    font-size: 17px;
+   
+}
+
+
+.signUp
+{
+    text-align: left;
+    text-indent: -240;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
+    font-size: 40px;
+    font-weight: bolder;
+    margin-bottom: 0;
+}
+
+.flexContainer
+{
+    display: flex;
+    gap: 20px;
+    margin: 0 auto;
+    width: 1440px;
+    padding-left: 80px;
+}
+
+.mobileLogo
+{
+    display: none
+}
+
+.login
+{
+    color: white;
+    /*margin-top: -15px;*/
+}
+
+.icon
+{
+    width: 30px;
+}
+
+.houseImagePad
+{
+    padding-bottom: 600px;
+}
+
+input:focus, textarea:focus
+{
+    outline: none;
+}
+
+/*Mobile css */
+@media only screen and (max-width: 767px)
+{
+    .houseImage
+    {
+        display: none;
+    }
+
+
+    .rect
+    {
+        background-color: white;
+        width: 500px;
+        height: 700px;
+        box-shadow: none;
+        margin-top: -50px;
+    }
+    
+    .inputRect
+    {
+        width: 375px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .signUp
+    {
+        display: none;
+    }
+
+    .mobileLogo
+    {
+         display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .flexContainer
+    {
+        padding: 0;
+    }
+
+    body
+    {
+        overflow-x: hidden;
+    }
+    .formContent
+    {
+        margin: -100px;
+    }
+
+
+    .login
+    {
+        color: rgba(236, 34, 31, 0.87);
+        /*margin-top: -15px;*/
+        font-weight: bold;
+    }
+    .submit
+    {
+        background-color: rgba(236, 34, 31, 0.87);
+        width: 300px;
+        font-size: 17px;
+        font-weight: bolder;
+        padding: 10px;
+    }
+
+    .textBoxes
+    {
+        font-size: 20px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+
+    .icon
+    {
+        width: 40px;
+    }
+    
+
+}
+
+
+/*.textBoxes
+{
+    padding: 5px;
+    border-radius: 20px;
+    width: 500px;
+    height: auto;
+    margin-top: 20px;
+}*/
