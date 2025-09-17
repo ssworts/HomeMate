@@ -7,7 +7,7 @@ export default function LoginForm() {
             <input type="email" id="email" name="email" placeholder="ex@example.com" required/><br/>
             <label for="pw">Password:</label><br/>
             <input type="password" id="pw" name="pw" required/><br/>
-            <input type="submit" value="Submit"/>
+            <input type="submit" value="Log In"/>
         </form>
     )
 }

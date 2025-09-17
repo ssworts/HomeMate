@@ -1,5 +1,6 @@
 import React from "react";
 import LoginForm from "../../components/LoginForm/LoginForm";
+import { Link } from "react-router-dom";
 
 export default function LoginPage() {
     return (
@@ -11,8 +12,8 @@ export default function LoginPage() {
             {/* create this component: */}
             <LoginForm/> 
             {/* links that redirect to other pages */}
-            <p>Forgot your password?</p>
-            <p>Already have an account? Sign up</p>
+            <Link to="/forgot">Forgot your password?</Link> <br/>
+            <Link to="/register">Already have an account? Sign up</Link>
         </>
     )
 }
