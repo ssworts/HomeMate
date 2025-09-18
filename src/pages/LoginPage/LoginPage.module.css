@@ -35,6 +35,9 @@
     flex: 4; /* 70% screen */
     background: url("../../assets/house-keys-bkg.png") center/cover no-repeat;
     margin-right: 10px; /* white “divider” space */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .topText {

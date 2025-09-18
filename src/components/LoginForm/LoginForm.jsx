@@ -11,6 +11,7 @@ export default function LoginForm() {
 
     return (
         <div>
+            <h2>Log In</h2>
             <form id="login" onSubmit={handleSubmit}>
                 <label for="email">Email:</label><br/>
                 <input type="email" id="email" name="email" placeholder="ex@example.com" required/><br/>
