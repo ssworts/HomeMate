@@ -15,3 +15,15 @@
 .button:hover {
   background-color: rgb(60, 60, 60);
 }
+
+/* MOBILE STYLES */
+@media (max-width: 768px) {
+  .button {
+    width: 90%;
+    background-color: #EE3F3C; /* red button */
+  }
+
+  .button:hover {
+    background-color: #d32f2f; /* darker red hover */
+  }
+}

@@ -63,3 +63,40 @@
 a {
   font-size: small;
 }
+
+
+/* MOBILE STYLES */
+@media (max-width: 768px) {
+  .component {
+    height: auto; /* let content size naturally */
+    align-items: flex-start;
+    padding: 1rem;
+  }
+
+  .inner {
+    flex-direction: column; /* stack logo + form */
+    width: 100%;
+    height: auto;
+    border-radius: 0; /* remove rounded corners for edge-to-edge */
+  }
+
+  .headerL {
+    background: none; /* no image */
+    margin: 0;
+    padding: 1rem 0;
+    flex: unset; /* stop flex sizing */
+    text-align: center;
+  }
+
+  .formBlockR {
+    background: white; /* plain background */
+    margin: 0;
+    padding: 1rem 0;
+    flex: unset;
+    gap: 1rem;
+  }
+
+  .signup a {
+    color: #EE3F3C; /* red link */
+  }
+}
