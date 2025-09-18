@@ -1,0 +1,64 @@
+.component {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+}
+
+.field {
+    width: 75%;
+    margin: 0 auto; /* centers the input inside parent */
+    display: block; /* required for margin auto on inline elements */
+    font-size: small;
+}
+
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start; /* keep everything left aligned */
+}
+
+.field input {
+  width: 100%;
+  padding: 5px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border: none;
+  border-radius: 5px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+/* adding icon styling */
+  background-position: 10px center; /* center vertically */
+  background-repeat: no-repeat;
+  background-size: 20px 20px;
+  padding-left: 40px; /* leave space for icon */
+}
+
+.emailinput {
+  background-image: url("../../assets/email-icon.png");
+}
+
+.pwinput {
+  background-image: url("../../assets/lock-icon.png");
+}
+
+.field label {
+  margin-bottom: 6px; /* nice little breathing room */
+}
+
+h2 {
+    margin: 0 auto; /* centers the input inside parent */
+    display: block; /* required for margin auto on inline elements */
+}
+
+/* MOBILE STYLES */
+@media (max-width: 768px) {
+  .field {
+    width: 90%; /* expand to fill */
+  }
+
+  h2 {
+    font-size: 1.2rem; /* scale down for smaller screens */
+  }
+}
