@@ -1,13 +1,86 @@
 import React from "react";
+import { useRef } from 'react';
+import { useState } from "react";
 
 import logo from "../../assets/RegisterAssets/Logo.png";
-import email from "../../assets/RegisterAssets/email.png";
+import emailImage from "../../assets/RegisterAssets/email.png";
 import lock from "../../assets/RegisterAssets/lock.png";
 import user from "../../assets/RegisterAssets/user.png";
 import styles from './RegisterPage.module.css';
 
 
+
 export default function RegisterPage() {
+
+    /*
+    const email = useRef(null);
+    const name = useRef(null);
+    const password = useRef(null);
+    const passC = useRef(null);
+    */
+
+    const [errMessage, setErrText] = useState('');
+
+     const setPasswordsErrorMessage = () => {
+    setErrText('***Passwords do not match***');
+  };
+
+    
+
+//TODO: make sure you can't have leading or trailing spaces 
+const validateForm = (event) =>
+{
+    const email = event.target.elements.email.value;
+    const name = event.target.elements.name.value;
+    const password = event.target.elements.password.value;
+    const passC = event.target.elements.passC.value;
+
+    
+    
+    event.preventDefault();
+    /*
+const email = document.getElementById('email');
+const name = document.getElementById('name');
+const password = document.getElementById('password');
+const passC = document.getElementById('passC');
+*/
+
+let isValid = true;
+
+//if email is empty
+if(email.trim() === '')
+{
+    
+	isValid = false;
+}
+
+//if name is empty
+if(name.trim() === '')
+{
+	isValid = false;
+}
+
+//if password is empty
+if(password.trim() === '')
+{
+	isValid = false;
+}
+
+//if passwords don't match
+if(password !== passC)
+{
+    //errMessage = "Passwords do not match"
+    setPasswordsErrorMessage();
+    console.log("passwords don't match");
+isValid = false;
+}
+
+
+
+}
+
+
+
     return (
         <>
 <head>
@@ -31,7 +104,7 @@ export default function RegisterPage() {
 
 
 
-<form className={styles.formContent} action="https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/register.php" method="POST">
+<form className={styles.formContent} action="https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/register.php" method="POST" onSubmit={validateForm}>
     <h2 className={styles.signUp}>Sign Up</h2>
 
     <div className={styles.inputRect}>
@@ -42,7 +115,7 @@ export default function RegisterPage() {
     <br></br>
 
      <div className={styles.inputRect}>
-    <img src={email} className={styles.icon}></img>
+    <img src={emailImage} className={styles.icon}></img>
     <input className={styles.textBoxes} type="text" placeholder="Email" id="email" name="email" required></input>
     </div>
     
@@ -64,10 +137,12 @@ export default function RegisterPage() {
     <input className={styles.submit} type = "submit" value = "Sign Up"></input>
     <p>Already have an account?</p>
     <a className={styles.login} href="about:blank">Log In</a>
+    <p>{errMessage}</p>
 </form>
 </div>
 
 </div>
-        </>
+
+    </>
     )
 }
