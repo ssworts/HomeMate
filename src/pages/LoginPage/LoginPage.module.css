@@ -47,3 +47,19 @@
 .bottomText {
     color: #EE3F3C;
 }
+
+.forgot a {
+  color: black; /*set text color to black for all states */
+  text-decoration: none; /* remove underline for all states */
+  font-weight: bold;
+}
+
+.signup a {
+  color: white; /*set text color to black for all states */
+  text-decoration: none; /* remove underline for all states */
+  font-weight: bold;
+}
+
+a {
+  font-size: small;
+}

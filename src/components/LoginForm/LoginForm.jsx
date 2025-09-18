@@ -1,5 +1,6 @@
 import React from "react";
 import SubmitButton from "../SubmitButton/SubmitButton";
+import styles from "./LoginForm.module.css";
 
 export default function LoginForm() {
     function handleSubmit(event) {
@@ -10,7 +11,7 @@ export default function LoginForm() {
     }
 
     return (
-        <div>
+        <div className={styles.component}>
             <h2>Log In</h2>
             <form id="login" onSubmit={handleSubmit}>
                 <label for="email">Email:</label><br/>

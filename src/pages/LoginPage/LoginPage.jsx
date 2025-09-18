@@ -16,8 +16,12 @@ export default function LoginPage() {
                 <div className={styles.formBlockR}>
                     <LoginForm/> 
                     {/* links that redirect to other pages */}
-                    <Link to="/forgot" className={styles.forgot}>Forgot your password?</Link>
-                    <Link to="/register" className={styles.signup}>Already have an account? Sign up</Link>
+                    <div className={styles.forgot}>
+                        <Link to="/forgot">Forgot your password?</Link>
+                    </div>
+                    <div className={styles.signup}>
+                        <Link to="/register">Already have an account? Sign up</Link>
+                    </div>
                 </div>
             </div>
         </div>
