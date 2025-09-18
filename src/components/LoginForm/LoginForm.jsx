@@ -13,14 +13,18 @@ export default function LoginForm() {
     return (
         <div className={styles.component}>
             <h2>Log In</h2>
-            <form id="login" onSubmit={handleSubmit}>
-                <label for="email">Email:</label><br/>
-                <input type="email" id="email" name="email" placeholder="ex@example.com" required/><br/>
-                <label for="pw">Password:</label><br/>
-                <input type="password" id="pw" name="pw" required/><br/>                
+            <form id="login" className={styles.login} onSubmit={handleSubmit}>
+                <div className={styles.field}>
+                    <label for="email">Email:</label><br/>
+                    <input type="email" id="email" name="email" placeholder="ex@example.com" required/>
+                </div>
+                <div className={styles.field}>
+                    <label for="pw">Password:</label><br/>
+                    <input type="password" id="pw" name="pw" required/>    
+                </div>            
             </form>
             {/* separated button into sep component for styling and reuse */}
-            <SubmitButton form="login">Log In</SubmitButton>
+            <SubmitButton className={styles.submit} form="login">Log In</SubmitButton>
         </div>
     )
 }

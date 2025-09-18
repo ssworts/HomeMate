@@ -1,0 +1,5 @@
+.button {
+    width: 50%;
+    margin: 0 auto; /* centers the button inside parent */
+    display: block; /* required for margin auto on inline elements */
+}

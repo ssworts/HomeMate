@@ -3,8 +3,33 @@
     flex-direction: column;
     justify-content: space-between;
     gap: 20px;
+    width: 100%;
 }
 
-input {
-    width: 100%;
+.field {
+    width: 85%;
+    margin: 0 auto; /* centers the input inside parent */
+    display: block; /* required for margin auto on inline elements */
+    font-size: small;
+}
+
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start; /* keep everything left aligned */
+}
+
+.field input {
+  width: 100%;
+  max-width: 300px; /* stops them from stretching too wide */
+}
+
+.field label {
+  margin-bottom: 6px; /* nice little breathing room */
+}
+
+h2 {
+    margin: 0 auto; /* centers the input inside parent */
+    display: block; /* required for margin auto on inline elements */
 }
