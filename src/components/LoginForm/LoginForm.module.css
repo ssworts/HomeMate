@@ -7,7 +7,7 @@
 }
 
 .field {
-    width: 85%;
+    width: 75%;
     margin: 0 auto; /* centers the input inside parent */
     display: block; /* required for margin auto on inline elements */
     font-size: small;
@@ -22,7 +22,6 @@
 
 .field input {
   width: 100%;
-  max-width: 300px; /* stops them from stretching too wide */
 }
 
 .field label {
