@@ -33,7 +33,7 @@ $stmt->store_result();
 if($stmt->num_rows > 0)
 {	$stmt->close();
 	$conn->close();
-	die("<p>Error: that email is already click <a href=\"https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/register\">here</a> to go back to the register page</p>");
+	die("<p>Error: that email is already registered, click <a href=\"https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/register\">here</a> to go back to the register page</p>");
 	//Simple page to return user to register screen
 }
 
