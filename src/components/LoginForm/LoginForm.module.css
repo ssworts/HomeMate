@@ -22,6 +22,25 @@
 
 .field input {
   width: 100%;
+  padding: 5px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border: none;
+  border-radius: 5px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+/* adding icon styling */
+  background-position: 10px center; /* center vertically */
+  background-repeat: no-repeat;
+  background-size: 20px 20px;
+  padding-left: 40px; /* leave space for icon */
+}
+
+.emailinput {
+  background-image: url("../../assets/email-icon.png");
+}
+
+.pwinput {
+  background-image: url("../../assets/lock-icon.png");
 }
 
 .field label {

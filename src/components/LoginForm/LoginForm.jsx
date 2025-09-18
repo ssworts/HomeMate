@@ -16,11 +16,11 @@ export default function LoginForm() {
             <form id="login" className={styles.login} onSubmit={handleSubmit}>
                 <div className={styles.field}>
                     <label for="email">Email:</label><br/>
-                    <input type="email" id="email" name="email" placeholder="ex@example.com" required/>
+                    <input type="email" id="email" className={styles.emailinput} name="email" placeholder="ex@example.com" required/>
                 </div>
                 <div className={styles.field}>
                     <label for="pw">Password:</label><br/>
-                    <input type="password" id="pw" name="pw" required/>    
+                    <input type="password" id="pw" className={styles.pwinput} name="pw" required/>    
                 </div>            
             </form>
             {/* separated button into sep component for styling and reuse */}
