@@ -136,7 +136,7 @@ isValid = false;
     <br></br>
     <input className={styles.submit} type = "submit" value = "Sign Up"></input>
     <p>Already have an account?</p>
-    <a className={styles.login} href="about:blank">Log In</a>
+    <a className={styles.login} href="aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/login">Log In</a>
     <p>{errMessage}</p>
 </form>
 </div>
