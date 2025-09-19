@@ -7,7 +7,7 @@
     --radius: 14px;
   }
   
-  .page { background: var(--bg); min-height: 100vh; }
+  .page { background: var(--bg); min-height: 100vh; overflow-x: hidden; }
   
   /* Header */
   .header{
@@ -83,7 +83,7 @@
     gap: 18px;
   }
   @media (max-width: 960px){
-    .grid{ grid-template-columns: repeat(2, 1fr); }
+    .grid{ grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   }
   @media (max-width: 640px){
     .grid{ grid-template-columns: 1fr; }
@@ -120,3 +120,38 @@
   .title{ font-weight: 700; margin-bottom: 2px; }
   .subtitle{ color: var(--muted); }
   
+
+  /* Mobile adjustments */
+@media (max-width: 600px) {
+  .header {
+    flex-wrap: wrap;         /* allow items to wrap to next line */
+    padding: 12px 12px;
+    row-gap: 8px;            /* vertical spacing when wrapped */
+  }
+
+  .brand {
+    flex: 1 1 100%;          /* full width so it sits on its own line */
+    justify-content: center; /* center the logo + text */
+  }
+
+  .nav {
+    flex: 1 1 100%;
+    justify-content: center; /* center the links and icons below */
+    gap: 12px;               /* tighten spacing between links/icons */
+  }
+
+  .nav a,
+  .iconBtn {
+    font-size: 14px;         /* slightly smaller text/icons */
+  }
+
+
+  /* Will make logo smaller on mobile */
+  /* .brand img {
+    width: 24px;
+    height: 24px;
+  
+  .brandText {
+    font-size: 20px;
+  }   */
+}

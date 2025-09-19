@@ -42,3 +42,8 @@ html, body { background: var(--bg); }
 .feature h3 { margin:4px 0 6px; }
 
 .footer { color:#bfbfbf; text-align:center; margin:24px 0 8px; font-size:14px; }
+
+html, body {
+  overflow-x: hidden;  /* stop sideways scroll */
+  overflow-y: auto;    /* keep normal downward scroll */
+}
