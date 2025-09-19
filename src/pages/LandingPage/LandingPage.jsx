@@ -18,7 +18,7 @@ export default function LandingPage() {
     }
 
     return (
-        <>
+        <div className={styles.component}>
             {/* i might make this header piece a component bc many screens use it i think */}
             <div className={styles.landingHeader}>
                 <div className={styles.logoName}>
@@ -51,6 +51,6 @@ export default function LandingPage() {
                     </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 }
