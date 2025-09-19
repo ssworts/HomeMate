@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import SubmitButton from "../SubmitButton/SubmitButton";
 import styles from "./LoginForm.module.css";
+import { useNavigate } from "react-router-dom"; 
 
 export default function LoginForm() {
     const [formData, setFormData] = useState({
         email: "",
         password: ""
     });
+
+    const navigate = useNavigate();  
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -20,6 +23,7 @@ export default function LoginForm() {
         event.preventDefault();
         //handle submitted data here (api call, wtv)
         console.log("Form submitted with values: ", formData);
+        navigate("/home")
         alert(`You logged in! Email: ${formData.email}, Password: ${formData.password}`);
     }
 
