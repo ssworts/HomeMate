@@ -50,14 +50,12 @@
 
 .forgot a {
   color: black; /*set text color to black for all states */
-  text-decoration: none; /* remove underline for all states */
-  font-weight: bold;
+  text-decoration: underline;
 }
 
 .signup a {
-  color: white; /*set text color to black for all states */
-  text-decoration: none; /* remove underline for all states */
-  font-weight: bold;
+  color: white; /*set text color to white for all states */
+  text-decoration: underline;
 }
 
 a {

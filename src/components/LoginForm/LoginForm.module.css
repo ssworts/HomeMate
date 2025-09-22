@@ -50,6 +50,8 @@
 h2 {
     margin: 0 auto; /* centers the input inside parent */
     display: block; /* required for margin auto on inline elements */
+    font-size: 30px;
+    text-shadow: 2px 2px 4px #00000040;
 }
 
 /* MOBILE STYLES */
