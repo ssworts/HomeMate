@@ -37,7 +37,7 @@ const validateForm = (event) =>
 
     
     
-    event.preventDefault();
+    //event.preventDefault();
     /*
 const email = document.getElementById('email');
 const name = document.getElementById('name');
@@ -47,6 +47,7 @@ const passC = document.getElementById('passC');
 
 let isValid = true;
 
+/*
 //if email is empty
 if(email.trim() === '')
 {
@@ -65,17 +66,20 @@ if(password.trim() === '')
 {
 	isValid = false;
 }
+    */
 
 //if passwords don't match
 if(password !== passC)
 {
     //errMessage = "Passwords do not match"
+    isValid = false;
+      window.location.reload(false);
     setPasswordsErrorMessage();
     console.log("passwords don't match");
-isValid = false;
+
 }
 
-
+    console.log(isValid);
 
 }
 
@@ -136,7 +140,7 @@ isValid = false;
     <br></br>
     <input className={styles.submit} type = "submit" value = "Sign Up"></input>
     <p>Already have an account?</p>
-    <a className={styles.login} href="aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/login">Log In</a>
+    <a className={styles.login} href="/CSE442/2025-Fall/cse-442d/#/login">Log In</a>
     <p>{errMessage}</p>
 </form>
 </div>
