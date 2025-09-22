@@ -2,15 +2,10 @@ import React from "react";
 import Button from "../../components/Button/Button";
 import styles from './LandingPage.module.css';
 import logo from '../../assets/house-icon-logo.png';
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function LandingPage() {
     const navigate = useNavigate();
-    //switch these to redirect/routing to respective pages
-    function handleClickLogin() {
-        console.log('Login button clicked!');
-        navigate('/login');
-    }
 
     function handleClickRegister() {
         console.log('Register button clicked!');
@@ -25,29 +20,19 @@ export default function LandingPage() {
                     <img src={logo} width={60} height={60}/>
                     <h1>HomeMate</h1>
                 </div>
-            <h2>Find your place. Find your people.</h2>
-            <p>All your housing needs. All in one app.</p>
+            <h2>Find your place. <span className={styles.mobile_break}></span> Find your people.</h2>
             </div>
 
-            <div className={styles.splitScreen}>
-                <div className={styles.leftBlock}>
-                    <h2>Subleasing doesn't mean compromising.</h2>
-                    <p>Connect with your future roommates, avoid cranky landlords, and find your dream house!</p>
-                    <Button onClick={handleClickRegister}>Register Now!</Button>
-                </div>
+            <div className={styles.bottom}>
+                <div className={styles.img_overlay}></div>
+                <div className={styles.text}>
+                    <p>All your subleasing needs. All in one app.</p>
+                    <p>📸Post. 🤝Match. 🏠Move in.</p>
+                    <p> Verified listings, post filtering, roommate matching, easy chat — subleasing without the stress</p>
 
-                <div className={styles.rightBlock}>
-                    <h2>All your subleasing needs, just a click away!</h2>
-                    <ul>
-                        <li>Verified listings</li>
-                        <li>Filter apartment preferences</li>
-                        <li>Match with compatible roommates</li>
-                        <li>Easy communication</li>
-                    </ul>
-                    <div className={styles.loginText}>
-                        <p>Already have an account?</p> 
-                        {/* ^ should i make this text part of a dif comp like the button */}
-                        <Button onClick={handleClickLogin}>Log In!</Button>
+                    <div className={styles.links}>
+                        <Button onClick={handleClickRegister}>Register Now!</Button>
+                        <Link to="/login">Already have an account? Log in!</Link>
                     </div>
                 </div>
             </div>
