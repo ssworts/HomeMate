@@ -1,13 +1,19 @@
 <?php
 //----------------------
-//This file will not function unless $username & $password are filled out
-// They are left blank here on purpose
+//TODO: REMOVE ALL PII FROM THIS FILE BEFORE PUSHING ANYWHERE
 //----------------------
-$servername = "localhost";
+$servername = "localhost"; //TODO: figure out if this ever needs to be changed
 $username = "";
 $password = "";
 $db_name = "**REMOVED_DB**";
 
+
+/*
+if ($_SERVER["REQUEST_METHOD"] == "POST")
+{
+	
+}
+ */
 
 if($_SERVER["REQUEST_METHOD"] == "GET")
 {
@@ -18,6 +24,7 @@ $conn = mysqli_connect($servername, $username, $password, $db_name);
 
 if(!$conn)
 {
+	echo "bad";
 	die("Connection Failed");
 }
 
@@ -33,8 +40,7 @@ $stmt->store_result();
 if($stmt->num_rows > 0)
 {	$stmt->close();
 	$conn->close();
-	die("<p>Error: that email is already registered, click <a href=\"https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/register\">here</a> to go back to the register page</p>");
-	//Simple page to return user to register screen
+	die("<p>email already registered</p>");
 }
 
 $stmt->close();
@@ -44,8 +50,10 @@ $stmt->close();
 
 
 $name = filter_var($_POST['name'],FILTER_SANITIZE_STRING);
-$password = filter_var($_POST['password'],FILTER_SANITIZE_STRING);
+$password = filter_var($_POST['password'],FILTER_SANITIZE_STRING); //Need to validate passwords in this file too
 
+//TODO: Make sure that password hashes are under 255 chars OR update len allowed for hashes
+//in DB
 $p_hash = password_hash($password, PASSWORD_DEFAULT);
 
 
@@ -55,8 +63,7 @@ $stmt->bind_param("sss",$email,$name,$p_hash);
 
 if ($stmt->execute())
 {
-	//Redirect user to login page after account creation
-	echo "<meta http-equiv=\"refresh\" content=\"0; url=https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/HomeMate/#/login\">";
+	echo "<p>This will redirect you to the login screen in the future</p>";
 }
 else
 {
