@@ -57,7 +57,7 @@ if(email.trim() === '')
 
 //if name is empty
 if(name.trim() === '')
-{
+{gi
 	isValid = false;
 }
 
@@ -108,7 +108,7 @@ if(password !== passC)
 
 
 
-<form className={styles.formContent} action="https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/register.php" method="POST" onSubmit={validateForm}>
+<form className={styles.formContent} action="https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/register.php" method="POST">
     <h2 className={styles.signUp}>Sign Up</h2>
 
     <div className={styles.inputRect}>
