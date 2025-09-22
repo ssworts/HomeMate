@@ -6,11 +6,6 @@ import { Link, useNavigate } from "react-router-dom";
 
 export default function LandingPage() {
     const navigate = useNavigate();
-    //switch these to redirect/routing to respective pages
-    function handleClickLogin() {
-        console.log('Login button clicked!');
-        navigate('/login');
-    }
 
     function handleClickRegister() {
         console.log('Register button clicked!');
@@ -37,7 +32,7 @@ export default function LandingPage() {
 
                     <div className={styles.links}>
                         <Button onClick={handleClickRegister}>Register Now!</Button>
-                        <Link onClick={handleClickLogin}>Already have an account? Log in!</Link>
+                        <Link to="/login">Already have an account? Log in!</Link>
                     </div>
                 </div>
             </div>
