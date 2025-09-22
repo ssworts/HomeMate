@@ -1,10 +1,9 @@
 /* base styles - desktop */
-body {
+.component {
     background-color: #EE3F3C;
 }
 
 .landingHeader {
-    /* FIGMA IS A LIAR background-color: #EC221F; */
     background-color: #EE3F3C;
     height: 30vh;
     display: flex;
