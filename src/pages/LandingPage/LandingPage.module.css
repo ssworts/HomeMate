@@ -13,13 +13,6 @@ body {
     color: white;
 }
 
-.landingHeader p {
-    color: black;
-    padding-top: 10px;
-    padding-bottom: 5px;
-    font-weight: bold;
-}
-
 .landingHeader h2 {
     padding-top: 5px;
 }
@@ -30,124 +23,90 @@ body {
     align-items: center;
 }
 
-.splitScreen {
-    display: flex;
-    height: 70vh;
+.bottom {
+  /* apply background that is darkened */
+  background: url("../../assets/new-hero-image-bkg.png") center/cover no-repeat;
+  position: relative;
+  min-height: 70vh;   /* ensures it's tall enough on big screens */
+  height: auto;       /* grows naturally if content is taller */
 }
 
-.leftBlock, .rightBlock {
-  flex: 1;             /* makes them equal width */
-  padding: 1rem;       /* for spacing */
-  background-color: white;
-  height: 100%;
-  font-weight: bold;
+.img_overlay {
+    position: absolute;   /* take out of flow */
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;            /* cover the entire parent */
+    z-index: 1;
+    background-color: #7E7C7C;
+    opacity: 0.5;
+}
 
-  /* center vertically and horizontally w/i blocks */
+.text {
+  position: relative;
+  z-index: 10;
+  /* center vertically and horizontally into column */
+  height: 70vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-evenly;
   align-items: center;
   text-align: center;       /* makes text inside centered */
+  /* gap: 1rem; */
   padding: 2rem;            /* adjust as needed */
   box-sizing: border-box;   /* padding won't mess width */
-  gap: 1rem; /* space them out more */
-}
-
-.leftBlock {
-  margin-right: 10px; /* red “divider” space */
-  background: url("../../assets/left-image.png") center/cover no-repeat;
-}
-
-.rightBlock {
-  margin-left: 10px;  /* red “divider” space */
-  background: url("../../assets/right-image.png") center/cover no-repeat;
-}
-
-.leftBlock h2,
-.rightBlock h2,
-.leftBlock p,
-.rightBlock p,
-.leftBlock ul,
-.rightBlock ul {
-  margin: 0.5rem 0; /* reset/reduce default margins */
-}
-
-.leftBlock ul,
-.rightBlock ul {
-    list-style-position: inside;  /* bullets align with text */
-    padding: 0;
-    text-align: center;           /* keeps text + bullets centered */
-}
-
-.leftBlock > *, 
-.rightBlock > * {
-  max-width: 400px;   /* keep content narrow */
-  text-align: center;
+  color: white;
 }
 
 .loginText p {
     font-size: 12px;
 }
 
-/* mobile styles */
+a {
+  color: white;
+  font-size: smaller;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+}
+
+h2 {
+  text-align: center;
+  margin: 0; /* keep centered */
+  margin-top: 5px;
+}
+
+.mobile_break {
+  display: none;
+}
+
+/* MOBILE STYLE TWEAKS */
 @media (max-width: 768px) {
-  body, html {
-    height: 100%; /* ensure full viewport height */
+  .mobile_break {
+    display: block; /* forces break on mobile only*/
   }
 
-  .landingHeader {
-    height: 20vh;
-  }
-  .splitScreen {
-    display: flex;
-    flex-direction: column;   /* stack blocks vertically */  
-    flex: 1;            /* fill remaining space */
-    height: 80vh;       /* fills rest after header */          
+  .bottom {
+    min-height: 90vh; /* taller hero on mobile */
   }
 
-  .leftBlock, 
-  .rightBlock {
-      flex: 1;            /* each gets half of splitScreen */
-      margin: 0;
-      width: 100%;
-      background-size: cover;   /* ensure background image still fills */
-  }
-  
-  .rightBlock {
-    margin-top: 5px;
+  .text {
+    padding: 1.5rem 1rem;
+    gap: 1rem;
   }
 
-    /* convert lists into 2x2 square of circles */
-.leftBlock ul, 
-.rightBlock ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr; /* two columns */
-    gap: 0.75rem; /* more breathing room */
-    padding: 0; /* remove bullets */
-    list-style: none;
-    justify-items: center;
-    align-items: center;                 
-}
+  .text p {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
 
-.leftBlock ul li,
-.rightBlock ul li {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem; /* space between ✅ and text */
-    background: none; /* remove white boxes */
-    border: none;
-
-    color: black;
-    font-weight: bold;
-    text-align: center;
-    width: 150px;               /* fixed width */
-    height: 60px;               /* fixed height */
-}
-
-/* add the ✅ emoji before each item */
-  .leftBlock ul li::before,
-  .rightBlock ul li::before {
-      content: "✅";
+  .links button {
+    width: 100%;
+    max-width: 300px;
   }
 }
