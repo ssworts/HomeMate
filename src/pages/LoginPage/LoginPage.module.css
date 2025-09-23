@@ -1,0 +1,100 @@
+.component {
+    background-color: white;
+    display: flex;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+}
+
+.inner {
+  display: flex;
+  width: 90%;               /* take up 90% of width */
+  height: 90%;              /* take up 90% of height */
+  max-width: 1200px;        /* cap so it doesn’t get too wide */
+  border-radius: 20px;      /* rounded corners */
+  overflow: hidden;         /* keeps children contained */
+}
+
+.headerL, .formBlockR {
+    padding: 2rem;       /* for spacing */
+    border-radius: 20px;
+}
+
+.formBlockR {
+    flex: 6; /* 70% screen */
+    background-color: #EE3F3C;
+    margin-left: 10px; /* white “divider” space */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
+
+.headerL {
+    flex: 4; /* 70% screen */
+    background: url("../../assets/house-keys-bkg.png") center/cover no-repeat;
+    margin-right: 10px; /* white “divider” space */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.topText {
+    color: black;
+}
+
+.bottomText {
+    color: #EE3F3C;
+}
+
+.forgot a {
+  color: black; /*set text color to black for all states */
+  text-decoration: underline;
+}
+
+.signup a {
+  color: white; /*set text color to white for all states */
+  text-decoration: underline;
+}
+
+a {
+  font-size: small;
+}
+
+
+/* MOBILE STYLES */
+@media (max-width: 768px) {
+  .component {
+    height: auto; /* let content size naturally */
+    align-items: flex-start;
+    padding: 1rem;
+  }
+
+  .inner {
+    flex-direction: column; /* stack logo + form */
+    width: 100%;
+    height: auto;
+    border-radius: 0; /* remove rounded corners for edge-to-edge */
+  }
+
+  .headerL {
+    background: none; /* no image */
+    margin: 0;
+    padding: 1rem 0;
+    flex: unset; /* stop flex sizing */
+    text-align: center;
+  }
+
+  .formBlockR {
+    background: white; /* plain background */
+    margin: 0;
+    padding: 1rem 0;
+    flex: unset;
+    gap: 1rem;
+  }
+
+  .signup a {
+    color: #EE3F3C; /* red link */
+  }
+}

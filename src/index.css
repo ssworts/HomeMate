@@ -11,3 +11,39 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+:root{
+  --bg: #0b0c10;      /* page background */
+  --card: #ffffff;    /* surface panels */
+  --text: #111111;    /* main text */
+  --muted:#666666;    /* secondary text */
+  --brand:#111111;    /* accent / buttons */
+}
+
+html, body { background: var(--bg); }
+
+.container { max-width: 1040px; margin: 0 auto; padding: 24px; color: var(--text); }
+
+/* top bar / reusable nav */
+.topbar { display:flex; align-items:center; justify-content:space-between; padding: 8px 0; }
+.brand  { margin:0; color:#ffffff; font-size:clamp(20px,2.4vw,28px); }
+.nav { display:flex; gap:16px; align-items:center; }
+.nav a { color:#e6e6e6; text-decoration:none; }
+.btn { display:inline-block; padding:10px 16px; border-radius:10px; border:1px solid var(--brand); background:#fff; color:var(--brand); }
+
+/* hero + sections */
+.hero { background: var(--card); border-radius:16px; padding: 40px 28px; margin-top:18px; }
+.hero h2 { margin:0 0 8px; font-size:clamp(24px,4vw,36px); }
+.hero p  { margin:0 0 20px; color: var(--muted); }
+.cta { display:flex; gap:12px; flex-wrap:wrap; }
+
+.features { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin:24px 0; }
+.feature { background:#fff; border-radius:14px; padding:16px; }
+.feature h3 { margin:4px 0 6px; }
+
+.footer { color:#bfbfbf; text-align:center; margin:24px 0 8px; font-size:14px; }
+
+html, body {
+  overflow-x: hidden;  /* stop sideways scroll */
+  overflow-y: auto;    /* keep normal downward scroll */
+}
