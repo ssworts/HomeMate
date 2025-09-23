@@ -29,7 +29,7 @@ $conn = mysqli_connect($servername, $username, $password, $db_name);
 if(!$conn)
 {
 	$response = ['message' => 'An Error has occured (26). Please try again later'];
-echo json_encode($response);
+	echo json_encode($response);
 	exit;
 }
 
@@ -73,16 +73,20 @@ if ($stmt->execute())
     mysqli_close($conn);
     $response = ['message' => 'OK'];
     echo json_encode($response);
+	exit;
 	//header("Location: https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/login");
 }
 else
 {
+	$stmt->close();
+	mysqli_close($conn);
 	$response = ['message' => 'An Error has occured (28). Please try again later'];
     echo json_encode($response);
+	exit;
 }
 
-$stmt->close();
-mysqli_close($conn);
+//$stmt->close();
+//mysqli_close($conn);
 
 
 
