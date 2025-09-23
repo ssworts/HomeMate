@@ -1,37 +1,50 @@
 <?php
-//----------------------
-//TODO: REMOVE ALL PII FROM THIS FILE BEFORE PUSHING ANYWHERE
-//----------------------
-$servername = "localhost"; //TODO: figure out if this ever needs to be changed
+//Error CODES:
+// 26: could not connect to the db
+// 28: failed to add user to db
+
+header("Content-Type: application/json");
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type");
+
+//Login info for db
+$servername = "localhost";
 $username = "";
 $password = "";
 $db_name = "**REMOVED_DB**";
 
 
-/*
-if ($_SERVER["REQUEST_METHOD"] == "POST")
-{
-	
-}
- */
 
-if($_SERVER["REQUEST_METHOD"] == "GET")
-{
-	die("You can't GET request this page");
+// Check if a POST request was made
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405); // Method Not Allowed
+    echo json_encode(['message' => 'Method Not Allowed']);
+    exit;
 }
 
+//Create DB connection
 $conn = mysqli_connect($servername, $username, $password, $db_name);
 
 if(!$conn)
 {
-	echo "bad";
-	die("Connection Failed");
+	$response = ['message' => 'An Error has occured (26). Please try again later'];
+echo json_encode($response);
+	exit;
 }
 
 
-//Read email from form and validate that it's not in already in the database
-$email = filter_var($_POST['email'],FILTER_SANITIZE_EMAIL);
 
+// Access the form fields directly from the $_POST array
+$email = filter_var($_POST['email'], FILTER_VALIDATE_EMAIL);
+$name = filter_var($_POST['name'],FILTER_SANITIZE_STRING);
+$password = filter_var($_POST['password'],FILTER_SANITIZE_STRING);
+
+//Hash password
+$p_hash = password_hash($password, PASSWORD_DEFAULT);
+
+
+//check if email is already registered
 $stmt = $conn->prepare("SELECT 1 FROM users WHERE email = ?");
 $stmt->bind_param("s",$email);
 $stmt->execute();
@@ -40,37 +53,45 @@ $stmt->store_result();
 if($stmt->num_rows > 0)
 {	$stmt->close();
 	$conn->close();
-	die("<p>email already registered</p>");
+    $response = ['message' => 'email already registered'];
+    echo json_encode($response);
+	exit;
 }
 
 $stmt->close();
 
 
-
-
-
-$name = filter_var($_POST['name'],FILTER_SANITIZE_STRING);
-$password = filter_var($_POST['password'],FILTER_SANITIZE_STRING); //Need to validate passwords in this file too
-
-//TODO: Make sure that password hashes are under 255 chars OR update len allowed for hashes
-//in DB
-$p_hash = password_hash($password, PASSWORD_DEFAULT);
-
-
-
+//register user into db
 $stmt = $conn->prepare("INSERT INTO users (email,name,password_hash) VALUES (?,?,?)");
 $stmt->bind_param("sss",$email,$name,$p_hash);
 
+//if user is registered we redirect to login screen
 if ($stmt->execute())
 {
-	echo "<p>This will redirect you to the login screen in the future</p>";
+    
+    $stmt->close();
+    mysqli_close($conn);
+    $response = ['message' => 'OK'];
+    echo json_encode($response);
+	//header("Location: https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/login");
 }
 else
 {
-	echo "error";
+	$response = ['message' => 'An Error has occured (28). Please try again later'];
+    echo json_encode($response);
 }
 
 $stmt->close();
 mysqli_close($conn);
+
+
+
+//TODO: Just read from the DB and send the email already registered or an OK
+//Then everything should be fine
+
+// For demonstration, let's assume registration is successful
+//$response = ['message' => 'email already registered'];
+//echo json_encode($response);
+
 
 ?>
