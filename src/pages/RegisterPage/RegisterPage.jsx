@@ -94,7 +94,7 @@ const handleSubmit = async (e) => {
         formDataToSend.append('passC', formData.confirmPassword); // Match the 'name' attribute in your original HTML form
 
         try {
-            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/aaron/test.php", {
+            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/register.php", {
                 method: "POST",
                 // IMPORTANT: Do NOT set the 'Content-Type' header.
                 // The browser will automatically set it to 'application/x-www-form-urlencoded'
@@ -129,7 +129,7 @@ const handleSubmit = async (e) => {
                 setMsg({ type: "error", text: result.message});
             }
         } catch (error) {
-            console.error("Error submitting form:", error);
+            console.error("Error submitting form:");
             //setErrMessage("An unexpected error occurred. Please try again later.");
             //setShowPopup(true);
             setMsg({ type: "error", text: "An unexpected error occurred. Please try again later" });
