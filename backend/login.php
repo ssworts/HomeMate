@@ -72,9 +72,21 @@ if (!password_verify($password, $user['password_hash'])) {
     ]);
     exit;
 }
+
 //if we got to here, success
+// generate secure token
+$token = bin2hex(random_bytes(32));
+$expiry = date("Y-m-d H:i:s", strtotime("+1 hour"));
+// hash before storing
+$token_hash = password_hash($token, PASSWORD_DEFAULT);
+
+$stmt = $pdo->prepare("UPDATE users SET auth_token_hash = ?, token_expires = ? WHERE email = ?");
+$stmt->execute([$token_hash, $expiry, $email]);
+
+// send the raw token to the frontend (so they can include it in requests)
 echo json_encode([
     "success" => true,
-    "message" => "Login successful"
+    "message" => "Login successful",
+    "token" => $token
 ]);
 ?>

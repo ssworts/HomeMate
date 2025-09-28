@@ -34,6 +34,7 @@ export default function LoginForm() {
             });
 
             const data = await response.json(); // parse backend JSON
+            localStorage.setItem("authToken", data.token); //save token to localstorage
 
             if (data.success) {
                 // ✅ login ok
