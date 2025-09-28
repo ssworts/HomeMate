@@ -1,4 +1,7 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1); //remove later
+
 //logging into the database
 $host = "localhost";
 $db   = "**REMOVED_DB**";
@@ -12,7 +15,6 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, // nice array format
     ]);
     // If we get here, connection succeeded
-    echo "Connected to DB!";
 } catch (PDOException $e) {
     // If something fails (like wrong password/db doesn’t exist)
     die("DB connection failed: " . $e->getMessage());
@@ -49,4 +51,30 @@ if (!isset($email) || trim($email) === "") {
     ]);
     exit;
 }
+
+//query the db safely using prepared statement
+$stmt = $pdo->prepare("SELECT password_hash FROM users WHERE email = ?");
+$stmt->execute([$email]);
+$user = $stmt->fetch();
+//checking if user exists in db
+if (!$user) {
+    echo json_encode([
+        "success" => false,
+        "message" => "Email not found"
+    ]);
+    exit;
+}
+//checking if hashed pw matches
+if (!password_verify($password, $user['password_hash'])) {
+    echo json_encode([
+        "success" => false,
+        "message" => "Incorrect Password"
+    ]);
+    exit;
+}
+//if we got to here, success
+echo json_encode([
+    "success" => true,
+    "message" => "Login successful"
+]);
 ?>
