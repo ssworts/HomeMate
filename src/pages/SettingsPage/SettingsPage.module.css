@@ -148,3 +148,20 @@
   :global(.input-group label),
   :global(.input-group input) { font-size: 18px; }
 }
+.confirmBtn {
+  background: var(--nav-bg); /* same red as navbar */
+  color: var(--nav-text);   /* white text */
+  border: none;
+  border-radius: 8px;
+  padding: 12px 28px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 35px auto 0;   /* auto centers horizontally */
+  display: block;        /* required for margin auto centering */
+  width: fit-content;    /* button only as wide as content */
+}
+
+.confirmBtn:hover {
+  opacity: 0.9;
+}

@@ -37,8 +37,8 @@ export default function SettingsPage() {
         </div>
 
         <nav className={styles.nav}>
-          <a href="/#/" className={styles.link}>Homepage</a>
-          <a href="/#/settings" className={styles.link}>Settings</a>
+          <a href="#/" className={styles.link}>Homepage</a>
+          <a href="#/settings" className={styles.link}>Settings</a>
           <img alt="Add listing" height="28" width="28" src={plus_icon} />
           <img alt="Messages"   height="28" width="28" src={message_icon} />
         </nav>
@@ -68,8 +68,10 @@ export default function SettingsPage() {
         </div>
 
         <InputField label="Change Email" type="email" placeholder="example@example.com" />
-        <InputField label="Change Password" type="password" placeholder="New Password Here" />
-        <InputField label="Confirm Password" type="password" placeholder="Confirm Password Here" />
+<InputField label="Change Password" type="password" placeholder="New Password Here" />
+<InputField label="Confirm Password" type="password" placeholder="Confirm Password Here" />
+
+<button className={styles.confirmBtn}>Confirm Changes</button>
       </main>
     </div>
   );
