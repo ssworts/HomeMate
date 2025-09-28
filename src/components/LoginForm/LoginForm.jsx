@@ -31,7 +31,8 @@ export default function LoginForm() {
                     <label htmlFor="email">Email:</label><br/>
                     <input type="email" id="email" className={styles.emailinput} 
                         value={formData.email} onChange={handleChange} name="email" 
-                        placeholder="ex@example.com" autocomplete="email" required/>
+                        placeholder="ex@example.com" autocomplete="email" required
+                        pattern="^[^@\s]+@[^@\s]+\.(com|edu)$"/>
                 </div>
                 <div className={styles.field}>
                     <label htmlFor="pw">Password:</label><br/>
