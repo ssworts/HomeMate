@@ -27,7 +27,7 @@ export default function LoginForm() {
         event.preventDefault();
 
         try {
-            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/jen/login.php", {
+            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/login.php", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData)

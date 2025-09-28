@@ -1,7 +1,4 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1); //remove later
-
 //logging into the database
 $host = "localhost";
 $db   = "**REMOVED_DB**";
