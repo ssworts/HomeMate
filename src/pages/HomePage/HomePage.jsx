@@ -37,8 +37,8 @@ export default function HomePage() {
         </div>
 
         <nav className={styles.nav}>
-          <a href="/#/" className={styles.link}>Homepage</a>
-          <a href="/#/settings" className={styles.link}>Settings</a>
+          <a href="#/" className={styles.link}>Homepage</a>
+          <a href="#/settings" className={styles.link}>Settings</a>
           <img alt="Add listing" height="28" width="28" src={plus_icon}></img>
           <img alt="Add listing" height="28" width="28" src={message_icon}></img>
         </nav>
