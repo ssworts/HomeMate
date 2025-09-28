@@ -8,6 +8,7 @@ export default function LoginForm() {
         email: "",
         password: ""
     });
+    const [showError, setShowError] = useState(false);
 
     const navigate = useNavigate();  
 
@@ -17,17 +18,36 @@ export default function LoginForm() {
             ...prev,
             [name]: value
         }));
+        setShowError(false);  // clear error when typing again
     };
 
-    function handleSubmit(event) {
-        event.preventDefault();
-        //handle submitted data here (api call, wtv)
+    async function handleSubmit(event) {
+        //handle submitted data here (api call, redirect, etc)
         console.log("Form submitted with values: ", formData);
-        fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/jen/login.php", 
-            { method: "POST", body: JSON.stringify(formData), 
-                headers: { "Content-Type": "application/json" } })
-        //navigate("/home") - ONLY IF CREDENTIALS MATCH - extra check here
-    }
+        event.preventDefault();
+
+        try {
+            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/jen/login.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(formData)
+            });
+
+            const data = await response.json(); // parse backend JSON
+
+            if (data.success) {
+                // ✅ login ok
+                console.log("login successful")
+                navigate("/home");
+            } else {
+                // ❌ login failed
+                setShowError(true);
+            }
+        } catch (err) {
+            console.error("Error:", err);
+            alert("Something went wrong. Please try again.");
+        }
+}
 
     return (
         <div className={styles.component}>
@@ -49,6 +69,9 @@ export default function LoginForm() {
             </form>
             {/* separated button into sep component for styling and reuse */}
             <SubmitButton className={styles.submit} form="login">Log In</SubmitButton>
+            {showError && (
+                <p className={styles.error}>Invalid email or password</p>
+            )}
         </div>
     )
 }
