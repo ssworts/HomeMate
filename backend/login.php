@@ -19,8 +19,34 @@ try {
 }
 
 $json = file_get_contents('php://input');
-$data = json_decode($json);
-echo $data->email;
-echo "\n";
-echo $data->password;
+$data = json_decode($json, true); //as strings
+$email =  $data["email"] ?? "";
+$password = $data["password"] ?? "";
+
+//validate email input
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) { 
+    echo json_encode([
+        "success" => false,
+        "message" => "Invalid email format"
+    ]);
+    exit; // stop script here
+}
+
+//checks for missing input
+if (!isset($password) || trim($password) === "") {
+    // password is missing
+    echo json_encode([
+        "success" => false,
+        "message" => "Password is required"
+    ]);
+    exit;
+}
+if (!isset($email) || trim($email) === "") {
+    // email is missing
+    echo json_encode([
+        "success" => false,
+        "message" => "Email is required"
+    ]);
+    exit;
+}
 ?>
