@@ -2,7 +2,7 @@
   "name": "f25-ctrl-c-ctrl-v",
   "version": "0.1.0",
   "private": true,
-  "homepage": "/CSE442/2025-Fall/cse-442d/",
+  "homepage": "/CSE442/2025-Fall/cse-442d/jen",
   "dependencies": {
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.8.0",
