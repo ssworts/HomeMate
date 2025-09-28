@@ -1,9 +1,9 @@
 <?php
+//logging into the database
 $host = "localhost";
 $db   = "**REMOVED_DB**";
 $user = **REMOVED_USER**;
 $pass = **REMOVED_PASS**;
-
 
 try {
     $dsn = "mysql:host=$host;dbname=$db;charset=utf8mb4";
@@ -17,4 +17,10 @@ try {
     // If something fails (like wrong password/db doesn’t exist)
     die("DB connection failed: " . $e->getMessage());
 }
+
+$json = file_get_contents('php://input');
+$data = json_decode($json);
+echo $data->email;
+echo "\n";
+echo $data->password;
 ?>

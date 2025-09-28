@@ -23,8 +23,10 @@ export default function LoginForm() {
         event.preventDefault();
         //handle submitted data here (api call, wtv)
         console.log("Form submitted with values: ", formData);
-        navigate("/home")
-        alert(`You logged in! Email: ${formData.email}, Password: ${formData.password}`);
+        fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/jen/login.php", 
+            { method: "POST", body: JSON.stringify(formData), 
+                headers: { "Content-Type": "application/json" } })
+        //navigate("/home") - ONLY IF CREDENTIALS MATCH - extra check here
     }
 
     return (
