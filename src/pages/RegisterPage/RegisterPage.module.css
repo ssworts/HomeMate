@@ -1,288 +1,100 @@
-.rect
-{
-   padding: 10% 40px;
-  margin: 10px; /* Adds some spacing between the divs */
-  background-color: rgba(236, 34, 31, 0.87);
-  border-radius: 20px;
-  width: 50%;
-  max-width: 700px;
-    
-}
-
-body
-{
-    /* Font should be inter for everything*/
-    /* ALSO add the home mate logo and do mobile verison*/
-    /* ALSO fix padding offset on .flex-container*/
-    font-family: 'Inter', sans-serif;
-    background-color: white;
-
-}
-
-.formContent
-{
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 100%;
-}
-
-.Logo
-{
-   /*background-color: aqua;*/
-   width: 100%;
-   height: auto;
-   padding-left: 10px;
-   padding-right: 10px;
-}
-
-.errorMessage
-{
-    background-color: rgb(255, 183, 189);
-    border-radius: 15px;
-    width: 60%;
-    font-size: 17px;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    text-align: center;
-}
-
-.noDisp
-{
-    display: none;
-}
-
-
-
-.submit
-{
-    padding: 5px;
-    width: 50%;
-    height: auto;
-    margin-top: 10px;
-    
-    border: 1px solid rgba(131, 94, 94, 1);
-    border-radius: 12px;
-    box-shadow: 0px 2px 4px 0px rgba(60, 59, 59, 0.25);
-    background: rgba(60, 59, 59, 1);
-    color: white;
-    font-size: 17px;
-    font-weight: bold;
-}
-
-/*Add some kind of padding to get the HomeMate logo
-the right spot*/
-.houseImage
-{
-     padding-top: 10%;
-     padding-bottom: 10%;
-  margin: 10px; /* Adds some spacing between the divs */
-  /*border: 1px solid blue;*/
-  height: 75%;
-
-  background-image: url('../../assets/RegisterAssets/House.png');
-    background-position: center;
-    background-size: contain;
-    background-repeat: no-repeat;
-    
-}
-
-.inputRect
-{
-    padding: 5px;
-    border-radius:15px;
-    width: 75%;
-    height: auto;
-    margin-top: 20px;
+.component {
     background-color: white;
     display: flex;
-    border-color: rgb(60, 59, 59);
-    border-width: 5px;
-    margin-bottom: 10px;
-    box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.25);
-    
-    
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
 }
 
-.textBoxes
-{
-   width: 100%;
-   box-sizing: border-box;
-    border: none;
-    border-radius: 15px;
-    font-size: 17px;
-   
+.inner {
+  display: flex;
+  width: 90%;               /* take up 90% of width */
+  height: 90%;              /* take up 90% of height */
+  max-width: 1200px;        /* cap so it doesn’t get too wide */
+  border-radius: 20px;      /* rounded corners */
+  overflow: hidden;         /* keeps children contained */
 }
 
-
-.signUp
-{
-    text-align: center;
-     /*NEED TO REMOVE THIS INDENT*/
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
-    font-size: 40px;
-    font-weight: bolder;
-    margin-bottom: 0;
-}
-
-.flexContainer
-{
-    display: flex; /* Makes the container a flex container */
-  justify-content: center; /* Centers the items horizontally */
-  align-items: center; /* Centers the items vertically */
-  min-height: 100vh; /* Ensures the container takes full viewport height for vertical centering */
-  width: 100%; /* Ensures the container takes full viewport width */
-}
-
-.mobileLogo
-{
-    display: none
-}
-
-.login
-{
-    color: white;
-    /*margin-top: -15px;*/
-}
-
-.icon
-{
-    width: 30px;
-}
-
-input:focus, textarea:focus
-{
-    outline: none;
-}
-
-.alertSuccess,.alertError{
-  margin:14px auto 0; max-width:480px; border-radius:10px; padding:10px 12px; font-size:13px; text-align:left;
-}
-.alertSuccess{ background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
-.alertError{ background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
-
-/*Mobile css */
-@media only screen and (max-width: 767px)
-{
-
-    /*
-    .mobileLogo
-    {
-        display: none;
-    }
-        */
-
-    .houseImage
-    {
-        display: none;
-    }
-
-  
-
-    .rect
-    {
-        background-color: white;
-        width: 100%;
-        height: 100%;
-        box-shadow: none;
-         box-sizing: border-box; 
-         padding: 0;
-       /* background-color: aliceblue; */
-        /*margin-top: -50px;*/
-    }
-    
-    .inputRect
-    {
-        width: 75%;
-        padding-top: 10px;
-        padding-bottom: 10px;
-    }
-
-    .signUp
-    {
-        display: none;
-    }
-
-    
-    
-    .mobileLogo
-    {
-        display: block;
-        /*
-         display: flex;
-        margin-left: 18%;
-        */
-        
-    }
-
-        
-
-    .flexContainer
-    {
-         padding: 0;
-        /* Add this to prevent any unintended padding or margin on the container */
-        box-sizing: border-box;
-        align-items: center;
-        justify-content: center;
-    }
-
-    html
-    {
-        height: 100%;
-        width: 100%;
-    }
-
-    body
-    {
-        height: 100%;
-        width: 100%;
-       box-sizing: border-box;
-        overflow-x: hidden;
-
-       /*
-        display: flex;
-        /*align-items: center;
-        justify-items: center;
-        */
-    }
-
-
-    .login
-    {
-        color: rgba(236, 34, 31, 0.87);
-        /*margin-top: -15px;*/
-        font-weight: bold;
-    }
-    .submit
-    {
-        background-color: rgba(236, 34, 31, 0.87);
-        width: 75%;
-        font-size: 17px;
-        font-weight: bolder;
-        padding: 10px;
-    }
-
-    .textBoxes
-    {
-        font-size: 20px;
-        padding-top: 5px;
-        padding-bottom: 5px;
-    }
-
-    .icon
-    {
-        width: 40px;
-    }
-    
-
-}
-
-
-/*.textBoxes
-{
-    padding: 5px;
+.headerL, .formBlockR {
+    padding: 2rem;       /* for spacing */
     border-radius: 20px;
-    width: 500px;
+}
+
+.formBlockR {
+    flex: 6; /* 70% screen */
+    background-color: #EE3F3C;
+    margin-left: 10px; /* white “divider” space */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
+
+.headerL {
+    flex: 4; /* 70% screen */
+    background: url("../../assets/house-keys-bkg.png") center/cover no-repeat;
+    margin-right: 10px; /* white “divider” space */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.topText {
+    color: black;
+}
+
+.bottomText {
+    color: #EE3F3C;
+}
+
+.forgot a {
+  color: black; /*set text color to black for all states */
+  text-decoration: underline;
+}
+
+.signup a {
+  color: white; /*set text color to white for all states */
+  text-decoration: underline;
+}
+
+a {
+  font-size: small;
+}
+
+
+/* MOBILE STYLES */
+@media (max-width: 768px) {
+  .component {
+    height: auto; /* let content size naturally */
+    align-items: flex-start;
+    padding: 1rem;
+  }
+
+  .inner {
+    flex-direction: column; /* stack logo + form */
+    width: 100%;
     height: auto;
-    margin-top: 20px;
-}*/
+    border-radius: 0; /* remove rounded corners for edge-to-edge */
+  }
+
+  .headerL {
+    background: none; /* no image */
+    margin: 0;
+    padding: 1rem 0;
+    flex: unset; /* stop flex sizing */
+    text-align: center;
+  }
+
+  .formBlockR {
+    background: white; /* plain background */
+    margin: 0;
+    padding: 1rem 0;
+    flex: unset;
+    gap: 1rem;
+  }
+
+  .signup a {
+    color: #EE3F3C; /* red link */
+  }
+}
