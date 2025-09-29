@@ -1,8 +1,6 @@
 .rect
 {
-   padding: 40px;
-   padding-top: 30px;
-   padding-bottom: 30px;
+   padding: 10% 40px;
   margin: 10px; /* Adds some spacing between the divs */
   background-color: rgba(236, 34, 31, 0.87);
   border-radius: 20px;
@@ -144,7 +142,7 @@ the right spot*/
 .login
 {
     color: white;
-    margin-top: -15px;
+    /*margin-top: -15px;*/
 }
 
 .icon
