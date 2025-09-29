@@ -23,7 +23,7 @@ $email =  $data["email"] ?? "";
 $password = $data["password"] ?? "";
 
 //validate email input
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) { 
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     echo json_encode([
         "success" => false,
         "message" => "Invalid email format"
@@ -81,9 +81,17 @@ $stmt = $pdo->prepare("UPDATE users SET auth_token_hash = ?, token_expires = ? W
 $stmt->execute([$token_hash, $expiry, $email]);
 
 // send the raw token to the frontend (so they can include it in requests)
-echo json_encode([
-    "success" => true,
-    "message" => "Login successful",
-    "token" => $token
-]);
+setcookie(
+    "auth_token",
+    $token,
+    [
+        "expires" => time() + 60 * 60 * 24 * 7, // 7 days
+        "path" => "/",
+        "secure" => true, // only over HTTPS
+        "httponly" => true, // JS cannot access it
+        "samesite" => "Strict" // or "Lax" depending on your app
+    ]
+);
+
+echo json_encode(["success" => true]);
 ?>

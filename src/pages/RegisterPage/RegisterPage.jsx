@@ -94,7 +94,7 @@ const handleSubmit = async (e) => {
         formDataToSend.append('passC', formData.confirmPassword); // Match the 'name' attribute in your original HTML form
 
         try {
-            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/register.php", {
+            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/shane/backend/register.php", {
                 method: "POST",
                 // IMPORTANT: Do NOT set the 'Content-Type' header.
                 // The browser will automatically set it to 'application/x-www-form-urlencoded'

@@ -1,0 +1,78 @@
+import React, { useRef } from "react";
+import InputField from "../../components/InputField";
+import styles from "./SettingsPage.module.css";
+
+/* Assets (match your project’s filenames) */
+import logo from "../../assets/house-icon-logo.png";
+import plus_icon from "../../assets/plus_icon.png";
+import message_icon from "../../assets/message_icon.png";
+import pfp_default from "../../assets/pfp_default.png";
+
+export default function SettingsPage() {
+    const fileInputRef = useRef(null);
+
+    const handleChangePhotoClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handlePhotoSelected = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        // TODO: hook backend upload here:
+        // const formData = new FormData();
+        // formData.append("photo", file);
+        // await fetch("/api/profile/photo", { method: "POST", body: formData });
+
+        console.log("Selected profile photo:", file.name);
+    };
+
+    return (
+        <div className={styles.page}>
+            {/* NAVBAR (self-contained; no imports from HomePage) */}
+            <header className={styles.header}>
+                <div className={styles.brand}>
+                    <img src={logo} alt="HomeMate logo" width="40" height="40" />
+                    <span className={styles.brandText}>HomeMate</span>
+                </div>
+
+                <nav className={styles.nav}>
+                    <a href="#/" className={styles.link}>Homepage</a>
+                    <a href="#/settings" className={styles.link}>Settings</a>
+                    <img alt="Add listing" height="28" width="28" src={plus_icon} />
+                    <img alt="Messages"   height="28" width="28" src={message_icon} />
+                </nav>
+            </header>
+
+            {/* SETTINGS CONTENT */}
+            <main className={styles.container}>
+                <div className={styles.profilePhoto}>
+                    <img src={pfp_default} alt="Profile" className={styles.profileImg} />
+
+                    {/* Clickable text that opens a hidden file input */}
+                    <button
+                        type="button"
+                        className={styles.changeLink}
+                        onClick={handleChangePhotoClick}
+                    >
+                        Change Profile Photo
+                    </button>
+
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className={styles.hiddenInput}
+                        onChange={handlePhotoSelected}
+                    />
+                </div>
+
+                <InputField label="Change Email" type="email" placeholder="example@example.com" />
+                <InputField label="Change Password" type="password" placeholder="New Password Here" />
+                <InputField label="Confirm Password" type="password" placeholder="Confirm Password Here" />
+
+                <button className={styles.confirmBtn}>Confirm Changes</button>
+            </main>
+        </div>
+    );
+}
