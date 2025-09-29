@@ -1,5 +1,4 @@
 import React, { useRef } from "react";
-import InputField from "../../components/InputField";
 import styles from "./SettingsPage.module.css";
 
 /* Assets (match your project’s filenames) */
@@ -18,12 +17,7 @@ export default function SettingsPage() {
     const handlePhotoSelected = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-
-        // TODO: hook backend upload here:
-        // const formData = new FormData();
-        // formData.append("photo", file);
-        // await fetch("/api/profile/photo", { method: "POST", body: formData });
-
+        // TODO: hook backend upload here
         console.log("Selected profile photo:", file.name);
     };
 
@@ -40,7 +34,7 @@ export default function SettingsPage() {
                     <a href="#/home" className={styles.link}>Homepage</a>
                     <a href="#/settings" className={styles.link}>Settings</a>
                     <img alt="Add listing" height="28" width="28" src={plus_icon} />
-                    <img alt="Messages"   height="28" width="28" src={message_icon} />
+                    <img alt="Messages" height="28" width="28" src={message_icon} />
                 </nav>
             </header>
 
@@ -67,9 +61,21 @@ export default function SettingsPage() {
                     />
                 </div>
 
-                <InputField label="Change Email" type="email" placeholder="example@example.com" />
-                <InputField label="Change Password" type="password" placeholder="New Password Here" />
-                <InputField label="Confirm Password" type="password" placeholder="Confirm Password Here" />
+                {/* Inlined inputs (replacing <InputField />) */}
+                <div className="input-group">
+                    <label>Change Email</label>
+                    <input type="email" placeholder="example@example.com" />
+                </div>
+
+                <div className="input-group">
+                    <label>Change Password</label>
+                    <input type="password" placeholder="New Password Here" />
+                </div>
+
+                <div className="input-group">
+                    <label>Confirm Password</label>
+                    <input type="password" placeholder="Confirm Password Here" />
+                </div>
 
                 <button className={styles.confirmBtn}>Confirm Changes</button>
             </main>
