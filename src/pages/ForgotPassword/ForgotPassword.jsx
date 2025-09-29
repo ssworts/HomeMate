@@ -1,51 +1,57 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import styles from "./ForgotPassword.module.css";
-
-// assets
 import logo from "../../assets/house-icon-red.png";
-import bgImg from "../../assets/citystrip.png"; // ⟵ your exported strip
+import bgImg from "../../assets/citystrip.png";
+
+const BASE = "/CSE442/2025-Fall/cse-442d/";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [msg, setMsg] = useState({ type: "", text: "" });
+  const [sendOk, setSendOk] = useState(false);   // <- enable "I have a code" only after success
+  const navigate = useNavigate();
 
-  const isValid =
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length === 0;
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-  const onSubmit = async (e) => {
+  async function onSubmit(e) {
     e.preventDefault();
     setTouched(true);
-
-    if (!email || !isValid) {
+    setSendOk(false);
+    if (!validEmail) {
       setMsg({ type: "error", text: "Please enter a valid email address." });
       return;
     }
-
     try {
       setSubmitting(true);
       setMsg({ type: "", text: "" });
 
-      // TODO: call your real API here
-      await new Promise((r) => setTimeout(r, 700));
-
-      setMsg({
-        type: "success",
-        text:
-          "If an account exists for that email, a recovery code has been sent.",
+      const res = await fetch(`${BASE}/forgot_password/request.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
       });
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data?.ok) {
+        setMsg({ type: "success", text: data.message || "OTP has been sent to your email." });
+        setSendOk(true);
+      } else {
+        setMsg({ type: "error", text: data?.error || "Something went wrong." });
+        setSendOk(false);
+      }
     } catch {
       setMsg({ type: "error", text: "Something went wrong. Please try again." });
+      setSendOk(false);
     } finally {
       setSubmitting(false);
     }
-  };
+  }
 
   return (
     <div className={styles.page}>
-      {/* Top header with logo + brand */}
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <img src={logo} alt="HomeMate logo" className={styles.headerLogo} />
@@ -53,7 +59,6 @@ export default function ForgotPassword() {
         </div>
       </header>
 
-      {/* Red hero band */}
       <section className={styles.hero}>
         <div className={styles.center}>
           <h1 className={styles.title}>
@@ -65,28 +70,22 @@ export default function ForgotPassword() {
           </p>
 
           <form onSubmit={onSubmit} noValidate className={styles.form}>
-            <label htmlFor="email" className={styles.label}>
-              Email*
-            </label>
+            <label htmlFor="email" className={styles.label}>Email*</label>
             <input
               id="email"
               type="email"
               placeholder="example@example.com"
               className={[
                 styles.input,
-                touched && (!email || !isValid) ? styles.inputError : "",
+                touched && !validEmail ? styles.inputError : "",
               ].join(" ")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onBlur={() => setTouched(true)}
-              aria-invalid={touched && (!email || !isValid)}
+              aria-invalid={touched && !validEmail}
             />
 
-            <button
-              type="submit"
-              className={styles.primaryBtn}
-              disabled={submitting}
-            >
+            <button className={styles.primaryBtn} disabled={submitting}>
               {submitting ? "Sending..." : "Continue"}
             </button>
           </form>
@@ -101,9 +100,21 @@ export default function ForgotPassword() {
               {msg.text}
             </div>
           )}
+
+          {/* Proceed button only after a successful send */}
+          <div style={{ maxWidth: 480, margin: "16px auto 0" }}>
+            <button
+              className={styles.primaryBtn}
+              style={{ background: "#1f2937" }}
+              disabled={!sendOk}
+              onClick={() => { window.location.hash = `#/reset-password?email=${encodeURIComponent(email)}`; }}
+
+            >
+              I have a code
+            </button>
+          </div>
         </div>
 
-        {/* Bottom city image strip */}
         <div
           className={styles.cityStrip}
           style={{ backgroundImage: `url(${bgImg})` }}
@@ -111,15 +122,8 @@ export default function ForgotPassword() {
         />
       </section>
 
-      {/* Optional footer links  */}
       <div className={styles.footerLinks}>
-        <Link to="/login" className={styles.linkDark}>
-          Back to Login
-        </Link>
-        <span className={styles.dot}>•</span>
-        <Link to="/register" className={styles.linkDark}>
-          Create Account
-        </Link>
+        <Link to="/login" className={styles.linkDark}>Back to Login</Link>
       </div>
     </div>
   );
