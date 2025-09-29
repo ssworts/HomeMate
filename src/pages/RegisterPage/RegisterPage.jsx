@@ -61,6 +61,7 @@ export default function RegisterPage() {
         if (!emailRegex.test(email)) {
            // setErrMessage('Please enter a valid email address.');
              setMsg({ type: "error", text: "Please enter a valid email address." });
+            
             return false;
         }
 
@@ -70,9 +71,27 @@ export default function RegisterPage() {
             return false;
         }
 
+        //confirm that password has at least 1 special character
+        const specialCharsRegex = /[^a-zA-Z0-9\s]/;
+        if (!specialCharsRegex.test(password)) 
+            {
+                setMsg({ type: "error", text: "Password must contain at least 1 special character" });
+                return false; // Special character found
+            } 
+            
+            const capitalLetterRegex = /[A-Z]/;
+             if (!capitalLetterRegex.test(password)) 
+            {
+                setMsg({ type: "error", text: "Password must contain at least 1 captial letter" });
+                return false; // Special character found
+            } 
+
+
+
         if (password !== confirmPassword) {
             //setErrMessage('Passwords do not match.');
              setMsg({ type: "error", text: "Passwords do not match" });
+             
             return false;
         }
 
@@ -94,6 +113,7 @@ const handleSubmit = async (e) => {
         formDataToSend.append('passC', formData.confirmPassword); // Match the 'name' attribute in your original HTML form
 
         try {
+            //TODO: When adding to cattle switch link to https://cattle.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/register.php
             const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/register.php", {
                 method: "POST",
                 // IMPORTANT: Do NOT set the 'Content-Type' header.
@@ -178,7 +198,11 @@ const handleSubmit = async (e) => {
                         <input className={styles.submit} type="submit" value="Sign Up"></input>
                         <p>Already have an account?</p>
                         <br></br>
+                        <br></br>
+                        
                         <a className={styles.login} href="/CSE442/2025-Fall/cse-442d/#/login">Log In</a>
+                        <br></br>
+                        <br></br>
 
                         {msg.text && (
             <div
@@ -187,7 +211,7 @@ const handleSubmit = async (e) => {
               }
               role="status"
             >
-              {msg.text}
+              <p>{msg.text}</p>
             </div>
           )}
         
