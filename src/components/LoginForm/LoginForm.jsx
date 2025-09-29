@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import SubmitButton from "../SubmitButton/SubmitButton";
 import styles from "./LoginForm.module.css";
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate } from "react-router-dom";
 
 export default function LoginForm() {
     const [formData, setFormData] = useState({
@@ -10,7 +10,7 @@ export default function LoginForm() {
     });
     const [showError, setShowError] = useState(false);
 
-    const navigate = useNavigate();  
+    const navigate = useNavigate();
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -53,16 +53,16 @@ export default function LoginForm() {
             <form id="login" className={styles.login} onSubmit={handleSubmit}>
                 <div className={styles.field}>
                     <label htmlFor="email">Email:</label><br/>
-                    <input type="email" id="email" className={styles.emailinput} 
-                        value={formData.email} onChange={handleChange} name="email" 
-                        placeholder="ex@example.com" autocomplete="email" required
-                        pattern="^[^@\s]+@[^@\s]+\.(com|edu)$"/>
+                    <input type="email" id="email" className={styles.emailinput}
+                           value={formData.email} onChange={handleChange} name="email"
+                           placeholder="ex@example.com" autocomplete="email" required
+                           pattern="^[^@\s]+@[^@\s]+\.(com|edu)$"/>
                 </div>
                 <div className={styles.field}>
                     <label htmlFor="pw">Password:</label><br/>
-                    <input type="password" id="pw" className={styles.pwinput} 
-                        value={formData.password} onChange={handleChange} 
-                        autocomplete="current-password" name="password" required/>    
+                    <input type="password" id="pw" className={styles.pwinput}
+                           value={formData.password} onChange={handleChange}
+                           autocomplete="current-password" name="password" required/>
                 </div>
             </form>
             {/* separated button into sep component for styling and reuse */}
