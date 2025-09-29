@@ -82,3 +82,143 @@ export default function SettingsPage() {
         </div>
     );
 }
+
+
+
+
+
+
+
+// ############ TEMPORARY FRONT END ################
+// UpdateProfile.jsx
+// import { useState } from "react";
+//
+// export default function UpdateProfile({ endpoint = "/shane/backend/update_profile.php" }) {
+//     const [email, setEmail] = useState("");
+//     const [pw, setPw] = useState("");
+//     const [pw2, setPw2] = useState("");
+//     const [msg, setMsg] = useState("");
+//     const [submitting, setSubmitting] = useState(false);
+//
+//     function validate() {
+//         if (!email.trim()) return "Email is required.";
+//         // quick email check
+//         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Enter a valid email.";
+//         if (!pw) return "Password is required.";
+//         if (pw.length < 8) return "Password must be at least 8 characters.";
+//         if (pw !== pw2) return "Passwords do not match.";
+//         return "";
+//     }
+//
+//     async function onSubmit(e) {
+//         e.preventDefault();
+//         const err = validate();
+//         if (err) {
+//             setMsg(err);
+//             return;
+//         }
+//
+//         setSubmitting(true);
+//         setMsg("");
+//
+//         try {
+//             // Send JSON with a POST request. Your PHP should read php://input and decode JSON.
+//             const res = await fetch(endpoint, {
+//                 method: "POST",
+//                 headers: {
+//                     "Content-Type": "application/json",
+//                 },
+//                 credentials: "include", // send cookies (for auth_token)
+//                 body: JSON.stringify({
+//                     email,
+//                     password: pw,
+//                 }),
+//             });
+//
+//             const data = await res.json().catch(() => ({}));
+//
+//             if (!res.ok) {
+//                 setMsg(data.message || "Update failed.");
+//             } else {
+//                 setMsg(data.message || "Profile updated successfully.");
+//                 setPw("");
+//                 setPw2("");
+//             }
+//         } catch (err) {
+//             setMsg("Network error. Please try again.");
+//         } finally {
+//             setSubmitting(false);
+//         }
+//     }
+//
+//     return (
+//         <form onSubmit={onSubmit} style={{ maxWidth: 420, margin: "0 auto", display: "grid", gap: 12 }}>
+//             <h2>Update Profile</h2>
+//
+//             <label>
+//                 Email
+//                 <input
+//                     type="email"
+//                     value={email}
+//                     onChange={(e) => setEmail(e.target.value)}
+//                     autoComplete="email"
+//                     required
+//                     style={{ width: "100%", padding: 8, borderRadius: 8, border: "1px solid #ccc" }}
+//                 />
+//             </label>
+//
+//             <label>
+//                 New Password
+//                 <input
+//                     type="password"
+//                     value={pw}
+//                     onChange={(e) => setPw(e.target.value)}
+//                     autoComplete="new-password"
+//                     required
+//                     style={{ width: "100%", padding: 8, borderRadius: 8, border: "1px solid #ccc" }}
+//                 />
+//             </label>
+//
+//             <label>
+//                 Confirm Password
+//                 <input
+//                     type="password"
+//                     value={pw2}
+//                     onChange={(e) => setPw2(e.target.value)}
+//                     autoComplete="new-password"
+//                     required
+//                     style={{ width: "100%", padding: 8, borderRadius: 8, border: "1px solid #ccc" }}
+//                 />
+//             </label>
+//
+//             <button
+//                 type="submit"
+//                 disabled={submitting}
+//                 style={{
+//                     padding: "10px 14px",
+//                     borderRadius: 8,
+//                     border: "none",
+//                     background: submitting ? "#999" : "#111",
+//                     color: "#fff",
+//                     cursor: submitting ? "not-allowed" : "pointer",
+//                 }}
+//             >
+//                 {submitting ? "Saving..." : "Confirm Changes"}
+//             </button>
+//
+//             {msg ? (
+//                 <div
+//                     role="status"
+//                     style={{
+//                         padding: 8,
+//                         borderRadius: 8,
+//                         background: "#f6f6f6",
+//                         border: "1px solid #ddd",
+//                     }}
+//                 >
+//                     {msg}
+//                 </div>
+//             ) : null}
+//         </form>
+//     );
+// }
