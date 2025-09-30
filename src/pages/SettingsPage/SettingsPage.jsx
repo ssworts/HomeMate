@@ -1,7 +1,7 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import styles from "./SettingsPage.module.css";
 
-/* Assets (match your project’s filenames) */
+/* Assets */
 import logo from "../../assets/house-icon-logo.png";
 import plus_icon from "../../assets/plus_icon.png";
 import message_icon from "../../assets/message_icon.png";
@@ -9,6 +9,7 @@ import pfp_default from "../../assets/pfp_default.png";
 
 export default function SettingsPage() {
     const fileInputRef = useRef(null);
+    const [age, setAge] = useState("");
 
     const handleChangePhotoClick = () => {
         fileInputRef.current?.click();
@@ -17,13 +18,18 @@ export default function SettingsPage() {
     const handlePhotoSelected = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        // TODO: hook backend upload here
         console.log("Selected profile photo:", file.name);
+    };
+
+    const handleAgeChange = (e) => {
+        let v = e.target.value.replace(/[^\d]/g, "");
+        if (v === "") { setAge(""); return; }
+        let n = Math.max(18, Math.min(120, parseInt(v, 10)));
+        setAge(String(n));
     };
 
     return (
         <div className={styles.page}>
-            {/* NAVBAR (self-contained; no imports from HomePage) */}
             <header className={styles.header}>
                 <div className={styles.brand}>
                     <img src={logo} alt="HomeMate logo" width="40" height="40" />
@@ -38,12 +44,9 @@ export default function SettingsPage() {
                 </nav>
             </header>
 
-            {/* SETTINGS CONTENT */}
-            <main className={styles.container}>
+            <main className={styles.container} style={{ paddingBottom: 24 }}>
                 <div className={styles.profilePhoto}>
                     <img src={pfp_default} alt="Profile" className={styles.profileImg} />
-
-                    {/* Clickable text that opens a hidden file input */}
                     <button
                         type="button"
                         className={styles.changeLink}
@@ -51,7 +54,6 @@ export default function SettingsPage() {
                     >
                         Change Profile Photo
                     </button>
-
                     <input
                         ref={fileInputRef}
                         type="file"
@@ -61,7 +63,7 @@ export default function SettingsPage() {
                     />
                 </div>
 
-                {/* Inlined inputs (replacing <InputField />) */}
+                {/* Existing fields */}
                 <div className="input-group">
                     <label>Change Email</label>
                     <input type="email" placeholder="example@example.com" />
@@ -77,11 +79,80 @@ export default function SettingsPage() {
                     <input type="password" placeholder="Confirm Password Here" />
                 </div>
 
+                {/* Added fields */}
+                {/* Gender + Pet Friendly + No Smoking (styled and inline) */}
+                <div className={styles.inlineControls}>
+                    <div className={styles.genderWrap}>
+                        <label htmlFor="gender">Gender</label>
+                        <select id="gender" defaultValue="">
+                            <option value="" disabled>Select gender</option>
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <label htmlFor="petFriendly" className={styles.checkField}>
+                        <input id="petFriendly" type="checkbox" />
+                        <span>Pet Friendly</span>
+                    </label>
+
+                    <label htmlFor="noSmoking" className={styles.checkField}>
+                        <input id="noSmoking" type="checkbox" />
+                        <span>No Smoking</span>
+                    </label>
+                </div>
+
+
+
+
+                <div className="input-group">
+                    <label htmlFor="age">Age</label>
+                    <input
+                        id="age"
+                        inputMode="numeric"
+                        type="text"
+                        placeholder=""
+                        value={age}
+                        onChange={handleAgeChange}
+                    />
+                </div>
+
+                <div className="input-group">
+                    <label htmlFor="occupation">Major/Occupation</label>
+                    <input
+                        id="occupation"
+                        type="text"
+                        placeholder="e.g. Computer Science Student, Software Intern, Barista"
+                    />
+                </div>
+
+                <div className="input-group">
+                    <label htmlFor="about">Describe Yourself</label>
+                    <textarea
+                        id="about"
+                        rows={8}
+                        placeholder={
+                            `Good things to include for a potential roommate:
+• Favorite hobbies/activities
+• How you prefer to spend weekends
+• Sleep schedule & study/work hours
+• Cleanliness level
+• Noise tolerance (music, gaming, calls)
+• Smoking/drinking preferences
+• Introvert/extrovert; preferred vibe`
+                        }
+                        style={{ width: "100%", resize: "vertical" }}
+                    />
+                </div>
+
                 <button className={styles.confirmBtn}>Confirm Changes</button>
             </main>
         </div>
     );
 }
+
+
 
 
 
