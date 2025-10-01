@@ -336,7 +336,8 @@ try {
 // ---- Done ----
 echo json_encode([
     "success" => true,
-    "session_id" => $userId,
+    "session_id" => session_id(),
+//     "user_id" => $userId, # Use to debug issues with sessions
     "updated" => [
         "email"        => $newEmail        !== null ? "updated" : "unchanged",
         "password"     => $newPasswordHash !== null ? "updated" : "unchanged",
