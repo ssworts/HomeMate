@@ -10,6 +10,8 @@ import user from "../../assets/RegisterAssets/user.png";
 import styles from './RegisterPage.module.css';
 import homeLogo from "../../assets/RegisterAssets/Home.png"
 import homeMateText from "../../assets/RegisterAssets/Welcome to HomeMate.png"
+import { BASE_URL } from "../../App.js";
+
 
 
 
@@ -178,7 +180,7 @@ const handleSubmit = async (e) => {
                         <input className={styles.submit} type="submit" value="Sign Up"></input>
                         <p>Already have an account?</p>
                         <br></br>
-                        <a className={styles.login} href="/CSE442/2025-Fall/cse-442d/#/login">Log In</a>
+                        <a className={styles.login} href={BASE_URL + "/#/login"}>Log In</a>
 
                         {msg.text && (
             <div
