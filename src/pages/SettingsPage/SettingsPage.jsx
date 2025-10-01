@@ -7,6 +7,7 @@ import NavBar from "../../components/NavBar/NavBar"
 
 export default function SettingsPage() {
     const fileInputRef = useRef(null);
+    const [photoPreview, setPhotoPreview] = useState(pfp_default);
 
     const handleChangePhotoClick = () => {
         fileInputRef.current?.click();
@@ -15,8 +16,14 @@ export default function SettingsPage() {
     const handlePhotoSelected = (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        console.log("Selected profile photo:", file.name);
+
+        // Generate temporary preview
+        const previewUrl = URL.createObjectURL(file);
+        setPhotoPreview(previewUrl);
+
+        // TODO: you can still upload the file on confirm later
     };
+
 
     return (
         <div className={styles.page}>
@@ -37,7 +44,7 @@ export default function SettingsPage() {
 
             <main className={styles.container} style={{ paddingBottom: 24 }}>
                 <div className={styles.profilePhoto}>
-                    <img src={pfp_default} alt="Profile" className={styles.profileImg} />
+                    <img src={photoPreview} alt="Profile" className={styles.profileImg} />
                     <button
                         type="button"
                         className={styles.changeLink}
