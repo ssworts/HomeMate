@@ -8,8 +8,15 @@ import NavBar from "../../components/NavBar/NavBar"
 export default function SettingsPage() {
     const fileInputRef = useRef(null);
     const [photoPreview, setPhotoPreview] = useState(pfp_default);
-    const [message, setMessage] = useState("");
 
+    const toastTimer = useRef(null);
+    const [toast, setToast] = useState(null); // { msg: string, variant: 'success' | 'error' }
+    const showToast = (msg, variant = 'success') => {
+        // clear any previous timer so toasts don’t stack timers
+        if (toastTimer.current) clearTimeout(toastTimer.current);
+        setToast({ msg, variant });
+        toastTimer.current = setTimeout(() => setToast(null), 3500);
+    };
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -29,14 +36,16 @@ export default function SettingsPage() {
 
             const data = await res.json();
             if (data.success) {
-                setMessage("Profile updated successfully!");
+                showToast("Profile updated successfully!", "success");
             } else {
-                setMessage("Error: " + (data.error || "Could not update profile."));
+                showToast("Error: " + (data.error || "Could not update profile."), "error");
             }
+
         } catch (err) {
             console.error("Update failed", err);
-            setMessage("Something went wrong. Please try again.");
+            showToast("Something went wrong. Please try again.", "error");
         }
+
     }
 
 
@@ -166,7 +175,29 @@ export default function SettingsPage() {
                 <button type="submit" className={styles.confirmBtn}>Confirm Changes </button>
                 </form>
             </main>
-            {message && <p>{message}</p>}
+
+            {toast && (
+                <div
+                    className={`${styles.toast} ${toast.variant === 'success' ? styles.toastSuccess : styles.toastError}`}
+                    style={!styles.toast ? { position:'fixed', right:20, bottom:20, zIndex:1000 } : undefined}
+                    role="status"
+                    aria-live="polite"
+                >
+                    <span className={styles.toastDot} />
+                    <span className={styles.toastText}>{toast.msg}</span>
+                    <button
+                        type="button"
+                        className={styles.toastClose}
+                        onClick={() => setToast(null)}
+                        aria-label="Dismiss notification"
+                        title="Dismiss"
+                    >
+                        ✕
+                    </button>
+                </div>
+            )}
+
+
         </div>
     );
 }
