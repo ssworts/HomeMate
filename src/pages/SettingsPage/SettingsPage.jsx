@@ -9,7 +9,6 @@ import pfp_default from "../../assets/pfp_default.png";
 
 export default function SettingsPage() {
     const fileInputRef = useRef(null);
-    const [age, setAge] = useState("");
 
     const handleChangePhotoClick = () => {
         fileInputRef.current?.click();
@@ -19,13 +18,6 @@ export default function SettingsPage() {
         const file = e.target.files?.[0];
         if (!file) return;
         console.log("Selected profile photo:", file.name);
-    };
-
-    const handleAgeChange = (e) => {
-        let v = e.target.value.replace(/[^\d]/g, "");
-        if (v === "") { setAge(""); return; }
-        let n = Math.max(18, Math.min(120, parseInt(v, 10)));
-        setAge(String(n));
     };
 
     return (
@@ -110,13 +102,13 @@ export default function SettingsPage() {
                     <label htmlFor="age">Age</label>
                     <input
                         id="age"
-                        inputMode="numeric"
-                        type="text"
-                        placeholder=""
-                        value={age}
-                        onChange={handleAgeChange}
+                        type="number"
+                        min="18"
+                        max="120"
+                        placeholder="You must be at least 18 years of age to use HomeMate"
                     />
                 </div>
+
 
                 <div className="input-group">
                     <label htmlFor="occupation">Major/Occupation</label>
