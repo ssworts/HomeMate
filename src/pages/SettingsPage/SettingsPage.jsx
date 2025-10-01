@@ -2,10 +2,8 @@ import React, { useRef, useState } from "react";
 import styles from "./SettingsPage.module.css";
 
 /* Assets */
-import logo from "../../assets/house-icon-logo.png";
-import plus_icon from "../../assets/plus_icon.png";
-import message_icon from "../../assets/message_icon.png";
 import pfp_default from "../../assets/pfp_default.png";
+import NavBar from "../../components/NavBar/NavBar"
 
 export default function SettingsPage() {
     const fileInputRef = useRef(null);
@@ -22,19 +20,20 @@ export default function SettingsPage() {
 
     return (
         <div className={styles.page}>
-            <header className={styles.header}>
-                <div className={styles.brand}>
-                    <img src={logo} alt="HomeMate logo" width="40" height="40" />
-                    <span className={styles.brandText}>HomeMate</span>
-                </div>
+            {/*<header className={styles.header}>*/}
+            {/*    <div className={styles.brand}>*/}
+            {/*        <img src={logo} alt="HomeMate logo" width="40" height="40" />*/}
+            {/*        <span className={styles.brandText}>HomeMate</span>*/}
+            {/*    </div>*/}
 
-                <nav className={styles.nav}>
-                    <a href="#/home" className={styles.link}>Homepage</a>
-                    <a href="#/settings" className={styles.link}>Settings</a>
-                    <img alt="Add listing" height="28" width="28" src={plus_icon} />
-                    <img alt="Messages" height="28" width="28" src={message_icon} />
-                </nav>
-            </header>
+            {/*    <nav className={styles.nav}>*/}
+            {/*        <a href="#/home" className={styles.link}>Homepage</a>*/}
+            {/*        <a href="#/settings" className={styles.link}>Settings</a>*/}
+            {/*        <img alt="Add listing" height="28" width="28" src={plus_icon} />*/}
+            {/*        <img alt="Messages" height="28" width="28" src={message_icon} />*/}
+            {/*    </nav>*/}
+            {/*</header>*/}
+            <NavBar />
 
             <main className={styles.container} style={{ paddingBottom: 24 }}>
                 <div className={styles.profilePhoto}>

@@ -16,41 +16,6 @@
   overflow-x: hidden;
 }
 
-/* ===== NAVBAR (self-contained) ===== */
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  background: var(--nav-bg);
-  color: var(--nav-text);
-  box-shadow: 0 1px 0 rgba(0,0,0,.08);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.brandText {
-  font-weight: 800;
-  font-size: 28px;
-  letter-spacing: .3px;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-}
-.link {
-  color: var(--nav-text);
-  text-decoration: none;
-  font-size: 18px;
-}
 .link:hover,
 .link:focus {
   text-decoration: underline;
