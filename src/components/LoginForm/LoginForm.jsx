@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import SubmitButton from "../SubmitButton/SubmitButton";
 import styles from "./LoginForm.module.css";
 import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../../App.js";
 
 export default function LoginForm() {
     const [formData, setFormData] = useState({
@@ -26,11 +27,11 @@ export default function LoginForm() {
         setShowError(false);
 
         try {
-            const res = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/shane/backend/login.php", {
+            const res = await fetch(`${BASE_URL}backend/login.php`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData),
-                credentials: "include"
+                credentials: 'include'
             });
 
             // If PHP always returns JSON:

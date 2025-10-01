@@ -17,6 +17,17 @@ try {
     die("DB connection failed: " . $e->getMessage());
 }
 
+session_set_cookie_params([
+    'lifetime' => 0,           // session ends when browser closes
+    'path'     => '/',
+    'domain'   => '',          // current domain
+    'secure'   => true,        // only send over HTTPS
+    'httponly' => true,        // JS cannot access the cookie
+    'samesite' => 'Lax'        // or 'Strict' if you don’t need cross-site
+]);
+
+session_start();
+
 $json = file_get_contents('php://input');
 $data = json_decode($json, true); //as strings
 $email =  $data["email"] ?? "";
@@ -50,11 +61,12 @@ if (!isset($email) || trim($email) === "") {
 }
 
 //query the db safely using prepared statement
-$stmt = $pdo->prepare("SELECT password_hash FROM users WHERE email = ?");
+$stmt = $pdo->prepare("SELECT id, email, password_hash FROM users WHERE email = ?");
 $stmt->execute([$email]);
-$user = $stmt->fetch();
+$userRow = $stmt->fetch();
+
 //checking if user exists in db
-if (!$user) {
+if (!$userRow) {
     echo json_encode([
         "success" => false,
         "message" => "Email not found"
@@ -62,7 +74,7 @@ if (!$user) {
     exit;
 }
 //checking if hashed pw matches
-if (!password_verify($password, $user['password_hash'])) {
+if (!password_verify($password, $userRow['password_hash'])) {
     echo json_encode([
         "success" => false,
         "message" => "Incorrect Password"
@@ -70,28 +82,9 @@ if (!password_verify($password, $user['password_hash'])) {
     exit;
 }
 
+// store user info in the session
+$_SESSION['user_id'] = (int)$userRow['id'];
+
 //if we got to here, success
-// generate secure token
-$token = bin2hex(random_bytes(32));
-$expiry = date("Y-m-d H:i:s", strtotime("+1 hour"));
-// hash before storing
-$token_hash = password_hash($token, PASSWORD_DEFAULT);
-
-$stmt = $pdo->prepare("UPDATE users SET auth_token_hash = ?, token_expires = ? WHERE email = ?");
-$stmt->execute([$token_hash, $expiry, $email]);
-
-// send the raw token to the frontend (so they can include it in requests)
-setcookie(
-    "auth_token",
-    $token,
-    [
-        "expires" => time() + 60 * 60 * 24 * 7, // 7 days
-        "path" => "/",
-        "secure" => true, // only over HTTPS
-        "httponly" => true, // JS cannot access it
-        "samesite" => "Strict" // or "Lax" depending on your app
-    ]
-);
-
 echo json_encode(["success" => true]);
 ?>
