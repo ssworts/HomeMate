@@ -114,7 +114,7 @@
   :global(.input-group input) { font-size: 18px; }
 }
 .confirmBtn {
-  background: var(--nav-bg); /* same red as navbar */
+  background: #EE3F3C; /* same red as navbar */
   color: var(--nav-text);   /* white text */
   border: none;
   border-radius: 8px;
