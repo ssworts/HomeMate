@@ -9,14 +9,14 @@ export default function SettingsPage() {
     const fileInputRef = useRef(null);
     const [photoPreview, setPhotoPreview] = useState(pfp_default);
 
-    const toastTimer = useRef(null);
-    const [toast, setToast] = useState(null); // { msg: string, variant: 'success' | 'error' }
-    const showToast = (msg, variant = 'success') => {
-        // clear any previous timer so toasts don’t stack timers
-        if (toastTimer.current) clearTimeout(toastTimer.current);
-        setToast({ msg, variant });
-        toastTimer.current = setTimeout(() => setToast(null), 3500);
+    // Inline banner message (same pattern as ForgotPassword)
+    const [flash, setFlash] = useState({ type: "", text: "" });
+
+    const showFlash = (text, type = "success") => {
+        setFlash({ type, text });
     };
+
+
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -35,17 +35,15 @@ export default function SettingsPage() {
             );
 
             const data = await res.json();
-            if (data.success) {
-                showToast("Profile updated successfully!", "success");
+            if (data?.success) {
+                showFlash("Profile updated successfully!", "success");
             } else {
-                showToast("Error: " + (data.error || "Could not update profile."), "error");
+                showFlash(`Error: ${data?.error || "Could not update profile."}`, "error");
             }
-
-        } catch (err) {
-            console.error("Update failed", err);
-            showToast("Something went wrong. Please try again.", "error");
         }
-
+        catch (err) {
+            showFlash("Something went wrong. Please try again.", "error");
+        }
     }
 
 
@@ -172,32 +170,20 @@ export default function SettingsPage() {
                     />
                 </div>
 
-                <button type="submit" className={styles.confirmBtn}>Confirm Changes </button>
+                    <button type="submit" className={styles.confirmBtn}>Confirm Changes</button>
+
+                    {flash.text && (
+                        <div
+                            className={flash.type === "success" ? styles.alertSuccess : styles.alertError}
+                            role="status"
+                            aria-live="polite"
+                        >
+                            {flash.text}
+                        </div>
+                    )}
+
                 </form>
             </main>
-
-            {toast && (
-                <div
-                    className={`${styles.toast} ${toast.variant === 'success' ? styles.toastSuccess : styles.toastError}`}
-                    style={!styles.toast ? { position:'fixed', right:20, bottom:20, zIndex:1000 } : undefined}
-                    role="status"
-                    aria-live="polite"
-                >
-                    <span className={styles.toastDot} />
-                    <span className={styles.toastText}>{toast.msg}</span>
-                    <button
-                        type="button"
-                        className={styles.toastClose}
-                        onClick={() => setToast(null)}
-                        aria-label="Dismiss notification"
-                        title="Dismiss"
-                    >
-                        ✕
-                    </button>
-                </div>
-            )}
-
-
         </div>
     );
 }

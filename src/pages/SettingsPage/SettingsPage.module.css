@@ -277,80 +277,25 @@
     }
 }
 
-/* ===== Toast (bottom-right) ===== */
-.toast {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    max-width: min(420px, 90vw);
-    padding: 14px 16px;
-    border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
-
-    color: #111;
-    background: #f5f5f5;
-    border: 2px solid #ddd;
-
-    animation: toastIn 180ms ease-out;
+/* Inline alert (same look as ForgotPassword page) */
+.alertSuccess,
+.alertError {
+    margin: 14px auto 0;
+    max-width: 480px;           /* matches ForgotPassword */
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    text-align: left;
 }
 
-.toastSuccess {
-    background: #e9f8ef;
-    border-color: #b7e4c7;
+.alertSuccess {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
 }
 
-.toastError {
-    background: #ffeceb;
-    border-color: #ffc2bf;
-}
-
-.toastDot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex: 0 0 10px;
-    background: #2a9d8f; /* success default */
-}
-
-.toastError .toastDot {
-    background: #d64545;
-}
-
-.toastText {
-    font-size: 16px;
-    line-height: 1.4;
-    color: var(--ink);
-    flex: 1 1 auto;
-}
-
-.toastClose {
-    appearance: none;
-    border: none;
-    background: transparent;
-    font-size: 18px;
-    line-height: 1;
-    opacity: 0.75;
-    cursor: pointer;
-    padding: 4px;
-}
-.toastClose:hover,
-.toastClose:focus {
-    opacity: 1;
-    outline: none;
-}
-
-@keyframes toastIn {
-    from { transform: translateY(12px); opacity: 0; }
-    to   { transform: translateY(0);    opacity: 1; }
-}
-
-/* Mobile: nudge inward a bit */
-@media (max-width: 640px) {
-    .toast { right: 12px; bottom: 12px; border-radius: 12px; }
-    .toastText { font-size: 15px; }
+.alertError {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
 }
