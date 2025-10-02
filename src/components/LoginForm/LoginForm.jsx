@@ -27,8 +27,9 @@ export default function LoginForm() {
         event.preventDefault();
 
         try {
-            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/login.php", {
+            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/login.php", {
                 method: "POST",
+                credentials: "include",   // <-- required for cookies
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData)
             });
@@ -56,6 +57,7 @@ export default function LoginForm() {
             <form id="login" className={styles.login} onSubmit={handleSubmit}>
                 <div className={styles.field}>
                     <label htmlFor="email">Email:</label><br/>
+                    <span className={styles.emailIcon} aria-hidden="true"></span>
                     <input type="email" id="email" className={styles.emailinput} 
                         value={formData.email} onChange={handleChange} name="email" 
                         placeholder="ex@example.com" autocomplete="email" required
@@ -63,6 +65,7 @@ export default function LoginForm() {
                 </div>
                 <div className={styles.field}>
                     <label htmlFor="pw">Password:</label><br/>
+                    <span class={styles.lockIcon} aria-hidden="true"></span>
                     <input type="password" id="pw" className={styles.pwinput} 
                         value={formData.password} onChange={handleChange} 
                         autocomplete="current-password" name="password" required/>    
