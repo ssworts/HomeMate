@@ -10,8 +10,8 @@ header("Access-Control-Allow-Headers: Content-Type");
 
 //Login info for db
 $servername = "localhost";
-$username = "";
-$password = "";
+$username = **REMOVED_USER**;
+$password = **REMOVED_PASS**;
 $db_name = "**REMOVED_DB**";
 
 
@@ -37,11 +37,20 @@ if(!$conn)
 
 // Access the form fields directly from the $_POST array
 $email = filter_var($_POST['email'], FILTER_VALIDATE_EMAIL);
-$name = filter_var($_POST['name'],FILTER_SANITIZE_STRING);
-$password = filter_var($_POST['password'],FILTER_SANITIZE_STRING);
+$name  = trim(strip_tags($_POST['name'] ?? ''));  // Fixed line
+$pwRaw = (string)($_POST['password'] ?? '');
 
-//Hash password
-$p_hash = password_hash($password, PASSWORD_DEFAULT);
+// Strong password policy (enforce on server too)
+if (!$email) {
+    echo json_encode(['message' => 'Invalid email']);
+    exit;
+}
+if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/', $pwRaw)) {
+    echo json_encode(['message' => 'Password does not meet complexity requirements']);
+    exit;
+}
+
+$p_hash = password_hash($pwRaw, PASSWORD_DEFAULT);
 
 
 //check if email is already registered

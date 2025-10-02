@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import styles from "./SettingsPage.module.css";
+import {BASE_URL} from "../../App";
 
 /* Assets */
 import pfp_default from "../../assets/pfp_default.png";
@@ -8,6 +9,11 @@ import NavBar from "../../components/NavBar/NavBar"
 export default function SettingsPage() {
     const fileInputRef = useRef(null);
     const [photoPreview, setPhotoPreview] = useState(pfp_default);
+
+    const passwordMeetsPolicy = (pw) => {
+        const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
+        return re.test(pw);
+    };
 
     // Inline banner message (same pattern as ForgotPassword)
     const [flash, setFlash] = useState({ type: "", text: "" });
@@ -22,29 +28,49 @@ export default function SettingsPage() {
         e.preventDefault();
 
         const form = e.target;
+        const pw = form.password?.value || "";
+        const conf = form.confirm_password?.value || "";
+        const email = form.email?.value || "";
+
+        // Optional: basic email sanity (server will validate again)
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showFlash("Please enter a valid email address.", "error");
+            return;
+        }
+
+        // Only enforce policy when the user is actually changing password
+        if (pw) {
+            if (!passwordMeetsPolicy(pw)) {
+                showFlash(
+                    "Password must be 8+ chars and include uppercase, lowercase, number, and one of the following characters: !@#$%^&*",
+                    "error"
+                );
+                return;
+            }
+            if (conf !== pw) {
+                showFlash("Passwords do not match", "error");
+                return;
+            }
+        }
+
         const fd = new FormData(form);
 
         try {
             const res = await fetch(
-                "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/shane/backend/update_profile.php",
-                {
-                    method: "POST",
-                    body: fd,
-                    credentials: "include", // send session cookie
-                }
+                `${BASE_URL}backend/update_profile.php`,
+                { method: "POST", body: fd, credentials: "include" }
             );
-
             const data = await res.json();
             if (data?.success) {
                 showFlash("Profile updated successfully!", "success");
             } else {
                 showFlash(`Error: ${data?.error || "Could not update profile."}`, "error");
             }
-        }
-        catch (err) {
+        } catch {
             showFlash("Something went wrong. Please try again.", "error");
         }
     }
+
 
 
     const handleChangePhotoClick = () => {
@@ -86,8 +112,21 @@ export default function SettingsPage() {
                     />
                 </div>
 
-                {/* Existing fields */}
-                <div className="input-group">
+                    <div className="input-group">
+                        <label htmlFor="name">Name</label>
+                        <input
+                            id="name"
+                            name="name"
+                            type="text"
+                            placeholder=""
+                            autoComplete="name"
+                            maxLength={80}
+                            pattern={`[A-Za-zÀ-ÿ' -]{1,80}`}
+                            title="Letters, spaces, apostrophes, and hyphens only"
+                        />
+                    </div>
+
+                    <div className="input-group">
                     <label>Change Email</label>
                     <input type="email" name="email" placeholder="example@example.com" />
                 </div>
@@ -156,6 +195,7 @@ export default function SettingsPage() {
                         id="about"
                         name="about"
                         rows={8}
+                        maxLength={500}
                         placeholder={
                             `Good things to include for a potential roommate:
 • Favorite hobbies/activities

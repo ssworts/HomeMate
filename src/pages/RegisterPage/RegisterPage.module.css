@@ -8,7 +8,7 @@
   border-radius: 20px;
   width: 50%;
   max-width: 700px;
-    
+
 }
 
 body
@@ -62,7 +62,7 @@ body
     width: 50%;
     height: auto;
     margin-top: 10px;
-    
+
     border: 1px solid rgba(131, 94, 94, 1);
     border-radius: 12px;
     box-shadow: 0px 2px 4px 0px rgba(60, 59, 59, 0.25);
@@ -86,7 +86,7 @@ the right spot*/
     background-position: center;
     background-size: contain;
     background-repeat: no-repeat;
-    
+
 }
 
 .inputRect
@@ -102,8 +102,8 @@ the right spot*/
     border-width: 5px;
     margin-bottom: 10px;
     box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.25);
-    
-    
+
+
 }
 
 .textBoxes
@@ -113,7 +113,7 @@ the right spot*/
     border: none;
     border-radius: 15px;
     font-size: 17px;
-   
+
 }
 
 
@@ -179,7 +179,7 @@ input:focus, textarea:focus
         display: none;
     }
 
-  
+
 
     .rect
     {
@@ -187,12 +187,12 @@ input:focus, textarea:focus
         width: 100%;
         height: 100%;
         box-shadow: none;
-         box-sizing: border-box; 
+         box-sizing: border-box;
          padding: 0;
        /* background-color: aliceblue; */
         /*margin-top: -50px;*/
     }
-    
+
     .inputRect
     {
         width: 75%;
@@ -205,8 +205,8 @@ input:focus, textarea:focus
         display: none;
     }
 
-    
-    
+
+
     .mobileLogo
     {
         display: block;
@@ -214,10 +214,10 @@ input:focus, textarea:focus
          display: flex;
         margin-left: 18%;
         */
-        
+
     }
 
-        
+
 
     .flexContainer
     {
@@ -275,7 +275,7 @@ input:focus, textarea:focus
     {
         width: 40px;
     }
-    
+
 
 }
 

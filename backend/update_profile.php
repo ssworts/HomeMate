@@ -45,6 +45,16 @@ $isMultipart = stripos($ct, 'multipart/form-data') !== false;
 $isJson      = stripos($ct, 'application/json') !== false;
 
 // ---- Normalizers / helpers ----
+
+function clean_name($s, $max = 80) {
+    $s = trim((string)$s);
+    if ($s === '') return null;
+    // allow letters (incl. accents), spaces, apostrophes, and hyphens
+    $s = preg_replace("/[^A-Za-zÀ-ÿ' -]/u", "", $s);
+    if ($s === '') return null;
+    return mb_substr($s, 0, $max);
+}
+
 function get_bool($arr, $k1, $k2 = null) {
     $v = null;
     if (isset($arr[$k1]))        $v = $arr[$k1];
@@ -74,6 +84,7 @@ function clean_text($s, $max = 1000) {
 }
 
 // ---- Inputs (nullable = ignore if not provided) ----
+$newName     = null;          // varchar
 $newEmail        = null;
 $newPasswordHash = null;
 $newGender       = null;          // 'Male' | 'Female' | 'Other'
@@ -87,6 +98,17 @@ $newAvatarPath   = null;          // relative path
 try {
     if ($isJson) {
         $body = json_decode(file_get_contents("php://input"), true) ?? [];
+
+        // Name
+        if (array_key_exists('name', $body)) {
+            $nm = clean_name($body['name'], 80);
+            if ($body['name'] !== '' && $nm === null) {
+                http_response_code(400);
+                echo json_encode(["success" => false, "error" => "Invalid name"]);
+                exit;
+            }
+            $newName = $nm; // may be null if empty string
+        }
 
         // Email
         if (array_key_exists('email', $body)) {
@@ -107,13 +129,13 @@ try {
         }
 
         // Password (+ confirmation)
-        if (array_key_exists('password', $body)) {
-            $pw   = (string)($body['password'] ?? '');
-            $conf = (string)($body['confirm_password'] ?? '');
+        if (isset($_POST['password'])) {
+            $pw   = (string)($_POST['password'] ?? '');
+            $conf = (string)($_POST['confirm_password'] ?? '');
             if ($pw !== '') {
-                if (strlen($pw) < 8) {
+                if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/', $pw)) {
                     http_response_code(400);
-                    echo json_encode(["success" => false, "error" => "Password must be at least 8 characters"]);
+                    echo json_encode(["success" => false, "error" => "Password must be 8+ chars and include uppercase, lowercase, number, and one of the following characters: !@#$%^&*"]);
                     exit;
                 }
                 if ($conf !== '' && $conf !== $pw) {
@@ -161,6 +183,18 @@ try {
 
     } elseif ($isMultipart) {
         // From <form> / FormData
+
+        // Name
+        if (isset($_POST['name'])) {
+            $nm = clean_name($_POST['name'], 80);
+            if ($_POST['name'] !== '' && $nm === null) {
+                http_response_code(400);
+                echo json_encode(["success" => false, "error" => "Invalid name"]);
+                exit;
+            }
+            $newName = $nm; // may be null if empty string
+        }
+
 
         // Email
         if (isset($_POST['email'])) {
@@ -288,7 +322,8 @@ try {
 }
 
 // ---- Nothing to change? ----
-if ($newEmail === null &&
+if ($newName === null &&
+    $newEmail === null &&
     $newPasswordHash === null &&
     $newGender === null &&
     $newPetFriendly === null &&
@@ -306,6 +341,7 @@ if ($newEmail === null &&
 $sets = [];
 $params = [];
 
+if ($newName !== null)         { $sets[] = "name = ?";            $params[] = $newName; }
 if ($newEmail !== null)        { $sets[] = "email = ?";           $params[] = $newEmail; }
 if ($newPasswordHash !== null) { $sets[] = "password_hash = ?";   $params[] = $newPasswordHash; }
 if ($newGender !== null)       { $sets[] = "gender = ?";          $params[] = $newGender; }
@@ -339,6 +375,7 @@ echo json_encode([
     "session_id" => session_id(),
 //     "user_id" => $userId, # Use to debug issues with sessions
     "updated" => [
+        "name"         => $newName         !== null ? "updated" : "unchanged",
         "email"        => $newEmail        !== null ? "updated" : "unchanged",
         "password"     => $newPasswordHash !== null ? "updated" : "unchanged",
         "gender"       => $newGender       !== null ? $newGender : "unchanged",
