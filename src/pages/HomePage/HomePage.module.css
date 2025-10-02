@@ -8,29 +8,7 @@
   }
   
   .page { background: var(--bg); min-height: 100vh; overflow-x: hidden; }
-  
-  /* Header */
-  .header{
-    background: var(--brand);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 18px;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-  
-  .brand{ display:flex; align-items:center; gap:10px; }
-  .brandText{ font-size: 34px; font-weight: 700; letter-spacing:.2px; }
-  
-  .nav{ display:flex; align-items:center; gap:18px; }
-  .link{
-    color: #fff;
-    text-decoration: none;
-    opacity: .95;
-  }
+
   .link:hover{ text-decoration: underline; }
   
   .iconBtn{

@@ -14,6 +14,8 @@ import lock from "../../assets/RegisterAssets/lock.png";
 import user from "../../assets/RegisterAssets/user.png";
 import homeLogo from "../../assets/RegisterAssets/Home.png"
 import homeMateText from "../../assets/RegisterAssets/Welcome to HomeMate.png"
+import { BASE_URL } from "../../App.js";
+
 
 
 export default function LoginPage() {
@@ -104,11 +106,10 @@ const handleSubmit = async (e) => {
         formDataToSend.append('name', formData.name);
         formDataToSend.append('email', formData.email);
         formDataToSend.append('password', formData.password);
-        formDataToSend.append('passC', formData.confirmPassword); // Match the 'name' attribute in your original HTML form
+        // formDataToSend.append('passC', formData.confirmPassword); // Match the 'name' attribute in your original HTML form
 
         try {
-            //TODO: When adding to cattle switch link to https://cattle.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/register.php
-            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/register.php", {
+            const response = await fetch(`${BASE_URL}backend/register.php`, {
                 method: "POST",
                 // IMPORTANT: Do NOT set the 'Content-Type' header.
                 // The browser will automatically set it to 'application/x-www-form-urlencoded'
@@ -194,10 +195,7 @@ const handleSubmit = async (e) => {
                         <br></br>
                         <input className={styles.submit} type="submit" value="Sign Up"></input>
                         <br></br>
-
-                        <a className={styles.login} href="/CSE442/2025-Fall/cse-442d/#/login">Already Have An Account? Log In</a>
-                        <br></br>
-                        <br></br>
+                        <a className={styles.login} href={BASE_URL + "/#/login"}>Log In</a>
 
                         {msg.text && (
             <div

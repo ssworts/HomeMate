@@ -16,41 +16,6 @@
   overflow-x: hidden;
 }
 
-/* ===== NAVBAR (self-contained) ===== */
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  background: var(--nav-bg);
-  color: var(--nav-text);
-  box-shadow: 0 1px 0 rgba(0,0,0,.08);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.brandText {
-  font-weight: 800;
-  font-size: 28px;
-  letter-spacing: .3px;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-}
-.link {
-  color: var(--nav-text);
-  text-decoration: none;
-  font-size: 18px;
-}
 .link:hover,
 .link:focus {
   text-decoration: underline;
@@ -149,7 +114,7 @@
   :global(.input-group input) { font-size: 18px; }
 }
 .confirmBtn {
-  background: var(--nav-bg); /* same red as navbar */
+  background: #EE3F3C; /* same red as navbar */
   color: var(--nav-text);   /* white text */
   border: none;
   border-radius: 8px;
@@ -164,4 +129,173 @@
 
 .confirmBtn:hover {
   opacity: 0.9;
+}
+/* Force checkbox + label inline and left-aligned */
+.checkboxRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.checkboxRow input[type="checkbox"] {
+    margin: 0;
+    width: 20px;
+    height: 20px;
+}
+
+.checkboxRow label {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0;
+}
+
+/* Shared row for two inputs */
+.row {
+    display: flex;
+    gap: 24px;
+    margin: 18px 0;
+}
+
+.half {
+    flex: 1;
+}
+
+/* Style gender <select> like other inputs */
+.half select {
+    width: 100%;
+    font-size: 22px;
+    padding: 14px 18px;
+    border: 3px solid #bdbdbd;
+    border-radius: 16px;
+    background: #e6e6e6;
+    outline: none;
+}
+
+.half select:focus {
+    border-color: #999;
+    background: #f0f0f0;
+}
+
+.inlineControls {
+    display: grid;
+    grid-template-columns: 280px auto auto; /* gender select + 2 checkboxes */
+    align-items: end;
+    gap: 16px;
+    margin: 18px 0;
+}
+
+/* Inline row: compact select + two check "chips" */
+.inlineControls {
+    display: grid;
+    grid-template-columns: 300px auto auto; /* select + 2 chips */
+    align-items: end;                       /* align baselines */
+    gap: 16px;
+    margin: 18px 0;
+}
+
+/* Bring back the rounded select styling + label above it */
+.genderWrap label {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--ink);
+}
+
+/* Rounded select */
+.genderWrap select {
+    width: 100%;
+    font-size: 22px;
+    line-height: 1.4;         /* ensures text isn't cut off */
+    padding: 0 18px;          /* horizontal padding only */
+    border: 3px solid #bdbdbd;
+    border-radius: 16px;
+    background: #e6e6e6;
+    outline: none;
+    height: 56px;             /* fixed height same as checkboxes */
+    box-sizing: border-box;
+}
+
+.genderWrap select:focus {
+    border-color: #999;
+    background: #f0f0f0;
+}
+
+/* Checkbox chips */
+.checkField {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 3px solid #bdbdbd;
+    border-radius: 16px;
+    background: #e6e6e6;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+    padding: 0 18px;           /* left/right padding only */
+    height: 56px;              /* exact same height as select */
+    box-sizing: border-box;
+}
+.checkField:focus-within {
+    border-color: #999;
+    background: #f0f0f0;
+}
+
+.checkField input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+
+/* ===== Mobile: stack checkboxes under Gender ===== */
+@media (max-width: 640px) {
+    .inlineControls {
+        /* one column; each item on its own line */
+        grid-template-columns: 1fr !important;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    /* make chips full-width so they don't clip */
+    .checkField {
+        width: 100%;
+        justify-content: flex-start; /* keep text left */
+        height: 52px;                /* slightly shorter on mobile (optional) */
+        font-size: 18px;
+    }
+
+    /* smaller select text to match chips on mobile */
+    .genderWrap label { font-size: 18px; }
+    .genderWrap select {
+        height: 52px;
+        font-size: 18px;
+        line-height: 1.4;
+    }
+}
+
+/* Inline alert (same look as ForgotPassword page) */
+.alertSuccess,
+.alertError {
+    margin: 14px auto 0;
+    max-width: 480px;           /* matches ForgotPassword */
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.alertSuccess {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.alertError {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
 }

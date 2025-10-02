@@ -1,4 +1,22 @@
-.component {
+.rect
+{
+   padding: 40px;
+   padding-top: 30px;
+   padding-bottom: 30px;
+  margin: 10px; /* Adds some spacing between the divs */
+  background-color: rgba(236, 34, 31, 0.87);
+  border-radius: 20px;
+  width: 50%;
+  max-width: 700px;
+
+}
+
+body
+{
+    /* Font should be inter for everything*/
+    /* ALSO add the home mate logo and do mobile verison*/
+    /* ALSO fix padding offset on .flex-container*/
+    font-family: 'Inter', sans-serif;
     background-color: white;
     display: flex;
     height: 100vh;
@@ -6,18 +24,39 @@
     align-items: center;
 }
 
-.inner {
-  display: flex;
-  width: 90%;               /* take up 90% of width */
-  height: 90%;              /* take up 90% of height */
-  max-width: 1200px;        /* cap so it doesn’t get too wide */
-  border-radius: 20px;      /* rounded corners */
-  overflow: hidden;         /* keeps children contained */
+
+
+.submit
+{
+    padding: 5px;
+    width: 50%;
+    height: auto;
+    margin-top: 10px;
+
+    border: 1px solid rgba(131, 94, 94, 1);
+    border-radius: 12px;
+    box-shadow: 0px 2px 4px 0px rgba(60, 59, 59, 0.25);
+    background: rgba(60, 59, 59, 1);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
 }
 
-.headerL, .formBlockR {
-    padding: 2rem;       /* for spacing */
-    border-radius: 20px;
+/*Add some kind of padding to get the HomeMate logo
+the right spot*/
+.houseImage
+{
+     padding-top: 10%;
+     padding-bottom: 10%;
+  margin: 10px; /* Adds some spacing between the divs */
+  /*border: 1px solid blue;*/
+  height: 75%;
+
+  background-image: url('../../assets/RegisterAssets/House.png');
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+
 }
 
 .formBlockR {
@@ -25,19 +64,42 @@
     background-color: #EE3F3C;
     margin-left: 10px; /* white “divider” space */
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
+    border-color: rgb(60, 59, 59);
+    border-width: 5px;
+    margin-bottom: 10px;
+    box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.25);
+
+
 }
 
-.headerL {
-    flex: 4; /* 70% screen */
-    background: url("../../assets/house-keys-bkg.png") center/cover no-repeat;
-    margin-right: 10px; /* white “divider” space */
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+.textBoxes
+{
+   width: 100%;
+   box-sizing: border-box;
+    border: none;
+    border-radius: 15px;
+    font-size: 17px;
+
+}
+
+
+.signUp
+{
+    text-align: center;
+     /*NEED TO REMOVE THIS INDENT*/
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
+    font-size: 40px;
+    font-weight: bolder;
+    margin-bottom: 0;
+}
+
+.flexContainer
+{
+    display: flex; /* Makes the container a flex container */
+  justify-content: center; /* Centers the items horizontally */
+  align-items: center; /* Centers the items vertically */
+  min-height: 100vh; /* Ensures the container takes full viewport height for vertical centering */
+  width: 100%; /* Ensures the container takes full viewport width */
 }
 
 .topText {
@@ -61,6 +123,64 @@
 a {
   font-size: small;
 }
+.alertSuccess{ background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+.alertError{ background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+
+/*Mobile css */
+@media only screen and (max-width: 767px)
+{
+
+    /*
+    .mobileLogo
+    {
+        display: none;
+    }
+        */
+
+    .houseImage
+    {
+        display: none;
+    }
+
+
+
+    .rect
+    {
+        background-color: white;
+        width: 100%;
+        height: 100%;
+        box-shadow: none;
+         box-sizing: border-box;
+         padding: 0;
+       /* background-color: aliceblue; */
+        /*margin-top: -50px;*/
+    }
+
+    .inputRect
+    {
+        width: 75%;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .signUp
+    {
+        display: none;
+    }
+
+
+
+    .mobileLogo
+    {
+        display: block;
+        /*
+         display: flex;
+        margin-left: 18%;
+        */
+
+    }
+
+
 
 
 /* MOBILE STYLES */
@@ -86,13 +206,11 @@ a {
     text-align: center;
   }
 
-  .formBlockR {
-    background: white; /* plain background */
-    margin: 0;
-    padding: 1rem 0;
-    flex: unset;
-    gap: 1rem;
-  }
+    .icon
+    {
+        width: 40px;
+    }
+
 
   .signup a {
     color: #EE3F3C; /* red link */
