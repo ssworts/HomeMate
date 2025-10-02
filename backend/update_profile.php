@@ -39,6 +39,57 @@ try {
     exit;
 }
 
+
+// ---- If GET: return current profile (no password) ----
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    try {
+        $st = $pdo->prepare("
+            SELECT
+                name,
+                email,
+                gender,
+                pet_friendly,
+                no_smoking,
+                age,
+                occupation,
+                about,
+                avatar_path
+            FROM users
+            WHERE id = ?
+            LIMIT 1
+        ");
+        $st->execute([$userId]);
+        $row = $st->fetch();
+
+        if (!$row) {
+            http_response_code(404);
+            echo json_encode(["success" => false, "error" => "User not found"]);
+            exit;
+        }
+
+        echo json_encode([
+            "success" => true,
+            "profile" => [
+                "name"         => $row["name"] ?? "",
+                "email"        => $row["email"] ?? "",
+                "gender"       => $row["gender"] ?? "",
+                "pet_friendly" => (int)($row["pet_friendly"] ?? 0),
+                "no_smoking"   => (int)($row["no_smoking"] ?? 0),
+                "age"          => $row["age"] !== null ? (int)$row["age"] : null,
+                "occupation"   => $row["occupation"] ?? "",
+                "about"        => $row["about"] ?? "",
+                "avatar_path"  => $row["avatar_path"] ?? ""
+            ]
+        ]);
+        exit;
+    } catch (PDOException $e) {
+        http_response_code(500);
+        echo json_encode(["success" => false, "error" => "Failed to load profile"]);
+        exit;
+    }
+}
+
+
 // ---- Content-type detection ----
 $ct = $_SERVER['CONTENT_TYPE'] ?? '';
 $isMultipart = stripos($ct, 'multipart/form-data') !== false;

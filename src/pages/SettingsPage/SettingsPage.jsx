@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./SettingsPage.module.css";
 import {BASE_URL} from "../../App";
 
@@ -8,6 +8,7 @@ import NavBar from "../../components/NavBar/NavBar"
 
 export default function SettingsPage() {
     const fileInputRef = useRef(null);
+    const formRef = useRef(null);
     const [photoPreview, setPhotoPreview] = useState(pfp_default);
 
     const passwordMeetsPolicy = (pw) => {
@@ -22,6 +23,47 @@ export default function SettingsPage() {
         setFlash({ type, text });
     };
 
+    useEffect(() => {
+        let isCancelled = false;
+        (async () => {
+            try {
+                const res = await fetch(
+                    `${BASE_URL}backend/update_profile.php`,
+                    { method: "GET", credentials: "include" }
+                );
+                const data = await res.json();
+                if (!isCancelled) {
+                    if (data?.success && data?.profile) {
+                        const p = data.profile;
+                        const form = formRef.current;
+                        if (form) {
+                            if (form.elements.name)        form.elements.name.value = p.name || "";
+                            if (form.elements.email)       form.elements.email.value = p.email || "";
+                            if (form.elements.age)         form.elements.age.value = p.age ?? "";
+                            if (form.elements.occupation)  form.elements.occupation.value = p.occupation || "";
+                            if (form.elements.about)       form.elements.about.value = p.about || "";
+
+                            if (form.elements.gender)      form.elements.gender.value = p.gender || "";
+
+                            if (form.elements.petFriendly) form.elements.petFriendly.checked = !!p.pet_friendly;
+                            if (form.elements.noSmoking)   form.elements.noSmoking.checked = !!p.no_smoking;
+                        }
+
+                        if (p.avatar_path) {
+                            setPhotoPreview(`${BASE_URL}backend/${p.avatar_path}`);
+                        } else {
+                            setPhotoPreview(pfp_default);
+                        }
+                    } else {
+                        if (data?.error) showFlash(`Could not load profile: ${data.error}`, "error");
+                    }
+                }
+            } catch {
+                if (!isCancelled) showFlash("Could not load profile. Please refresh.", "error");
+            }
+        })();
+        return () => { isCancelled = true; };
+    }, []);
 
 
     async function handleSubmit(e) {
@@ -54,6 +96,11 @@ export default function SettingsPage() {
         }
 
         const fd = new FormData(form);
+
+        // Make sure checkboxes are updated
+        fd.set('petFriendly', form.petFriendly.checked ? '1' : '0');
+        fd.set('noSmoking',  form.noSmoking.checked  ? '1' : '0');
+
 
         try {
             const res = await fetch(
@@ -92,7 +139,7 @@ export default function SettingsPage() {
             <NavBar />
 
             <main className={styles.container} style={{ paddingBottom: 24 }}>
-                <form onSubmit={handleSubmit} id="settingsForm" encType="multipart/form-data">
+                <form ref={formRef} onSubmit={handleSubmit} id="settingsForm" encType="multipart/form-data">
                 <div className={styles.profilePhoto}>
                     <img src={photoPreview} alt="Profile" className={styles.profileImg} />
                     <button
@@ -198,13 +245,13 @@ export default function SettingsPage() {
                         maxLength={500}
                         placeholder={
                             `Good things to include for a potential roommate:
-• Favorite hobbies/activities
-• How you prefer to spend weekends
-• Sleep schedule & study/work hours
-• Cleanliness level
-• Noise tolerance (music, gaming, calls)
-• Smoking/drinking preferences
-• Introvert/extrovert; preferred vibe`
+                            • Favorite hobbies/activities
+                            • How you prefer to spend weekends
+                            • Sleep schedule & study/work hours
+                            • Cleanliness level
+                            • Noise tolerance (music, gaming, calls)
+                            • Smoking/drinking preferences
+                            • Introvert/extrovert; preferred vibe`
                         }
                         style={{ width: "100%", resize: "vertical" }}
                     />
