@@ -1,34 +1,28 @@
 import React from "react";
-import { useRef } from 'react';
+import LoginForm from "../../components/LoginForm/LoginForm";
+import { Link } from "react-router-dom";
+import styles2 from "./RegisterPage.module.css";
+import styles from "./RegisterPage2.module.css"
+import logo2 from '../../assets/house-icon-red.png';
+
+
 import { useState } from "react";
 import { useNavigate } from 'react-router-dom';
-
 import logo from "../../assets/RegisterAssets/Logo.png";
 import emailImage from "../../assets/RegisterAssets/email.png";
 import lock from "../../assets/RegisterAssets/lock.png";
 import user from "../../assets/RegisterAssets/user.png";
-import styles from './RegisterPage.module.css';
 import homeLogo from "../../assets/RegisterAssets/Home.png"
 import homeMateText from "../../assets/RegisterAssets/Welcome to HomeMate.png"
 import { BASE_URL } from "../../App.js";
 
 
 
+export default function LoginPage() {
 
-// Simple Popup component for displaying errors
-const Popup = ({ message, onClose }) => {
-    return (
-        <div className={styles.popupOverlay}>
-            <div className={styles.popupContent}>
-                <h3 className={styles.popupHeader}>Validation Error</h3>
-                <p className={styles.popupMessage}>{message}</p>
-                <button className={styles.popupButton} onClick={onClose}>Close</button>
-            </div>
-        </div>
-    );
-};
 
-export default function RegisterPage() {
+
+
 
     const navigate = useNavigate();
 
@@ -63,6 +57,7 @@ export default function RegisterPage() {
         if (!emailRegex.test(email)) {
            // setErrMessage('Please enter a valid email address.');
              setMsg({ type: "error", text: "Please enter a valid email address." });
+            
             return false;
         }
 
@@ -72,9 +67,27 @@ export default function RegisterPage() {
             return false;
         }
 
+        //confirm that password has at least 1 special character
+        const specialCharsRegex = /[^a-zA-Z0-9\s]/;
+        if (!specialCharsRegex.test(password)) 
+            {
+                setMsg({ type: "error", text: "Password must contain at least 1 special character" });
+                return false; // Special character found
+            } 
+            
+            const capitalLetterRegex = /[A-Z]/;
+             if (!capitalLetterRegex.test(password)) 
+            {
+                setMsg({ type: "error", text: "Password must contain at least 1 captial letter" });
+                return false; // Special character found
+            } 
+
+
+
         if (password !== confirmPassword) {
             //setErrMessage('Passwords do not match.');
              setMsg({ type: "error", text: "Passwords do not match" });
+             
             return false;
         }
 
@@ -141,21 +154,24 @@ const handleSubmit = async (e) => {
         //setShowPopup(true);
     }
 };
+
+
+
+
+
+
     return (
-        <>
-            <head>
-                <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"></meta>
-            </head>
-            <div className={styles.flexContainer}>
-                <div className={styles.houseImage}>
-                    <img src={logo} alt="" className={styles.Logo}></img>
+        <div className={styles2.component}>
+            <div className={styles2.inner}>
+                <div className={styles2.headerL}>
+                    <img src={logo2} width={60} height={60}/>
+                    <h1 className={styles2.topText}>Welcome to</h1> 
+                    <h1 className={styles2.bottomText}>HomeMate</h1>
                 </div>
-                <div className={styles.rect}>
-                    <div className={styles.mobileLogo}>
-                        
-                    </div>
-                    <form className={styles.formContent} onSubmit={handleSubmit}>
-                        <img className={styles.mobileLogo} src={homeMateText}></img>
+                <div className={styles2.formBlockR}>
+
+
+                 <form className={styles.formContent} onSubmit={handleSubmit}>
                         <h2 className={styles.signUp}>Sign Up</h2>
                         <div className={styles.inputRect}>
                             <img src={user} className={styles.icon}></img>
@@ -178,7 +194,6 @@ const handleSubmit = async (e) => {
                         </div>
                         <br></br>
                         <input className={styles.submit} type="submit" value="Sign Up"></input>
-                        <p>Already have an account?</p>
                         <br></br>
                         <a className={styles.login} href={BASE_URL + "/#/login"}>Log In</a>
 
@@ -189,17 +204,15 @@ const handleSubmit = async (e) => {
               }
               role="status"
             >
-              {msg.text}
-            </div>
-          )}
+              <p>{msg.text}</p>
+            </div> )}
         
 
 
                     </form>
+
                 </div>
             </div>
-            
-        </>
-    );
+        </div>
+    )
 }
-

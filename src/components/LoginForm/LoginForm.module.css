@@ -20,6 +20,12 @@
   align-items: flex-start; /* keep everything left aligned */
 }
 
+.field {
+  position: relative; /* so icon can be absolutely positioned */
+  margin-bottom: 10px; /* room for label+input stack */
+}
+
+/* input looks same as before */
 .field input {
   width: 100%;
   padding: 5px;
@@ -28,24 +34,33 @@
   border: none;
   border-radius: 5px;
   box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
-/* adding icon styling */
-  background-position: 10px center; /* center vertically */
-  background-repeat: no-repeat;
-  background-size: 20px 20px;
-  padding-left: 40px; /* leave space for icon */
+  padding-left: 40px; /* same breathing room for icon */
 }
 
-.emailinput {
-  background-image: url("../../assets/email-icon.png");
-}
-
-.pwinput {
-  background-image: url("../../assets/lock-icon.png");
-}
-
+/* labels stay the same */
 .field label {
-  margin-bottom: 6px; /* nice little breathing room */
+  display: block;
+  margin-bottom: 6px;
 }
+
+/* icon span */
+.field .emailIcon, .field .lockIcon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none; /* don’t block input focus/click */
+  top: calc(50% + 19px); /* adjust the +10px to taste */
+  transform: translateY(-50%);
+}
+
+/* specific icons */
+.emailIcon { background-image: url("../../assets/email-icon.png"); }
+.lockIcon { background-image: url("../../assets/lock-icon.png"); }
 
 h2 {
     margin: 0 auto; /* centers the input inside parent */

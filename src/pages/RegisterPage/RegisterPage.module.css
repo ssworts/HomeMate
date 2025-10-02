@@ -18,40 +18,10 @@ body
     /* ALSO fix padding offset on .flex-container*/
     font-family: 'Inter', sans-serif;
     background-color: white;
-
-}
-
-.formContent
-{
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 100%;
-}
-
-.Logo
-{
-   /*background-color: aqua;*/
-   width: 100%;
-   height: auto;
-   padding-left: 10px;
-   padding-right: 10px;
-}
-
-.errorMessage
-{
-    background-color: rgb(255, 183, 189);
-    border-radius: 15px;
-    width: 60%;
-    font-size: 17px;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    text-align: center;
-}
-
-.noDisp
-{
-    display: none;
+    display: flex;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
 }
 
 
@@ -89,14 +59,10 @@ the right spot*/
 
 }
 
-.inputRect
-{
-    padding: 5px;
-    border-radius:15px;
-    width: 75%;
-    height: auto;
-    margin-top: 20px;
-    background-color: white;
+.formBlockR {
+    flex: 6; /* 70% screen */
+    background-color: #EE3F3C;
+    margin-left: 10px; /* white “divider” space */
     display: flex;
     border-color: rgb(60, 59, 59);
     border-width: 5px;
@@ -136,29 +102,26 @@ the right spot*/
   width: 100%; /* Ensures the container takes full viewport width */
 }
 
-.mobileLogo
-{
-    display: none
+.topText {
+    color: black;
 }
 
-.login
-{
-    color: white;
-    margin-top: -15px;
+.bottomText {
+    color: #EE3F3C;
 }
 
-.icon
-{
-    width: 30px;
+.forgot a {
+  color: black; /*set text color to black for all states */
+  text-decoration: underline;
 }
 
-input:focus, textarea:focus
-{
-    outline: none;
+.signup a {
+  color: white; /*set text color to white for all states */
+  text-decoration: underline;
 }
 
-.alertSuccess,.alertError{
-  margin:14px auto 0; max-width:480px; border-radius:10px; padding:10px 12px; font-size:13px; text-align:left;
+a {
+  font-size: small;
 }
 .alertSuccess{ background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
 .alertError{ background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
@@ -219,57 +182,29 @@ input:focus, textarea:focus
 
 
 
-    .flexContainer
-    {
-         padding: 0;
-        /* Add this to prevent any unintended padding or margin on the container */
-        box-sizing: border-box;
-        align-items: center;
-        justify-content: center;
-    }
 
-    html
-    {
-        height: 100%;
-        width: 100%;
-    }
+/* MOBILE STYLES */
+@media (max-width: 768px) {
+  .component {
+    height: auto; /* let content size naturally */
+    align-items: flex-start;
+    padding: 1rem;
+  }
 
-    body
-    {
-        height: 100%;
-        width: 100%;
-       box-sizing: border-box;
-        overflow-x: hidden;
+  .inner {
+    flex-direction: column; /* stack logo + form */
+    width: 100%;
+    height: auto;
+    border-radius: 0; /* remove rounded corners for edge-to-edge */
+  }
 
-       /*
-        display: flex;
-        /*align-items: center;
-        justify-items: center;
-        */
-    }
-
-
-    .login
-    {
-        color: rgba(236, 34, 31, 0.87);
-        /*margin-top: -15px;*/
-        font-weight: bold;
-    }
-    .submit
-    {
-        background-color: rgba(236, 34, 31, 0.87);
-        width: 75%;
-        font-size: 17px;
-        font-weight: bolder;
-        padding: 10px;
-    }
-
-    .textBoxes
-    {
-        font-size: 20px;
-        padding-top: 5px;
-        padding-bottom: 5px;
-    }
+  .headerL {
+    background: none; /* no image */
+    margin: 0;
+    padding: 1rem 0;
+    flex: unset; /* stop flex sizing */
+    text-align: center;
+  }
 
     .icon
     {
@@ -277,14 +212,7 @@ input:focus, textarea:focus
     }
 
 
+  .signup a {
+    color: #EE3F3C; /* red link */
+  }
 }
-
-
-/*.textBoxes
-{
-    padding: 5px;
-    border-radius: 20px;
-    width: 500px;
-    height: auto;
-    margin-top: 20px;
-}*/
