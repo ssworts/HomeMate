@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import SubmitButton from "../SubmitButton/SubmitButton";
 import styles from "./LoginForm.module.css";
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../../App.js";
 
 export default function LoginForm() {
     const [formData, setFormData] = useState({
@@ -10,7 +11,7 @@ export default function LoginForm() {
     });
     const [showError, setShowError] = useState(false);
 
-    const navigate = useNavigate();  
+    const navigate = useNavigate();
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -22,34 +23,30 @@ export default function LoginForm() {
     };
 
     async function handleSubmit(event) {
-        //handle submitted data here (api call, redirect, etc)
-        console.log("Form submitted with values: ", formData);
         event.preventDefault();
+        setShowError(false);
 
         try {
-            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/login.php", {
+            const res = await fetch(`${BASE_URL}backend/login.php`, {
                 method: "POST",
-                credentials: "include",   // <-- required for cookies
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData)
+                body: JSON.stringify(formData),
+                credentials: 'include'
             });
 
-            const data = await response.json(); // parse backend JSON
-            localStorage.setItem("authToken", data.token); //save token to localstorage
-
-            if (data.success) {
-                // ✅ login ok
-                console.log("login successful")
+            // If PHP always returns JSON:
+            const data = await res.json();
+            if (res.ok && data?.success) {
                 navigate("/home");
             } else {
-                // ❌ login failed
                 setShowError(true);
             }
-        } catch (err) {
-            console.error("Error:", err);
-            alert("Something went wrong. Please try again.");
+        } catch (e) {
+            console.error(e);
+            setShowError(true);
         }
-}
+    }
+
 
     return (
         <div className={styles.component}>
@@ -57,19 +54,17 @@ export default function LoginForm() {
             <form id="login" className={styles.login} onSubmit={handleSubmit}>
                 <div className={styles.field}>
                     <label htmlFor="email">Email:</label><br/>
-                    <span className={styles.emailIcon} aria-hidden="true"></span>
-                    <input type="email" id="email" className={styles.emailinput} 
-                        value={formData.email} onChange={handleChange} name="email" 
-                        placeholder="ex@example.com" autocomplete="email" required
-                        pattern="^[^@\s]+@[^@\s]+\.(com|edu)$"/>
+                    <input type="email" id="email" className={styles.emailinput}
+                           value={formData.email} onChange={handleChange} name="email"
+                           placeholder="ex@example.com" autocomplete="email" required
+                           pattern="^[^@\s]+@[^@\s]+\.(com|edu)$"/>
                 </div>
                 <div className={styles.field}>
                     <label htmlFor="pw">Password:</label><br/>
-                    <span class={styles.lockIcon} aria-hidden="true"></span>
-                    <input type="password" id="pw" className={styles.pwinput} 
-                        value={formData.password} onChange={handleChange} 
-                        autocomplete="current-password" name="password" required/>    
-                </div>            
+                    <input type="password" id="pw" className={styles.pwinput}
+                           value={formData.password} onChange={handleChange}
+                           autocomplete="current-password" name="password" required/>
+                </div>
             </form>
             {/* separated button into sep component for styling and reuse */}
             <SubmitButton className={styles.submit} form="login">Log In</SubmitButton>

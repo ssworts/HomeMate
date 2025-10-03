@@ -8,7 +8,7 @@ import ForgotPassword from './pages/ForgotPassword/ForgotPassword';
 import ResetPassword from './pages/ResetPassword/ResetPassword';
 import CreateListingPage from './pages/CreateListing/CreateListingPage';
 /*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
-
+const BASE_URL = "/CSE442/2025-Fall/cse-442d/shane/";
 function App() {
   return (
     <Router>
@@ -26,4 +26,5 @@ function App() {
   );
 }
 
+export { BASE_URL };
 export default App;

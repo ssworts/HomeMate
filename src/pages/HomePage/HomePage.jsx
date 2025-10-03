@@ -1,9 +1,6 @@
 import React from "react";
 import styles from "./HomePage.module.css";
-import logo from "../../assets/house-icon-logo.png";
-import plus_icon from "../../assets/plus_icon.png";
-import message_icon from "../../assets/message_icon.png";
-import { Link } from "react-router-dom";
+import NavBar from "../../components/NavBar/NavBar";
 
 export default function HomePage() {
   // demo data – swap with real listings later
@@ -31,21 +28,7 @@ export default function HomePage() {
   return (
     <div className={styles.page}>
       {/* Header */}
-      <header className={styles.header}>
-        <div className={styles.brand}>
-          <img src={logo} alt="HomeMate logo" width="40" height="40" />
-          <span className={styles.brandText}>HomeMate</span>
-        </div>
-
-        <nav className={styles.nav}>
-          <a href="#/" className={styles.link}>Homepage</a>
-          <a href="#/settings" className={styles.link}>Settings</a>
-          <Link to="/create">
-            <img alt="Add listing" height="28" width="28" src={plus_icon}/>
-          </Link>
-          <img alt="Messages" height="28" width="28" src={message_icon}/>
-        </nav>
-      </header>
+      <NavBar />
 
       {/* Search */}
       <div className={styles.searchRow}>
