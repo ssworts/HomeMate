@@ -6,6 +6,8 @@ import LoginPage from './pages/LoginPage/LoginPage';
 import HomePage from './pages/HomePage/HomePage';
 import ForgotPassword from './pages/ForgotPassword/ForgotPassword';
 import ResetPassword from './pages/ResetPassword/ResetPassword';
+import SettingsPage from './pages/SettingsPage/SettingsPage';
+import HouseListingPage from './pages/HouseListing/HouseListingPage';
 /*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
 const BASE_URL = "/CSE442/2025-Fall/cse-442d/shane/";
 function App() {
@@ -18,6 +20,8 @@ function App() {
         <Route path="/home" element={<HomePage />} />
         <Route path="/forgot" element={<ForgotPassword/>}/>
         <Route path="/reset-password" element={<ResetPassword/>}/>
+        <Route path="/settings" element={<SettingsPage/>}/>
+        <Route path="/houseListing" element={<HouseListingPage />} />
         <Route path="*" element={<div style={{padding:16}}>No route matched</div>} />
       </Routes>
     </Router>
