@@ -51,6 +51,42 @@ export default function CreateListingPage() {
                 {errors.addressLine2 && <p>{errors.addressLine2.message}</p>}
                 </div>
 
+                {/* photos here */}
+                
+                <div>
+                <label>Utilities</label>
+                <div>
+                    <input type="checkbox" id="water" value="water" {...register("utilities")}/>
+                    <label htmlFor="water">Water</label>
+                </div>
+
+                <div>
+                    <input type="checkbox" id="sewer" value="sewer" {...register("utilities")}/>
+                    <label htmlFor="sewer">Sewer</label>
+                </div>
+
+                <div>
+                    <input type="checkbox" id="electricity" value="electricity" {...register("utilities")}/>
+                    <label htmlFor="electricity">Electricity</label>
+                </div>
+
+                <div>
+                    <input type="checkbox" id="gas" value="gas" {...register("utilities")}/>
+                    <label htmlFor="gas">Gas</label>
+                </div>
+
+                <div>
+                    <input type="checkbox" id="wifi" value="wifi" {...register("utilities")}/>
+                    <label htmlFor="wifi">Wi-Fi</label>
+                </div>
+
+                <div>
+                    <input type="checkbox" id="trash" value="trash" {...register("utilities")}/>
+                    <label htmlFor="trash">Trash Collection</label>
+                </div>
+                </div>
+
+
                 <div>
                 <label htmlFor="bedrooms"># Bedrooms</label>
                 <input type="number" id="bedrooms" 
