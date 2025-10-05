@@ -1,10 +1,13 @@
 import React from "react";
 import { useForm} from 'react-hook-form';
+import TagsInput from "../TagsInput/TagsInput"
+
 
 export default function CreateListingPage() {
     const {register, 
         handleSubmit,
-        formState: { errors }
+        formState: { errors },
+        control
     } = useForm()
 
     function onSubmit(data) {
@@ -139,6 +142,11 @@ export default function CreateListingPage() {
                 />
                 {errors.comments && <p>{errors.comments.message}</p>}
                 </div>
+
+                <TagsInput control={control} name="tags" label="Tags (e.g., vegetarian, dog, cat)" />
+                <br />
+                <TagsInput control={control} name="roommates" label="Current Roommates" />
+                <br />
 
                 <button type="submit">Submit</button>
             </form>
