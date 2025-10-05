@@ -11,7 +11,35 @@ export default function CreateListingPage() {
     } = useForm()
 
     function onSubmit(data) {
-        console.log(data);
+        const formData = new FormData();
+
+        // Loop through everything in `data`
+        for (const key in data) {
+            if (key === "photo") {
+            // handle file(s)
+            if (data.photo && data.photo.length > 0) {
+                formData.append("photo", data.photo[0]); // single file
+                //log for testing
+                console.log(`Photo selected: ${data.photo[0].name} (${data.photo[0].type}, ${data.photo[0].size} bytes)`);
+            }
+            } else if (Array.isArray(data[key])) {
+            // stringify array for backend
+            formData.append(key, JSON.stringify(data[key]));
+            } else {
+            // simple string/number
+            formData.append(key, data[key]);
+            }
+            console.log(data); //log all other submitted fields for testing
+        }
+
+        // fetch("/api/listings", {
+        //     method: "POST",
+        //     body: formData,
+        // })
+        //     .then((res) => res.json())
+        //     .then((result) => console.log("Success:", result))
+        //     .catch((err) => console.error("Error:", err));
+        // };
     }
 
     return (
@@ -54,7 +82,8 @@ export default function CreateListingPage() {
                 {errors.addressLine2 && <p>{errors.addressLine2.message}</p>}
                 </div>
 
-                {/* photos here */}
+                <label htmlFor="photo">Upload Photo</label>
+                <input type="file" id="photo" accept=".jpg,.jpeg,.png" {...register("photo")}/>
                 
                 <div>
                 <label>Utilities</label>
