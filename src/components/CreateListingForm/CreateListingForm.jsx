@@ -1,6 +1,7 @@
 import React from "react";
-import { useForm} from 'react-hook-form';
-import TagsInput from "../TagsInput/TagsInput"
+import { useForm, Controller } from 'react-hook-form';
+import TagsInput from "../TagsInput/TagsInput";
+import Rating from "react-rating";
 
 
 export default function CreateListingPage() {
@@ -8,7 +9,9 @@ export default function CreateListingPage() {
         handleSubmit,
         formState: { errors },
         control
-    } = useForm()
+    } = useForm({
+  defaultValues: { landlordRating: 0 }
+});
 
     function onSubmit(data) {
         const formData = new FormData();
@@ -29,8 +32,8 @@ export default function CreateListingPage() {
             // simple string/number
             formData.append(key, data[key]);
             }
-            console.log(data); //log all other submitted fields for testing
         }
+        console.log(data); //log all other submitted fields for testing
 
         // fetch("/api/listings", {
         //     method: "POST",
@@ -162,6 +165,27 @@ export default function CreateListingPage() {
                 {errors.description && <p>{errors.description.message}</p>}
                 </div>
 
+                <TagsInput control={control} name="tags" label="Tags (e.g., vegetarian, dog, cat)" />
+                <br />
+                <TagsInput control={control} name="roommates" label="Current Roommates" />
+                <br />
+
+                <Controller
+                    name="landlordRating"
+                    control={control}
+                    render={({ field }) => (
+                    <div>
+                        <label>Landlord Rating</label>
+                        <Rating
+                        emptySymbol={<span style={{ fontSize: '2rem', color: '#ccc' }}>☆</span>}
+                        fullSymbol={<span style={{ fontSize: '2rem', color: '#f5b50a' }}>★</span>}
+                        initialRating={field.value}
+                        onClick={(rate) => field.onChange(rate)}
+                        />
+                    </div>
+                    )}
+                />
+
                 <div>
                 <label htmlFor="comments">Comments</label>
                 <textarea
@@ -171,11 +195,6 @@ export default function CreateListingPage() {
                 />
                 {errors.comments && <p>{errors.comments.message}</p>}
                 </div>
-
-                <TagsInput control={control} name="tags" label="Tags (e.g., vegetarian, dog, cat)" />
-                <br />
-                <TagsInput control={control} name="roommates" label="Current Roommates" />
-                <br />
 
                 <button type="submit">Submit</button>
             </form>
