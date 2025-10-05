@@ -16,7 +16,13 @@ export default function CreateListingPage() {
             <form onSubmit={handleSubmit(onSubmit)}>
                 <div>
                 <label htmlFor="title">Title</label>
-                <input id="title" {...register("title")} placeholder="Title" />
+                <input id="title" 
+                    {...register("title", 
+                        {required: "Title is required",
+                        minLength: { value: 3, message: "Title must be at least 3 characters" },
+                        maxLength: { value: 100, message: "Title cannot exceed 100 characters" }})} 
+                    placeholder="Title" />
+                {errors.title && <p>{errors.title.message}</p>}
                 </div>
 
                 <div>
@@ -31,8 +37,18 @@ export default function CreateListingPage() {
 
                 <div>
                 <label htmlFor="address1">Address</label>
-                <input id="address1" {...register("address-line1")} placeholder="Street Address" />
-                <input id="address2" {...register("address-line2")} placeholder="Apt/Suite" />
+                <input id="address1" 
+                    {...register("addressLine1", 
+                        {required: "Street Address is required", 
+                        maxLength: { value: 100, message: "Address cannot exceed 100 characters" }
+                        })} 
+                    placeholder="Street Address" />
+                <input id="address2" 
+                    {...register("addressLine2", 
+                        {maxLength: { value: 100, message: "Address cannot exceed 100 characters" }})} 
+                    placeholder="Apt/Suite" />
+                {errors.addressLine1 && <p>{errors.addressLine1.message}</p>}
+                {errors.addressLine2 && <p>{errors.addressLine2.message}</p>}
                 </div>
 
                 <div>
@@ -69,19 +85,25 @@ export default function CreateListingPage() {
                 <label htmlFor="description">Description</label>
                 <textarea
                     id="description"
-                    {...register("description")}
+                    {...register("description", 
+                        {required: "Description is required",
+                        maxLength: { value: 1000, message: "Description cannot exceed 1000 characters" }
+                        })}
                     placeholder="Describe the neighborhood, commute, roommates, utilities, etc."
                 />
+                {errors.description && <p>{errors.description.message}</p>}
                 </div>
 
                 <div>
                 <label htmlFor="comments">Comments</label>
                 <textarea
                     id="comments"
-                    {...register("comments")}
+                    {...register("comments", {maxLength: { value: 500, message: "Comments cannot exceed 500 characters" }})}
                     placeholder="Landlord comments"
                 />
+                {errors.comments && <p>{errors.comments.message}</p>}
                 </div>
+
                 <button type="submit">Submit</button>
             </form>
         </div>
