@@ -3,6 +3,7 @@ import { useForm, Controller } from 'react-hook-form';
 import TagsInput from "../TagsInput/TagsInput";
 import Rating from "react-rating";
 import styles from "./CreateListingForm.module.css";
+import { useNavigate } from "react-router-dom";
 
 
 export default function CreateListingPage() {
@@ -13,6 +14,8 @@ export default function CreateListingPage() {
     } = useForm({
   defaultValues: { landlordRating: 0 }
 });
+
+    const navigate = useNavigate();
 
     function onSubmit(data) {
         const formData = new FormData();
@@ -35,6 +38,7 @@ export default function CreateListingPage() {
             }
         }
         console.log(data); //log all other submitted fields for testing
+        navigate("/home");
 
         // fetch("/api/listings", {
         //     method: "POST",
