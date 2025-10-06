@@ -75,10 +75,12 @@ else if(empty($_POST['address']))
         $entry_valid = false;
     }
 
+    /*
 else if(empty($_POST['utilities']))
     {
         $entry_valid = false;
     }
+        */
 
 else if(empty($_POST['bedrooms']))
     {
@@ -100,26 +102,34 @@ else if(empty($_POST['description']))
         $entry_valid = false;
     }
 
+
+/*
 else if(empty($_POST['tags']))
     {
         $entry_valid = false;
     }
+*/
 
-
+/*
 else if(empty($_POST['roommates']))
     {
         $entry_valid = false;
     }
+*/
 
+/*
 else if(empty($_POST['landlord_rating']))
     {
         $entry_valid = false;
     }
+        */
 
+    /*
 else if(empty($_POST['comments']))
     {
         $entry_valid = false;
     }
+        */
 
 
 if(!$entry_valid)
@@ -296,7 +306,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['images']))
 } 
 else {
     //echo "No images submitted or invalid request method.";
-    $response = ['message' => 'Error: File too large (max size: 5MB)'];
+    $response = ['message' => 'Error: Could not read a file from request'];
 	echo json_encode($response);
 	exit;
 }
