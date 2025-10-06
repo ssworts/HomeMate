@@ -12,43 +12,56 @@ export default function CreateListingPage() {
         formState: { errors },
         control
     } = useForm({
-  defaultValues: { landlordRating: 0 }
+  defaultValues: { landlord_rating: 0 }
 });
 
     const navigate = useNavigate();
 
     function onSubmit(data) {
         const formData = new FormData();
+        const address = data.addressLine1 + (data.addressLine2 ? " " + data.addressLine2 : "");
+        formData.append("address", address);
 
-        // Loop through everything in `data`
         for (const key in data) {
-            if (key === "photo") {
-            // handle file(s)
-            if (data.photo && data.photo.length > 0) {
-                formData.append("photo", data.photo[0]); // single file
-                //log for testing
-                console.log(`Photo selected: ${data.photo[0].name} (${data.photo[0].type}, ${data.photo[0].size} bytes)`);
+            if (key === "addressLine1" || key === "addressLine2") {
+                continue;
             }
-            } else if (Array.isArray(data[key])) {
-            // stringify array for backend
-            formData.append(key, JSON.stringify(data[key]));
+            if (key === "images") {
+            //photos case, multiple
+            if (data.photo && data.photo.length > 0) {
+                Array.from(data.photo).forEach((file) => {
+                formData.append("images[]", file);
+                console.log(`Photo selected: ${file.name}`);
+                });
+            }
+        } else if (key === "utilities" || key === "tags" || key === "roommates") {
+            // backend expects arrays, not comma strings
+            if (Array.isArray(data[key])) {
+                data[key].forEach((val) => {
+                formData.append(`${key}[]`, val);
+                });
+            }
             } else {
-            // simple string/number
-            formData.append(key, data[key]);
+                // normal fields
+                formData.append(key, data[key]);
             }
         }
-        console.log(data); //log all other submitted fields for testing
-        navigate("/home");
 
-        // fetch("/api/listings", {
-        //     method: "POST",
-        //     body: formData,
-        // })
-        //     .then((res) => res.json())
-        //     .then((result) => console.log("Success:", result))
-        //     .catch((err) => console.error("Error:", err));
-        // };
+  console.log("Form data object:", data);
+
+    fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/create_listing.php", {
+            method: "POST",
+            body: formData,
+        })
+        .then((res) => res.text()) // backend is echoing JSON or text
+        .then((result) => {
+        console.log("Success:", result);
+        navigate("/home"); // redirect home after submission successful
+        })
+        .catch((err) => console.error("Error submitting form:", err));
     }
+
+    
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className={styles.component}>
@@ -91,7 +104,7 @@ export default function CreateListingPage() {
             
             <div className={styles.inputGroup}>
                 <label htmlFor="photo">Upload Photo</label>
-                <input type="file" id="photo" accept=".jpg,.jpeg,.png" {...register("photo")}/>
+                <input type="file" id="photo" accept=".jpg,.jpeg,.png" multiple {...register("images")}/>
             </div>
             
             <div className={`${styles.inputGroup} ${styles.utilitiesGroup}`}>
@@ -151,13 +164,13 @@ export default function CreateListingPage() {
             </div>
 
             <div className={styles.inputGroup}>
-                <label htmlFor="size">Size (sqft)</label>
-                <input type="number" id="size" 
-                    {...register("size", { 
+                <label htmlFor="square_foot">Size (sqft)</label>
+                <input type="number" id="square_foot" 
+                    {...register("square_foot", { 
                         required: "Size is required", 
                         min: { value: 1, message: "Size must be at least 1 sqft" }})} 
                     placeholder="Size in sqft" />
-                {errors.size && <p>{errors.size.message}</p>}
+                {errors.square_foot && <p>{errors.square_foot.message}</p>}
             </div>
 
             <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
@@ -181,7 +194,7 @@ export default function CreateListingPage() {
             
             <div className={styles.inputGroup}>
             <Controller
-                name="landlordRating"
+                name="landlord_rating"
                 control={control}
                 render={({ field }) => (
                 <div>
