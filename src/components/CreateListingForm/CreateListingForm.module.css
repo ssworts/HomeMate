@@ -13,7 +13,7 @@ label {
     margin: 10px 20px;
 }
 
-input, textarea {
+.inputGroup input, .inputGroup textarea {
     width: 100%;
     padding: 0.6rem;
     background-color: #f3e2d7;
