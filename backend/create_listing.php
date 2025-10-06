@@ -31,6 +31,8 @@ header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 
 
+$entry_valid = true;
+
 
 
 //Use this to be able to read session variables
@@ -58,6 +60,76 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 //only really have to deal with parsing when reading from db
 
 //TODO: Need to validate these but we can just read them for now
+if(empty($_POST['title']))
+    {
+        $entry_valid = false;
+    }
+
+else if(empty($_POST['rent']))
+    {
+        $entry_valid = false;
+    }
+
+else if(empty($_POST['address']))
+    {
+        $entry_valid = false;
+    }
+
+else if(empty($_POST['utilities']))
+    {
+        $entry_valid = false;
+    }
+
+else if(empty($_POST['bedrooms']))
+    {
+        $entry_valid = false;
+    }
+
+else if(empty($_POST['bathrooms']))
+    {
+        $entry_valid = false;
+    }
+
+else if(empty($_POST['square_foot']))
+    {
+        $entry_valid = false;
+    }
+
+else if(empty($_POST['description']))
+    {
+        $entry_valid = false;
+    }
+
+else if(empty($_POST['tags']))
+    {
+        $entry_valid = false;
+    }
+
+
+else if(empty($_POST['roommates']))
+    {
+        $entry_valid = false;
+    }
+
+else if(empty($_POST['landlord_rating']))
+    {
+        $entry_valid = false;
+    }
+
+else if(empty($_POST['comments']))
+    {
+        $entry_valid = false;
+    }
+
+
+if(!$entry_valid)
+    {
+          $response = ['message' => 'Invalid Form Data'];
+	echo json_encode($response);
+	exit;
+    }
+
+
 $title = filter_var($_POST['title'],FILTER_SANITIZE_STRING);
 $rent = filter_var($_POST['rent'],FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
 $addr = filter_var($_POST['address'],FILTER_SANITIZE_STRING);
@@ -85,6 +157,7 @@ $llRating = filter_var($_POST['landlord_rating'],FILTER_SANITIZE_NUMBER_INT);
 $comments = filter_var($_POST['comments'],FILTER_SANITIZE_STRING);
 
 
+
 //TODO:----------------DO checking here for tags,util
 
 //TODO:--------------------Addd error messages for when
@@ -96,6 +169,14 @@ $image_paths = "";
 
 
 //Does not need to be sanatized as it's read directly from the server
+
+if(empty($_SESSION['user_id']))
+    {
+          $response = ['message' => 'Invalid Session ID, Please Log In Again'];
+	echo json_encode($response);
+	exit;
+    }
+
 $sessionID = $_SESSION['user_id']; //this will store the user that created the post 
 
 //--------------TODO: make sure this is not NULL _-------------------------
