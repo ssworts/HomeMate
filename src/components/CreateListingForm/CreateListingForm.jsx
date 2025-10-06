@@ -27,20 +27,20 @@ export default function CreateListingPage() {
                 continue;
             }
             if (key === "images") {
-            //photos case, multiple
-            if (data.photo && data.photo.length > 0) {
-                Array.from(data.photo).forEach((file) => {
-                formData.append("images[]", file);
-                console.log(`Photo selected: ${file.name}`);
-                });
-            }
-        } else if (key === "utilities" || key === "tags" || key === "roommates") {
-            // backend expects arrays, not comma strings
-            if (Array.isArray(data[key])) {
-                data[key].forEach((val) => {
-                formData.append(`${key}[]`, val);
-                });
-            }
+                //photos case, multiple
+                if (data.images && data.images.length > 0) {
+                    Array.from(data.images).forEach((file) => {
+                    formData.append("images[]", file);
+                    console.log(`Photo selected: ${file.name}`);
+                    });
+                }
+            } else if (key === "utilities" || key === "tags" || key === "roommates") {
+                // backend expects arrays, not comma strings
+                if (Array.isArray(data[key])) {
+                    data[key].forEach((val) => {
+                    formData.append(`${key}[]`, val);
+                    });
+                }
             } else {
                 // normal fields
                 formData.append(key, data[key]);
@@ -103,8 +103,8 @@ export default function CreateListingPage() {
             </div>
             
             <div className={styles.inputGroup}>
-                <label htmlFor="photo">Upload Photo</label>
-                <input type="file" id="photo" accept=".jpg,.jpeg,.png" multiple {...register("images")}/>
+                <label htmlFor="images">Upload Photo</label>
+                <input type="file" id="images" accept=".jpg,.jpeg,.png" multiple {...register("images")}/>
             </div>
             
             <div className={`${styles.inputGroup} ${styles.utilitiesGroup}`}>
