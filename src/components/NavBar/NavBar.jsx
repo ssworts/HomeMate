@@ -5,6 +5,7 @@ import React from "react";
 import logo from "../../assets/house-icon-logo.png";
 import plus_icon from "../../assets/plus_icon.png";
 import message_icon from "../../assets/message_icon.png";
+import { Link } from "react-router-dom";
 
 export default function NavBar() {
     const wrap = {
@@ -41,18 +42,18 @@ export default function NavBar() {
             </div>
 
             <nav style={nav}>
-                <a href="#/home" style={link}>Homepage</a>
-                <a href="#/settings" style={link}>Settings</a>
+                <Link to="/home" style={link}>Homepage</Link>
+                <Link to="/settings" style={link}>Settings</Link>
 
                 {/* Plus icon → Create Listing */}
-                <a href="#/create-listing" style={iconBtn}>
+                <Link to="/create" style={iconBtn}>
                     <img alt="Add listing" height="28" width="28" src={plus_icon} />
-                </a>
+                </Link>
 
                 {/* Chat icon → Messages */}
-                <a href="#/messages" style={iconBtn}>
+                <Link to="/messages" style={iconBtn}>
                     <img alt="Messages" height="28" width="28" src={message_icon} />
-                </a>
+                </Link>
             </nav>
         </header>
     );
