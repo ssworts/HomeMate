@@ -132,6 +132,13 @@ if(!$entry_valid)
 
 $title = filter_var($_POST['title'],FILTER_SANITIZE_STRING);
 $rent = filter_var($_POST['rent'],FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
+if($rent < 0.0)
+    {
+          $response = ['message' => 'Invalid rent value'];
+	echo json_encode($response);
+	exit;
+    }
+
 $addr = filter_var($_POST['address'],FILTER_SANITIZE_STRING);
 
 $utils_array = $_POST['utilities'] ?? [];
@@ -140,8 +147,27 @@ $utils = implode(",",$utils_array);
 
 
 $bed = filter_var($_POST['bedrooms'],FILTER_SANITIZE_NUMBER_INT);
+if($bed < 0)
+    {
+          $response = ['message' => 'Invalid bedroom value'];
+	echo json_encode($response);
+	exit;
+    }
+
 $bath = filter_var($_POST['bathrooms'],FILTER_SANITIZE_NUMBER_INT);
+if($bath < 0)
+    {
+          $response = ['message' => 'Invalid bathroom value'];
+	echo json_encode($response);
+	exit;
+    }
 $sqFT = filter_var($_POST['square_foot'],FILTER_SANITIZE_NUMBER_FLOAT, FILTER_FLAG_ALLOW_FRACTION);
+if($sqFT < 0.0)
+    {
+          $response = ['message' => 'Invalid square footage'];
+	echo json_encode($response);
+	exit;
+    }
 $description = filter_var($_POST['description'],FILTER_SANITIZE_STRING);
 
 $tags_array = $_POST['tags'] ?? [];
@@ -154,6 +180,13 @@ $roommates = implode(",",$roommates_array);
 
 
 $llRating = filter_var($_POST['landlord_rating'],FILTER_SANITIZE_NUMBER_INT);
+if($llRating < 1 || $llRating > 5)
+    {
+         $response = ['message' => 'Invalid Land Lord Rating'];
+	echo json_encode($response);
+	exit;
+    }
+
 $comments = filter_var($_POST['comments'],FILTER_SANITIZE_STRING);
 
 
