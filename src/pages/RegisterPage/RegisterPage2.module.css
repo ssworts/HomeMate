@@ -1,6 +1,14 @@
+html, body, #root{
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  box-sizing: border-box;
+}
+
 .rect
 {
-   padding: 10% 40px;
+    padding: 10% 40px;
   margin: 10px; /* Adds some spacing between the divs */
   background-color: rgba(236, 34, 31, 0.87);
   border-radius: 20px;

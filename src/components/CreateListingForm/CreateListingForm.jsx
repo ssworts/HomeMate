@@ -2,6 +2,7 @@ import React from "react";
 import { useForm, Controller } from 'react-hook-form';
 import TagsInput from "../TagsInput/TagsInput";
 import Rating from "react-rating";
+import styles from "./CreateListingForm.module.css";
 
 
 export default function CreateListingPage() {
@@ -92,32 +93,32 @@ export default function CreateListingPage() {
                 <label>Utilities</label>
                 <div>
                     <input type="checkbox" id="water" value="water" {...register("utilities")}/>
-                    <label htmlFor="water">Water</label>
+                    <label htmlFor="water" className={styles.checkboxLabel}>Water</label>
                 </div>
 
                 <div>
                     <input type="checkbox" id="sewer" value="sewer" {...register("utilities")}/>
-                    <label htmlFor="sewer">Sewer</label>
+                    <label htmlFor="sewer" className={styles.checkboxLabel}>Sewer</label>
                 </div>
 
                 <div>
                     <input type="checkbox" id="electricity" value="electricity" {...register("utilities")}/>
-                    <label htmlFor="electricity">Electricity</label>
+                    <label htmlFor="electricity" className={styles.checkboxLabel}>Electricity</label>
                 </div>
 
                 <div>
                     <input type="checkbox" id="gas" value="gas" {...register("utilities")}/>
-                    <label htmlFor="gas">Gas</label>
+                    <label htmlFor="gas" className={styles.checkboxLabel}>Gas</label>
                 </div>
 
                 <div>
                     <input type="checkbox" id="wifi" value="wifi" {...register("utilities")}/>
-                    <label htmlFor="wifi">Wi-Fi</label>
+                    <label htmlFor="wifi" className={styles.checkboxLabel}>Wi-Fi</label>
                 </div>
 
                 <div>
                     <input type="checkbox" id="trash" value="trash" {...register("utilities")}/>
-                    <label htmlFor="trash">Trash Collection</label>
+                    <label htmlFor="trash" className={styles.checkboxLabel}>Trash Collection</label>
                 </div>
                 </div>
 

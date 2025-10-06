@@ -1,13 +1,13 @@
 import React from "react";
 import styles from "./CreateListingPage.module.css"
-import CreateListingForm from "../../components/CreateListingForm/CreateListingForm"
+import CreateListingForm from "../../components/CreateListingForm/CreateListingForm";
+import NavBar from "../../components/NavBar/NavBar";
 
 export default function CreateListingPage() {
     return (
         <div>
-        {/* <></> navbar here */}
-        <h1>THIS IS THE CREATE LISTING PAGE</h1>
-        <CreateListingForm></CreateListingForm>
+        <NavBar/>
+        <CreateListingForm/>
         </div>
     )
 }

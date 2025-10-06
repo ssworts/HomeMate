@@ -1,3 +1,10 @@
+.component {
+  display: flex;
+  height: 100vh;
+  justify-content: center;
+  align-items: center;
+}
+
 .rect
 {
    padding: 40px;
@@ -10,21 +17,6 @@
   max-width: 700px;
 
 }
-
-body
-{
-    /* Font should be inter for everything*/
-    /* ALSO add the home mate logo and do mobile verison*/
-    /* ALSO fix padding offset on .flex-container*/
-    font-family: 'Inter', sans-serif;
-    background-color: white;
-    display: flex;
-    height: 100vh;
-    justify-content: center;
-    align-items: center;
-}
-
-
 
 .submit
 {
@@ -44,19 +36,32 @@ body
 
 /*Add some kind of padding to get the HomeMate logo
 the right spot*/
-.houseImage
+.headerL
 {
-     padding-top: 10%;
-     padding-bottom: 10%;
-  margin: 10px; /* Adds some spacing between the divs */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 10%;
+  padding-bottom: 10%;
+  margin-right: 20px; /* Adds some spacing between the divs */
   /*border: 1px solid blue;*/
-  height: 75%;
+  height: 100%;
 
-  background-image: url('../../assets/RegisterAssets/House.png');
-    background-position: center;
-    background-size: contain;
-    background-repeat: no-repeat;
+  background: url("../../assets/house-keys-bkg.png") center/cover no-repeat;
+  flex: 4;
+  border-radius: 20px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
 
+  .inner {
+  display: flex;
+  flex-direction: row;
+  width: 90%;               /* take up 90% of width */
+  height: 90vh;              /* take up 90% of height */
+  max-width: 1200px;        /* cap so it doesn’t get too wide */
+  /* border-radius: 20px;      rounded corners */
+  overflow: hidden;         /* keeps children contained */
 }
 
 .formBlockR {
@@ -66,10 +71,10 @@ the right spot*/
     display: flex;
     border-color: rgb(60, 59, 59);
     border-width: 5px;
-    margin-bottom: 10px;
+    margin-bottom: 0px;
     box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.25);
-
-
+    border-radius: 20px;
+    padding: 20px;
 }
 
 .textBoxes
@@ -168,7 +173,24 @@ a {
         display: none;
     }
 
+    html, body {
+      height: 100%; /* ensure body can expand to full viewport */
+      margin: 0;    /* remove default margins */
+      padding: 0;
+    }
 
+    .component {
+      /* Font should be inter for everything*/
+      /* ALSO add the home mate logo and do mobile verison*/
+      /* ALSO fix padding offset on .flex-container*/
+      font-family: 'Inter', sans-serif;
+      background-color: white;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+      min-height: 100%;    /* fills body */
+      display: flex;       /* keep your flex layout */
+    }
 
     .mobileLogo
     {
