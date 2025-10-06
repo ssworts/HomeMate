@@ -47,9 +47,8 @@ export default function CreateListingPage() {
     }
 
     return (
-        <div>
-            <form onSubmit={handleSubmit(onSubmit)}>
-                <div>
+        <form onSubmit={handleSubmit(onSubmit)} className={styles.component}>
+            <div className={styles.inputGroup}>
                 <label htmlFor="title">Title</label>
                 <input id="title" 
                     {...register("title", 
@@ -58,9 +57,9 @@ export default function CreateListingPage() {
                         maxLength: { value: 100, message: "Title cannot exceed 100 characters" }})} 
                     placeholder="Title" />
                 {errors.title && <p>{errors.title.message}</p>}
-                </div>
+            </div>
 
-                <div>
+            <div className={styles.inputGroup}>
                 <label htmlFor="rent">Rent</label>
                 <input type="number" id="rent" 
                     {...register("rent", { 
@@ -68,9 +67,9 @@ export default function CreateListingPage() {
                         min: { value: 1, message: "Rent must be at least $1" }})} 
                     placeholder="$/month" />
                 {errors.rent && <p>{errors.rent.message}</p>}
-                </div>
+            </div>
 
-                <div>
+            <div className={styles.inputGroup}>
                 <label htmlFor="address1">Address</label>
                 <input id="address1" 
                     {...register("addressLine1", 
@@ -84,13 +83,16 @@ export default function CreateListingPage() {
                     placeholder="Apt/Suite" />
                 {errors.addressLine1 && <p>{errors.addressLine1.message}</p>}
                 {errors.addressLine2 && <p>{errors.addressLine2.message}</p>}
-                </div>
-
+            </div>
+            
+            <div className={styles.inputGroup}>
                 <label htmlFor="photo">Upload Photo</label>
                 <input type="file" id="photo" accept=".jpg,.jpeg,.png" {...register("photo")}/>
-                
-                <div>
+            </div>
+            
+            <div className={`${styles.inputGroup} ${styles.utilitiesGroup}`}>
                 <label>Utilities</label>
+                <div>
                 <div>
                     <input type="checkbox" id="water" value="water" {...register("utilities")}/>
                     <label htmlFor="water" className={styles.checkboxLabel}>Water</label>
@@ -121,9 +123,10 @@ export default function CreateListingPage() {
                     <label htmlFor="trash" className={styles.checkboxLabel}>Trash Collection</label>
                 </div>
                 </div>
+            </div>
 
 
-                <div>
+            <div className={styles.inputGroup}>
                 <label htmlFor="bedrooms"># Bedrooms</label>
                 <input type="number" id="bedrooms" 
                     {...register("bedrooms", { 
@@ -131,9 +134,9 @@ export default function CreateListingPage() {
                         min: { value: 1, message: "# Bedrooms must be at least 1" }})} 
                     placeholder="# Bedrooms" />
                 {errors.bedrooms && <p>{errors.bedrooms.message}</p>}
-                </div>
+            </div>
 
-                <div>
+            <div className={styles.inputGroup}>
                 <label htmlFor="bathrooms"># Bathrooms</label>
                 <input type="number" id="bathrooms" 
                     {...register("bathrooms", { 
@@ -141,9 +144,9 @@ export default function CreateListingPage() {
                         min: { value: 1, message: "# BRs must be at least 1" }})} 
                     placeholder="# Bathrooms" />
                 {errors.bathrooms && <p>{errors.bathrooms.message}</p>}
-                </div>
+            </div>
 
-                <div>
+            <div className={styles.inputGroup}>
                 <label htmlFor="size">Size (sqft)</label>
                 <input type="number" id="size" 
                     {...register("size", { 
@@ -151,9 +154,9 @@ export default function CreateListingPage() {
                         min: { value: 1, message: "Size must be at least 1 sqft" }})} 
                     placeholder="Size in sqft" />
                 {errors.size && <p>{errors.size.message}</p>}
-                </div>
+            </div>
 
-                <div>
+            <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
                 <label htmlFor="description">Description</label>
                 <textarea
                     id="description"
@@ -164,30 +167,31 @@ export default function CreateListingPage() {
                     placeholder="Describe the neighborhood, commute, roommates, utilities, etc."
                 />
                 {errors.description && <p>{errors.description.message}</p>}
-                </div>
-
+            </div>
+            <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
                 <TagsInput control={control} name="tags" label="Tags (e.g., vegetarian, dog, cat)" />
-                <br />
-                <TagsInput control={control} name="roommates" label="Current Roommates" />
-                <br />
-
-                <Controller
-                    name="landlordRating"
-                    control={control}
-                    render={({ field }) => (
-                    <div>
-                        <label>Landlord Rating</label>
-                        <Rating
-                        emptySymbol={<span style={{ fontSize: '2rem', color: '#ccc' }}>☆</span>}
-                        fullSymbol={<span style={{ fontSize: '2rem', color: '#f5b50a' }}>★</span>}
-                        initialRating={field.value}
-                        onClick={(rate) => field.onChange(rate)}
-                        />
-                    </div>
-                    )}
-                />
-
+            </div>
+            <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
+                <TagsInput className={styles.inputGroup} control={control} name="roommates" label="Current Roommates" />
+            </div>
+            
+            <div className={styles.inputGroup}>
+            <Controller
+                name="landlordRating"
+                control={control}
+                render={({ field }) => (
                 <div>
+                    <label>Landlord Rating</label><br/>
+                    <Rating
+                    emptySymbol={<span style={{ fontSize: '2rem', color: '#ccc' }}>☆</span>}
+                    fullSymbol={<span style={{ fontSize: '2rem', color: '#EC221F' }}>★</span>}
+                    initialRating={field.value}
+                    onClick={(rate) => field.onChange(rate)}
+                    />
+                </div>
+                )}
+            />
+            <div className={styles.comments}>
                 <label htmlFor="comments">Comments</label>
                 <textarea
                     id="comments"
@@ -195,10 +199,12 @@ export default function CreateListingPage() {
                     placeholder="Landlord comments"
                 />
                 {errors.comments && <p>{errors.comments.message}</p>}
-                </div>
-
+            </div>
+            </div>
+            
+            <div className={styles.formActions}>
                 <button type="submit">Submit</button>
-            </form>
-        </div>
+            </div>
+        </form>
     )
 }
