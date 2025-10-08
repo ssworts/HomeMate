@@ -50,8 +50,8 @@ label {
 }
 
 .component {
-  display: grid;
-  grid-template-columns: 1fr 1fr;   /* 2 column layout */
+  display: flex;
+  flex-direction: column;
   gap: 1.5rem;
   max-width: 900px; /* prevent things from getting super wide */
   margin: 0 auto;   /* center form horizontally */
