@@ -1,6 +1,7 @@
 import React from "react";
 import styles from "./HomePage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
+import { Link } from "react-router-dom";
 
 export default function HomePage() {
   // demo data – swap with real listings later
@@ -25,6 +26,12 @@ export default function HomePage() {
     }
   ];
 
+  function handleListingClick() {
+    //fetch the post data
+    //how to dynamically create page filled out w fetched info from backend based off one page's template
+    //and like generate those links like /houseListing/12345 <- post id
+  }
+
   return (
     <div className={styles.page}>
       {/* Header */}
@@ -41,16 +48,19 @@ export default function HomePage() {
       {/* Listings */}
       <section className={styles.grid}>
         {listings.map((l, i) => (
-          <article key={i} className={styles.card}>
-            <div className={styles.price}>${l.price}/month</div>
-            <div className={styles.imageWrap}>
-              <img src={l.img} alt={l.title} />
-            </div>
-            <div className={styles.meta}>
-              <div className={styles.title}>{l.title}</div>
-              <div className={styles.subtitle}>{l.subtitle}</div>
-            </div>
-          </article>
+          // will need to update to = {`/houseListing/${data.id}`} update data.id - check db? 
+          <Link to="/houseListing" onClick={handleListingClick}>
+            <article key={i} className={styles.card}>
+              <div className={styles.price}>${l.price}/month</div>
+              <div className={styles.imageWrap}>
+                <img src={l.img} alt={l.title} />
+              </div>
+              <div className={styles.meta}>
+                <div className={styles.title}>{l.title}</div>
+                <div className={styles.subtitle}>{l.subtitle}</div>
+              </div>
+            </article>
+          </Link>
         ))}
       </section>
     </div>
