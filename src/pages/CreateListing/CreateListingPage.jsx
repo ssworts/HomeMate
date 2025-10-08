@@ -7,6 +7,7 @@ export default function CreateListingPage() {
     return (
         <div>
         <NavBar/>
+        <h1 className={styles.title}>Create a New Listing</h1>
         <CreateListingForm/>
         </div>
     )

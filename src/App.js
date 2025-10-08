@@ -12,7 +12,7 @@ import HouseListingPage from './pages/HouseListing/HouseListingPage';
 import ViewProfilePage from "./pages/ViewProfilePage/ViewProfilePage";
 
 /*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
-const BASE_URL = "/CSE442/2025-Fall/cse-442d/shane/";
+const BASE_URL = "/CSE442/2025-Fall/cse-442d/";
 function App() {
   return (
     <Router>
@@ -23,7 +23,7 @@ function App() {
         <Route path="/home" element={<HomePage />} />
         <Route path="/forgot" element={<ForgotPassword/>}/>
         <Route path="/reset-password" element={<ResetPassword/>}/>
-        <Route path="/create" element={<CreateListingPage/>}/>
+        <Route path="/create-listing" element={<CreateListingPage/>}/>
         <Route path="/settings" element={<SettingsPage/>}/>
         <Route path="/houseListing" element={<HouseListingPage />} />
         <Route path="*" element={<div style={{padding:16}}>No route matched</div>} />
