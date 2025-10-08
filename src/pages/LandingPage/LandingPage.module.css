@@ -1,112 +1,166 @@
-/* base styles - desktop */
+/* === Root structure === */
 .component {
-    background-color: #EE3F3C;
+  background-color: #ee3f3c;
+  font-family: "Inter", sans-serif;
+  color: #fff;
 }
 
+/* === Header === */
 .landingHeader {
-    background-color: #EE3F3C;
-    height: 30vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    color: white;
-}
-
-.landingHeader h2 {
-    padding-top: 5px;
+  background-color: #ee3f3c;
+  height: 30vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #ffffff;
+  text-align: center;
 }
 
 .logoName {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
+.landingHeader h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.landingHeader h2 {
+  font-size: 1.5rem;
+  font-weight: 500;
+  padding-top: 5px;
+  margin: 0;
+}
+
+/* === Bottom / Hero Section === */
 .bottom {
-  /* apply background that is darkened */
   background: url("../../assets/new-hero-image-bkg.png") center/cover no-repeat;
   position: relative;
-  min-height: 70vh;   /* ensures it's tall enough on big screens */
-  height: auto;       /* grows naturally if content is taller */
+  min-height: 70vh;
 }
 
 .img_overlay {
-    position: absolute;   /* take out of flow */
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;            /* cover the entire parent */
-    z-index: 1;
-    background-color: #7E7C7C;
-    opacity: 0.5;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: rgba(0, 0, 0, 0.55);
 }
 
+/* === Text Section === */
 .text {
   position: relative;
   z-index: 10;
-  /* center vertically and horizontally into column */
   height: 70vh;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
+  justify-content: flex-start;
   align-items: center;
-  text-align: center;       /* makes text inside centered */
-  /* gap: 1rem; */
-  padding: 2rem;            /* adjust as needed */
-  box-sizing: border-box;   /* padding won't mess width */
-  color: white;
+  text-align: center;
+  padding: 4rem 2rem 2rem;
+  box-sizing: border-box;
+  color: #ffffff;
+  transform: translateY(-50px);
 }
 
-.loginText p {
-    font-size: 12px;
+.text p {
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1.7;
+  margin: 0.5rem 0;
+  max-width: 700px;
 }
 
-a {
-  color: white;
-  font-size: smaller;
-}
-
+/* === Links & Buttons === */
 .links {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  justify-content: center;
+  margin-top: 2rem;
 }
 
-h2 {
-  text-align: center;
-  margin: 0; /* keep centered */
-  margin-top: 5px;
+/* ✅ Login Button (White with red text) */
+.links button {
+  background-color: #ffffff;
+  color: #ee3f3c;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 40px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
+.links button:hover {
+  background-color: #f3f3f3;
+  transform: scale(1.03);
+}
+
+/* === Text below the button === */
+.signupText {
+  color: #ffffff;
+  font-size: 1.1rem;
+  margin-top: 0.5rem;
+  font-weight: 500;
+}
+
+/* ✅ Slightly bigger Sign Up text (same font as surrounding text) */
+.signupLink,
+.signupLink:visited,
+.signupLink:active {
+  color: #EE3F3C;
+  font-weight: 700;
+  font-size: 1.25rem;     /* slightly larger than the rest */
+  text-decoration: underline;
+  transition: color 0.2s ease;
+  font-family: inherit;   /* same font as "Already have an account?" */
+  vertical-align: baseline;
+}
+
+.signupLink:hover {
+  color: #ff4c4c;
+}
+
+
+/* === Responsive adjustments === */
 .mobile_break {
   display: none;
 }
 
-/* MOBILE STYLE TWEAKS */
 @media (max-width: 768px) {
   .mobile_break {
-    display: block; /* forces break on mobile only*/
+    display: block;
   }
 
   .bottom {
-    min-height: 90vh; /* taller hero on mobile */
+    min-height: 90vh;
   }
 
   .text {
-    padding: 1.5rem 1rem;
-    gap: 1rem;
+    transform: translateY(-30px);
+    padding: 3rem 1rem 1rem;
   }
 
   .text p {
-    font-size: 0.9rem;
-    line-height: 1.4;
+    font-size: 1.1rem;
   }
 
   .links button {
     width: 100%;
-    max-width: 300px;
+    max-width: 320px;
+  }
+
+  .landingHeader h1 {
+    font-size: 2rem;
+  }
+
+  .landingHeader h2 {
+    font-size: 1.2rem;
   }
 }
