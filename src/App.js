@@ -11,7 +11,7 @@ import SettingsPage from './pages/SettingsPage/SettingsPage';
 import HouseListingPage from './pages/HouseListing/HouseListingPage';
 
 /*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
-const BASE_URL = "/CSE442/2025-Fall/cse-442d/shane/";
+const BASE_URL = "/CSE442/2025-Fall/cse-442d/";
 function App() {
   return (
     <Router>
