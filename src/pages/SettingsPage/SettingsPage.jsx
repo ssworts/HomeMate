@@ -133,6 +133,26 @@ export default function SettingsPage() {
         setPhotoPreview(previewUrl);
     };
 
+    async function handleLogout() {
+  try {
+    const res = await fetch(`${BASE_URL}/logout.php`, {
+      method: "POST",
+      credentials: "include",
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      // Clear any local state or cached data if you have any
+      window.location.href = `${BASE_URL}`; // Redirect to landing page
+    } else {
+      showFlash("Could not log out. Please try again.", "error");
+    }
+  } catch (err) {
+    showFlash("Error logging out. Please try again.", "error");
+  }
+}
+
+
 
     return (
         <div className={styles.page}>
@@ -140,6 +160,16 @@ export default function SettingsPage() {
 
             <main className={styles.container} style={{ paddingBottom: 24 }}>
                 <form ref={formRef} onSubmit={handleSubmit} id="settingsForm" encType="multipart/form-data">
+                {/* 🔒 Logout button — top-right corner */}
+                <div className={styles.logoutTopWrap}>
+                    <button
+                     type="button"
+                     className={styles.logoutBtnTop}
+                     onClick={handleLogout}
+                     >
+                         Log Out 
+                         </button>
+                         </div>
                 <div className={styles.profilePhoto}>
                     <img src={photoPreview} alt="Profile" className={styles.profileImg} />
                     <button
