@@ -22,7 +22,7 @@ function App() {
         <Route path="/home" element={<HomePage />} />
         <Route path="/forgot" element={<ForgotPassword/>}/>
         <Route path="/reset-password" element={<ResetPassword/>}/>
-        <Route path="/create" element={<CreateListingPage/>}/>
+        <Route path="/create-listing" element={<CreateListingPage/>}/>
         <Route path="/settings" element={<SettingsPage/>}/>
         <Route path="/houseListing" element={<HouseListingPage />} />
         <Route path="*" element={<div style={{padding:16}}>No route matched</div>} />
