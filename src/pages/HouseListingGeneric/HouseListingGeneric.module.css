@@ -218,10 +218,15 @@
   text-decoration: none;
   color: #131414;          /* link color */
   font-size: 16px;
+  margin-right: 8px; /* space between usernames */
 }
 
 .peopleLink:hover {
   text-decoration: underline;
+}
+
+.peopleLink:last-child {
+  margin-right: 0; /* removes trailing space */
 }
 
 /* pull this section up tighter than others */
@@ -294,7 +299,7 @@
 }
 
 .tagChip {
-  background-color: #f3f3f3;
+  background-color: #f5d2d2;
   border-radius: 12px;
   padding: 6px 12px;
   font-size: 0.9rem;

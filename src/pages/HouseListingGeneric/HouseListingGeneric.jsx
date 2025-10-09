@@ -78,8 +78,9 @@ export default function HouseListingGeneric() {
 
     // for rendering tags
     const tagsArr = tags?.split(",") || [];
-    console.log(typeof tags);
 
+    // same ^ but for roommates, turn str -> arr
+    const roommatesArr = roommates?.split(",") || [];
 
     //normal, correct state
     return (
@@ -129,7 +130,7 @@ export default function HouseListingGeneric() {
                 </div>
             </div>
 
-            {/* Blurb */}
+            {/* Blurb/Description */}
             <p className={styles.blurb}>
               {description}
             </p>
@@ -147,8 +148,7 @@ export default function HouseListingGeneric() {
             </div>
             </div>
 
-            {/* Tags */}
-            {/* TODO: add fetched tags in an auto format grid or wtv */}
+            {/* Tags - display as styled chips for each tag in arr */}
             <div className={styles.section}>
                 <h3 className={styles.h3}>Tags:</h3>
                 <div className={styles.tagsWrap}>
@@ -165,13 +165,21 @@ export default function HouseListingGeneric() {
             </div>
 
             {/* People */}
-            {/* make links for each roommate in list passed in, has to be their @ tho - fix create form? */}
+            {/* TODO: has to be their username tho!! - fix create form - how? */}
             <div className={styles.section}>
-  <div className={styles.titleRow}>
-    <h3 className={styles.h3}>People Currently Living:</h3>
-    <Link to="/profile/placeholder" className={styles.peopleLink}>@placeholder</Link>
-  </div>
-</div>
+                <div className={styles.titleRow}>
+                    <h3 className={styles.h3}>Current Residents:</h3>
+                </div>
+                    {roommatesArr.length > 0 ? (
+                    roommatesArr.map((person, i) => (
+                        <Link key={i} to="/profile/placeholder" className={styles.peopleLink}>
+                            @{person.trim()}
+                        </Link>
+                    ))
+                    ) : (
+                    <span className={styles.noTags}>No roommate usernames found</span>
+                    )}
+            </div>
 
             {/* Landlord rating */}
 {/* Landlord rating */}
