@@ -12,6 +12,9 @@ import laundryUtilities from "../../assets/laundryUtilities.png";
 import { Link } from "react-router-dom";
 import filledStar from "../../assets/filledStar.png";
 import emptyStar from "../../assets/emptyStar.png";
+import { Carousel } from "react-responsive-carousel";
+import "react-responsive-carousel/lib/styles/carousel.min.css";
+import placeholder from "../../assets/placeholder_img.png";
 
 export default function HouseListingGeneric() {
     //ok but how does it know when i click the card get this id and put it in the route - ask aaron?
@@ -84,13 +87,21 @@ export default function HouseListingGeneric() {
     // same ^ but for roommates, turn str -> arr
     const roommatesArr = roommates?.split(",") || [];
 
+    //handling imgs array
+    // Split into an array, trim whitespace, remove empty entries
+    const imgPathsArr = img_paths
+    .split(",")
+    .map(p => p.trim())
+    .filter(p => p !== "");
+    //append base (aptitude) to paths
+    const baseURL = "https://aptitude.cse.buffalo.edu";
+    const fullImageURLs = imgPathsArr.map(path => baseURL + path);
+
     //normal, correct state
     return (
         <div className={styles.pageWrap}>
       {/* 🧭 NavBar at top */}
       <NavBar />
-
-      {/* TODO: add title to component + style it */}
 
       {/* Main listing content */}
       <main className={styles.page}>
@@ -98,16 +109,39 @@ export default function HouseListingGeneric() {
         <section className={styles.card}>
           {/* Left: big house photo */}
           <div className={styles.heroWrap}>
-            {/* TODO: replace w path from backend, handle mult carousel */}
-            <img
-              className={styles.hero}
-              src="https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1200&auto=format&fit=crop"
-              alt="House exterior"
-            />
+            <div className={styles.carouselWrap}>
+            {fullImageURLs.length > 0 ? (
+                <Carousel
+                    showArrows
+                    showThumbs={false}
+                    infiniteLoop
+                    useKeyboardArrows
+                    emulateTouch
+                    autoPlay={false}
+                    showStatus={false}
+                >
+                    {fullImageURLs.map((url, i) => (
+                    <div key={i}>
+                        <img
+                        src={url}
+                        alt={`Listing image ${i + 1}`}
+                        className={styles.hero}
+                        onError={(e) => {
+                            e.target.onerror = null; // prevent infinite loop
+                            e.target.src=placeholder;
+                        }}
+                        />
+                    </div>
+                    ))}
+                </Carousel>) : (
+                    <img className={styles.hero} src={placeholder} alt="No images available" />
+                )}
+            </div>
           </div>
 
           {/* Right: details */}
           <div className={styles.details}>
+            <h1>{title}</h1>
             {/* Price / address / specs */}
             <div className={styles.topline}>
               <h1 className={styles.price}>
