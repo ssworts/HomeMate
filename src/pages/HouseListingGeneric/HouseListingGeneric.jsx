@@ -12,7 +12,7 @@ export default function HomePage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    //fetch data for post with that id w useEffect
+    //fetch data for post with that id from backend w useEffect
     useEffect(() => {
         const fetchPost = async () => {
             setLoading(true);
@@ -31,7 +31,7 @@ export default function HomePage() {
             }
         };
         if (id) { // Only fetch if an ID is present
-            fetchItem();
+            fetchPost();
         }
     }, [id]); //rerun effect when id chngs
 

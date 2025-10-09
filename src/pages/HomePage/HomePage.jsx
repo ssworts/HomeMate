@@ -7,18 +7,21 @@ export default function HomePage() {
   // demo data – swap with real listings later
   const listings = [
     {
+      id: 1,
       price: 635,
       title: "4 bed– 2 bathroom apartment",
       subtitle: "138 Main Street, Buffalo NY",
       img: "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1200&auto=format&fit=crop"
     },
     {
+      id: 2,
       price: 500,
       title: "2 bedroom apartment",
       subtitle: "The heights",
       img: "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1200&auto=format&fit=crop"
     },
     {
+      id: 3,
       price: 800,
       title: "1 bedroom apartment",
       subtitle: "Berrymore Apts",
@@ -47,17 +50,17 @@ export default function HomePage() {
 
       {/* Listings */}
       <section className={styles.grid}>
-        {listings.map((l, i) => (
-          // will need to update to = {`/houseListing/${data.id}`} update data.id - check db? 
-          <Link to="/houseListing" onClick={handleListingClick}>
+        {listings.map((listing, i) => (
+          // how update listing.id - check db/ask aaron once homepage backend implemented 
+          <Link key={listing.id} to={`/houseListing/${listing.id}`}>
             <article key={i} className={styles.card}>
-              <div className={styles.price}>${l.price}/month</div>
+              <div className={styles.price}>${listing.price}/month</div>
               <div className={styles.imageWrap}>
-                <img src={l.img} alt={l.title} />
+                <img src={listing.img} alt={listing.title} />
               </div>
               <div className={styles.meta}>
-                <div className={styles.title}>{l.title}</div>
-                <div className={styles.subtitle}>{l.subtitle}</div>
+                <div className={styles.title}>{listing.title}</div>
+                <div className={styles.subtitle}>{listing.subtitle}</div>
               </div>
             </article>
           </Link>
