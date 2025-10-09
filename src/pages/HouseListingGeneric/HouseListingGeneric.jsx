@@ -6,11 +6,10 @@ import profilePic from "../../assets/profile.png";
 import waterUtilities from "../../assets/waterUtilities.png";
 import gasUtilities from "../../assets/gasUtilities.png";
 import trashUtilities from "../../assets/trashUtilities.png";
-import heaterUtilities from "../../assets/heaterUtilities.png";
+import electricUtilities from "../../assets/electricUtilities.png";
 import parkingUtilities from "../../assets/parkingUtilities.png";
 import laundryUtilities from "../../assets/laundryUtilities.png";
-import microwaveUtilities from "../../assets/microwaveUtilities.png";
-import ovenUtilities from "../../assets/ovenUtilities.png";
+import { Link } from "react-router-dom";
 
 export default function HouseListingGeneric() {
     //ok but how does it know when i click the card get this id and put it in the route - ask aaron?
@@ -71,6 +70,8 @@ export default function HouseListingGeneric() {
       {/* 🧭 NavBar at top */}
       <NavBar />
 
+      {/* TODO: add title to component + style it */}
+
       {/* Main listing content */}
       <main className={styles.page}>
         {/* Top card */}
@@ -103,23 +104,23 @@ export default function HouseListingGeneric() {
   </div>
   <div>
     {/* clickable name */}
-    <a href="#/profile/matthew" className={styles.hostNameLink}>
-      Matthew Hertz
-    </a>
+    <Link to="#/profile/matthew" className={styles.hostNameLink}>
+    {/* TODO: get their username bc this is just creator id and add to ^ link? */}
+      User #{creator}
+    </Link>
     <div className={styles.hostRole}>Roommate</div>
   </div>
 </div>
 
             {/* Blurb */}
             <p className={styles.blurb}>
-              Hey! We’re looking for a 4th roommate to join our cozy home. The house has a
-              shared living room and kitchen. It has a basement, backyard and porch. Send us a
-              DM if you are interested :).
+              {description}
             </p>
 
             {/* Amenities */}
             <div className={styles.section}>
   <h2 className={styles.h2}>Amenities/Utilities included:</h2>
+  {/* TODO: only show the ones that are in my list from backend, make lists match */}
 
   <div className={styles.amenitiesList}>
     <div className={styles.amenItem}>
@@ -138,8 +139,8 @@ export default function HouseListingGeneric() {
     </div>
 
     <div className={styles.amenItem}>
-      <img src={heaterUtilities} alt="Heater" className={styles.amenIcon} />
-      <span>Heater</span>
+      <img src={electricUtilities} alt="Electricity" className={styles.amenIcon} />
+      <span>Electricity</span>
     </div>
 
     <div className={styles.amenItem}>
@@ -151,19 +152,10 @@ export default function HouseListingGeneric() {
       <img src={laundryUtilities} alt="Laundry/drier" className={styles.amenIcon} />
       <span>Laundry/drier</span>
     </div>
-
-    <div className={styles.amenItem}>
-      <img src={microwaveUtilities} alt="Microwave" className={styles.amenIcon} />
-      <span>Microwave</span>
-    </div>
-
-    <div className={styles.amenItem}>
-      <img src={ovenUtilities} alt="Oven" className={styles.amenIcon} />
-      <span>Oven</span>
-    </div>
   </div>
 </div>
             {/* Tags */}
+            {/* TODO: add fetched tags in an auto format grid or wtv */}
             <div className={styles.section}>
               <h3 className={styles.h3}>Tags:</h3>
               <div className={styles.tagsWrap}>
@@ -181,16 +173,11 @@ export default function HouseListingGeneric() {
             </div>
 
             {/* People */}
+            {/* make links for each roommate in list passed in, has to be their @ tho - fix create form? */}
             <div className={styles.section}>
   <div className={styles.titleRow}>
     <h3 className={styles.h3}>People Currently Living:</h3>
-    {/* Option A: internal route */}
-    <a href="#/profile/placeholder" className={styles.peopleLink}>@placeholder</a>
-
-    {/* Option B (React Router):
-    import { Link } from "react-router-dom";
     <Link to="/profile/placeholder" className={styles.peopleLink}>@placeholder</Link>
-    */}
   </div>
 </div>
 
@@ -203,8 +190,7 @@ export default function HouseListingGeneric() {
   </div>
 
   <p className={styles.review}>
-    Good overall, if something needs to be fixed he will take care of it ASAP.
-    However, sometimes he won’t follow the development standards.
+    {LLcomments}
   </p>
 </div>
 
