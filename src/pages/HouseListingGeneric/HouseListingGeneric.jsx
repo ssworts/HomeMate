@@ -144,34 +144,41 @@ export default function HouseListingGeneric() {
             <h1>{title}</h1>
             {/* Price / address / specs */}
             <div className={styles.topline}>
+                {(rent && bed) && ( //to control optional/not existing data ui rendering
               <h1 className={styles.price}>
                 ${rent}/month <span className={styles.sub}>(${rent/bed}/room)</span>
-              </h1>
-              <p className={styles.addr}>{addr}</p>
-              <p className={styles.specs}>{bed} Bedroom • {bath} Bathroom • {size} sqft</p>
+              </h1>)}
+              {addr && (
+              <p className={styles.addr}>{addr}</p>)}
+              {(bed && bath && size) && (
+              <p className={styles.specs}>{bed} Bedroom • {bath} Bathroom • {size} sqft</p>)}
             </div>
 
             {/* Host */}
+            {creator && (
             <div className={styles.host}>
                 <div className={styles.avatarWrap}>
                     <img src={profilePic} alt="Profile" className={styles.avatar} />
                 </div>
                 <div>
                     {/* clickable name */}
+                    
                     <Link to="#/profile/matthew" className={styles.hostNameLink}>
-                    {/* TODO: get their username bc this is just creator id and add to ^ link? */}
+                    {/* TODO: get their username bc this is just creator id - need from backend data */}
                     User #{creator}
                     </Link>
                     <div className={styles.hostRole}>Roommate</div>
                 </div>
-            </div>
+            </div>)}
 
             {/* Blurb/Description */}
+            {description && (
             <p className={styles.blurb}>
               {description}
-            </p>
+            </p>)}
 
             {/* Amenities - map of what's active from backend */}
+            {utils && (
             <div className={styles.section}>
             <h2 className={styles.h2}>Amenities/Utilities included:</h2>
                 <div className={styles.amenitiesList}>
@@ -182,9 +189,10 @@ export default function HouseListingGeneric() {
                 </div>
                 ))}
             </div>
-            </div>
+            </div>)}
 
             {/* Tags - display as styled chips for each tag in arr */}
+            {tags && (
             <div className={styles.section}>
                 <h3 className={styles.h3}>Tags:</h3>
                 <div className={styles.tagsWrap}>
@@ -198,10 +206,11 @@ export default function HouseListingGeneric() {
                     <span className={styles.noTags}>No tags available</span>
                     )}
                 </div>
-            </div>
+            </div>)}
 
             {/* People */}
-            {/* TODO: has to be their username tho!! - fix create form - how? */}
+            {/* TODO: has to be their username - fix create form? need fetch from backend data */}
+            {roommates && (
             <div className={styles.section}>
                 <div className={styles.titleRow}>
                     <h3 className={styles.h3}>Current Residents:</h3>
@@ -217,31 +226,33 @@ export default function HouseListingGeneric() {
                     <span className={styles.noTags}>No roommate usernames found</span>
                     )}
                 
-            </div>
+            </div>)}
 
             {/* Landlord rating */}
             <div className={`${styles.section} ${styles.ratingSection}`}>
+                {LLrating && (
                 <div className={styles.ratingTitleRow}>
                     <h3 className={styles.h3}>Landlord Rating:</h3>
-                </div>
-                    {/* put static stars display of wtv # comes from backend */}
-                    <div className={styles.starsDisplay}>
-                        {[...Array(5)].map((_, i) => (
-                            <img
-                            key={i}
-                            src={(i < LLrating) ? filledStar : emptyStar}
-                            alt={(i < LLrating) ? "filled star" : "empty star"}
-                            className={styles.starIcon}
-                            />
-                        ))}
-                    </div>
+                </div>)}
+                {/* put static stars display of wtv # comes from backend */}
+                {LLrating && (
+                <div className={styles.starsDisplay}>
+                    {[...Array(5)].map((_, i) => (
+                        <img
+                        key={i}
+                        src={(i < LLrating) ? filledStar : emptyStar}
+                        alt={(i < LLrating) ? "filled star" : "empty star"}
+                        className={styles.starIcon}
+                        />
+                    ))}
+                </div>)}
                 
                 {/* Landlord comments */}
+                {LLcomments && (
                 <p className={styles.review}>
                     {LLcomments}
-                </p>
+                </p>)}
             </div>
-{/* TODO, optional sections only render titles if data present */}
           </div>
         </section>
       </main>
