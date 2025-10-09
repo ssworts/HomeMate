@@ -164,3 +164,37 @@
     font-size: 1.2rem;
   }
 }
+
+.text {
+    position: relative;
+    z-index: 10;
+    height: 70vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;   /* 👈 centers vertically in the picture */
+    align-items: center;
+    text-align: center;
+    color: #ffffff;
+    padding: 0 2rem;
+}
+
+/* NEW opaque box behind text */
+.textBlock {
+    background-color: rgba(255, 255, 255, 0.25);  /* 👈 semi-transparent black */
+    padding: 2rem 3rem;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    max-width: 750px;
+    backdrop-filter: blur(3px);  /* nice modern glass effect */
+}
+
+/* optional: adjust spacing inside */
+.textBlock p {
+    margin: 0.5rem 0;
+}
+
+.text {
+    justify-content: flex-start;
+    padding-top: 8rem; /* 👈 pushes it down */
+}
+

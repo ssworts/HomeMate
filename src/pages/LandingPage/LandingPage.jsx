@@ -29,6 +29,7 @@ export default function LandingPage() {
         <div className={styles.img_overlay}></div>
 
         <div className={styles.text}>
+            <div className={styles.textBlock}>
           <p>All your subleasing needs. All in one app.</p>
           <p>📸 Post. 🤝 Match. 🏠 Move in.</p>
           <p>
@@ -46,6 +47,7 @@ export default function LandingPage() {
                 Sign Up
               </Link>
             </p>
+          </div>
           </div>
         </div>
       </div>

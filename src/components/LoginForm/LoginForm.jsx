@@ -53,15 +53,13 @@ export default function LoginForm() {
             <h2>Log In</h2>
             <form id="login" className={styles.login} onSubmit={handleSubmit}>
                 <div className={styles.field}>
-                    <label htmlFor="email">Email:</label><br/>
                     <input type="email" id="email" className={styles.emailinput}
                            value={formData.email} onChange={handleChange} name="email"
-                           placeholder="ex@example.com" autocomplete="email" required
+                           placeholder="Email" autocomplete="email" required
                            pattern="^[^@\s]+@[^@\s]+\.(com|edu)$"/>
                 </div>
                 <div className={styles.field}>
-                    <label htmlFor="pw">Password:</label><br/>
-                    <input type="password" id="pw" className={styles.pwinput}
+                    <input type="password" id="pw" className={styles.pwinput} placeholder="Password"
                            value={formData.password} onChange={handleChange}
                            autocomplete="current-password" name="password" required/>
                 </div>
@@ -69,8 +67,11 @@ export default function LoginForm() {
             {/* separated button into sep component for styling and reuse */}
             <SubmitButton className={styles.submit} form="login">Log In</SubmitButton>
             {showError && (
-                <p className={styles.error}>Invalid email or password</p>
+                <div className={styles.alertError} role="status">
+                    <p>Invalid email or password</p>
+                </div>
             )}
+
         </div>
     )
 }
