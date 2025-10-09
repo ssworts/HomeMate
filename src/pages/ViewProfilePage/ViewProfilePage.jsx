@@ -1,60 +1,116 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import NavBar from "../../components/NavBar/NavBar";
 import styles from "./ViewProfilePage.module.css";
 import pfp_default from "../../assets/pfp_default.png";
+import { BASE_URL } from "../../App";
 
 export default function ViewProfilePage() {
-  const { username } = useParams();
+    // Expect your route to be like: /profile/:user_id
+    const { user_id } = useParams();
 
-  return (
-    <div className={styles.page}>
-      <NavBar />
-      <main className={styles.outerContainer}>
-        <div className={styles.innerContainer}>
-          <img src={pfp_default} alt="Profile" className={styles.avatar} />
-          <h1 className={styles.name}>
-            {username === "matthew" ? "Matthew Hertz" : username}
-          </h1>
-          <p className={styles.details}>Resident on 138 Main Street, Buffalo NY</p>
-          <p className={styles.details}>Roommate of @Shane, @Sam</p>
-          <p className={styles.details}>Email: matthewhertz@buffalo.edu</p>
+    const [loading, setLoading] = useState(true);
+    const [flash, setFlash] = useState({ type: "", msg: "" });
+    const [profile, setProfile] = useState(null);
 
-          {/* Basic Information Section */}
-          <div className={styles.section}>
-            <h2 className={styles.sectionTitle}>Basic Information</h2>
-            <ul className={styles.profileList}>
-              <li><b>Full Name:</b> Matthew Hertz</li>
-              <li><b>Gender:</b> Male</li>
-              <li><b>Age:</b> 35</li>
-              <li><b>Major/Occupation:</b> Professor of Computer Science</li>
-            </ul>
-          </div>
+    useEffect(() => {
+        let cancelled = false;
 
-          {/* About Me Section */}
-          <div className={styles.section}>
-            <h2 className={styles.sectionTitle}>About Me</h2>
-            <p className={styles.about}>
-              Easygoing, enjoys coding and mentoring students. Passionate about education,
-              problem-solving, and empowering students to build impactful projects.
-            </p>
-          </div>
+        async function load() {
+            setLoading(true);
+            setFlash({ type: "", msg: "" });
 
-          {/* Preferences Section */}
-          <div className={styles.section}>
-            <h2 className={styles.sectionTitle}>Preferences</h2>
-            <div className={styles.preferences}>
-              <div className={styles.prefBox}>Pet Friendly</div>
-              <div className={styles.prefBox}>No Smoking</div>
-              <div className={styles.prefBox}>Quiet Environment</div>
-            </div>
-          </div>
+            try {
+                const res = await fetch(
+                    `${BASE_URL}backend/display_profile.php?user_id=${encodeURIComponent(
+                        user_id
+                    )}`,
+                    { method: "GET", credentials: "include" }
+                );
+                const json = await res.json();
 
-          <div className={styles.buttons}>
-            <button className={styles.messageBtn}>Message Me!</button>
-          </div>
+                if (cancelled) return;
+
+                if (json?.success && json?.profile) {
+                    setProfile(json.profile);
+                } else {
+                    setFlash({
+                        type: "error",
+                        msg: json?.error || "Could not load profile. Please try again.",
+                    });
+                }
+            } catch {
+                if (!cancelled) {
+                    setFlash({ type: "error", msg: "Network error. Please try again." });
+                }
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        }
+
+        load();
+        return () => {
+            cancelled = true;
+        };
+    }, [user_id]);
+
+    const avatarSrc =
+        profile?.avatar_path
+            ? `${BASE_URL}backend/${profile.avatar_path}`
+            : pfp_default;
+
+    const fmtYesNo = (v) => {
+        if (v === null || v === undefined) return "—";
+        return Number(v) === 1 ? "Yes" : "No";
+    };
+
+    return (
+        <div className={styles.page}>
+            <NavBar />
+            <main className={styles.outerContainer}>
+                <div className={styles.innerContainer}>
+                    <img src={avatarSrc} alt="Profile" className={styles.avatar} />
+                    <h1 className={styles.name}>
+                        {profile?.name || "Unnamed User"}
+                    </h1>
+
+                    <p className={styles.details}>Resident on {profile?.address ?? "—"}</p>
+                    <p className={styles.details}>Roommate of {profile?.roommates ?? "—"}</p>
+
+
+                    {/* Basic Information Section */}
+                    <div className={styles.section}>
+                        <h2 className={styles.sectionTitle}>Basic Information</h2>
+                        <ul className={styles.profileList}>
+                            <li><b>Full Name:</b> {profile?.name || "—"}</li>
+                            <li><b>Gender:</b> {profile?.gender || "—"}</li>
+                            <li><b>Age:</b> {profile?.age ?? "—"}</li>
+                            <li><b>Major/Occupation:</b> {profile?.occupation || "—"}</li>
+                        </ul>
+                    </div>
+
+                    {/* About Me Section */}
+                    <div className={styles.section}>
+                        <h2 className={styles.sectionTitle}>About Me</h2>
+                        <p className={styles.about}>
+                            {profile?.about || "—"}
+                        </p>
+                    </div>
+
+                    {/* Preferences Section */}
+                    <div className={styles.section}>
+                        <h2 className={styles.sectionTitle}>Preferences</h2>
+                        <div className={styles.preferences}>
+                            <div className={styles.prefBox}>Pet Friendly: {fmtYesNo(profile?.pet_friendly)}</div>
+                            <div className={styles.prefBox}>No Smoking: {fmtYesNo(profile?.no_smoking)}</div>
+                        </div>
+                    </div>
+
+                    <div className={styles.buttons}>
+                        <button className={styles.messageBtn}>Message Me!</button>
+                    </div>
+                </div>
+            </main>
         </div>
-      </main>
-    </div>
-  );
+    );
 }

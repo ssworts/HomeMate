@@ -1,20 +1,20 @@
 html, body, #root{
-  height: 100vh;
-  margin: 0;
-  padding: 0;
-  width: 100vw;
-  box-sizing: border-box;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    box-sizing: border-box;
 }
 
 .rect
 {
     padding: 10% 40px;
-  margin: 10px; /* Adds some spacing between the divs */
-  background-color: rgba(236, 34, 31, 0.87);
-  border-radius: 20px;
-  width: 50%;
-  max-width: 700px;
-    
+    margin: 10px; /* Adds some spacing between the divs */
+    background-color: rgba(236, 34, 31, 0.87);
+    border-radius: 20px;
+    width: 50%;
+    max-width: 700px;
+
 }
 
 body
@@ -37,11 +37,11 @@ body
 
 .Logo
 {
-   /*background-color: aqua;*/
-   width: 100%;
-   height: auto;
-   padding-left: 10px;
-   padding-right: 10px;
+    /*background-color: aqua;*/
+    width: 100%;
+    height: auto;
+    padding-left: 10px;
+    padding-right: 10px;
 }
 
 .errorMessage
@@ -68,7 +68,7 @@ body
     width: 50%;
     height: auto;
     margin-top: 10px;
-    
+
     border: 1px solid rgba(131, 94, 94, 1);
     border-radius: 12px;
     box-shadow: 0px 2px 4px 0px rgba(60, 59, 59, 0.25);
@@ -82,17 +82,17 @@ body
 the right spot*/
 .houseImage
 {
-     padding-top: 10%;
-     padding-bottom: 10%;
-  margin: 10px; /* Adds some spacing between the divs */
-  /*border: 1px solid blue;*/
-  height: 75%;
+    padding-top: 10%;
+    padding-bottom: 10%;
+    margin: 10px; /* Adds some spacing between the divs */
+    /*border: 1px solid blue;*/
+    height: 75%;
 
-  background-image: url('../../assets/RegisterAssets/House.png');
+    background-image: url('../../assets/RegisterAssets/House.png');
     background-position: center;
     background-size: contain;
     background-repeat: no-repeat;
-    
+
 }
 
 .inputRect
@@ -108,25 +108,25 @@ the right spot*/
     border-width: 5px;
     margin-bottom: 10px;
     box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.25);
-    
-    
+
+
 }
 
 .textBoxes
 {
-   width: 100%;
-   box-sizing: border-box;
+    width: 100%;
+    box-sizing: border-box;
     border: none;
     border-radius: 15px;
     font-size: 17px;
-   
+
 }
 
 
 .signUp
 {
     text-align: center;
-     /*NEED TO REMOVE THIS INDENT*/
+    /*NEED TO REMOVE THIS INDENT*/
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
     font-size: 40px;
     font-weight: bolder;
@@ -136,10 +136,10 @@ the right spot*/
 .flexContainer
 {
     display: flex; /* Makes the container a flex container */
-  justify-content: center; /* Centers the items horizontally */
-  align-items: center; /* Centers the items vertically */
-  min-height: 100vh; /* Ensures the container takes full viewport height for vertical centering */
-  width: 100%; /* Ensures the container takes full viewport width */
+    justify-content: center; /* Centers the items horizontally */
+    align-items: center; /* Centers the items vertically */
+    min-height: 100vh; /* Ensures the container takes full viewport height for vertical centering */
+    width: 100%; /* Ensures the container takes full viewport width */
 }
 
 .mobileLogo
@@ -167,7 +167,7 @@ input:focus, textarea:focus
 }
 
 .alertSuccess,.alertError{
-  margin:14px auto 0; max-width:480px; border-radius:10px; padding:10px 12px; font-size:13px; text-align:left;
+    margin:14px auto 0; max-width:480px; border-radius:10px; padding:10px 12px; font-size:13px; text-align:left;
 }
 .alertSuccess{ background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
 .alertError{ background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
@@ -188,7 +188,7 @@ input:focus, textarea:focus
         display: none;
     }
 
-  
+
 
     .rect
     {
@@ -196,12 +196,12 @@ input:focus, textarea:focus
         width: 100%;
         height: 100%;
         box-shadow: none;
-         box-sizing: border-box; 
-         padding: 0;
-       /* background-color: aliceblue; */
+        box-sizing: border-box;
+        padding: 0;
+        /* background-color: aliceblue; */
         /*margin-top: -50px;*/
     }
-    
+
     /*
     .inputRect
     {
@@ -217,8 +217,8 @@ input:focus, textarea:focus
         display: none;
     }
 
-    
-    
+
+
     .mobileLogo
     {
         display: block;
@@ -226,14 +226,14 @@ input:focus, textarea:focus
          display: flex;
         margin-left: 18%;
         */
-        
+
     }
 
-        
+
 
     .flexContainer
     {
-         padding: 0;
+        padding: 0;
         /* Add this to prevent any unintended padding or margin on the container */
         box-sizing: border-box;
         align-items: center;
@@ -250,14 +250,14 @@ input:focus, textarea:focus
     {
         height: 100%;
         width: 100%;
-       box-sizing: border-box;
+        box-sizing: border-box;
         overflow-x: hidden;
 
-       /*
-        display: flex;
-        /*align-items: center;
-        justify-items: center;
-        */
+        /*
+         display: flex;
+         /*align-items: center;
+         justify-items: center;
+         */
     }
 
 
@@ -285,15 +285,15 @@ input:focus, textarea:focus
     }
         */
 
-        /*
-    .icon
-    {
-        width: 20px;
-        height: 20px;
-        margin-top: -6px;
-    }
-        */
-    
+    /*
+.icon
+{
+    width: 20px;
+    height: 20px;
+    margin-top: -6px;
+}
+    */
+
 
 }
 
