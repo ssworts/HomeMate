@@ -10,6 +10,8 @@ import electricUtilities from "../../assets/electricUtilities.png";
 import parkingUtilities from "../../assets/parkingUtilities.png";
 import laundryUtilities from "../../assets/laundryUtilities.png";
 import { Link } from "react-router-dom";
+import filledStar from "../../assets/filledStar.png";
+import emptyStar from "../../assets/emptyStar.png";
 
 export default function HouseListingGeneric() {
     //ok but how does it know when i click the card get this id and put it in the route - ask aaron?
@@ -170,6 +172,7 @@ export default function HouseListingGeneric() {
                 <div className={styles.titleRow}>
                     <h3 className={styles.h3}>Current Residents:</h3>
                 </div>
+
                     {roommatesArr.length > 0 ? (
                     roommatesArr.map((person, i) => (
                         <Link key={i} to="/profile/placeholder" className={styles.peopleLink}>
@@ -179,21 +182,32 @@ export default function HouseListingGeneric() {
                     ) : (
                     <span className={styles.noTags}>No roommate usernames found</span>
                     )}
+                
             </div>
 
             {/* Landlord rating */}
-{/* Landlord rating */}
-<div className={`${styles.section} ${styles.ratingSection}`}>
-  <div className={styles.ratingTitleRow}>
-    <h3 className={styles.h3}>Landlord Rating:</h3>
-    {/* <StarRating listingId="house-138-main" initial={4} /> */}
-  </div>
-
-  <p className={styles.review}>
-    {LLcomments}
-  </p>
-</div>
-
+            <div className={`${styles.section} ${styles.ratingSection}`}>
+                <div className={styles.ratingTitleRow}>
+                    <h3 className={styles.h3}>Landlord Rating:</h3>
+                </div>
+                    {/* put static stars display of wtv # comes from backend */}
+                    <div className={styles.starsDisplay}>
+                        {[...Array(5)].map((_, i) => (
+                            <img
+                            key={i}
+                            src={(i < LLrating) ? filledStar : emptyStar}
+                            alt={(i < LLrating) ? "filled star" : "empty star"}
+                            className={styles.starIcon}
+                            />
+                        ))}
+                    </div>
+                
+                {/* Landlord comments */}
+                <p className={styles.review}>
+                    {LLcomments}
+                </p>
+            </div>
+{/* TODO, optional sections only render titles if data present */}
           </div>
         </section>
       </main>

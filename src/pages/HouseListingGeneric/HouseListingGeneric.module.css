@@ -161,12 +161,12 @@
   filter: none !important;
 }
 .h3 {
-  margin: 0 0 15px;
+  margin: 5px 0 10px;
   font-weight: 800;
+  font-size: 18px;
 }
 
 .h2 { font-size: 18px; text-align: left; } 
-.h3 { font-size: 18px; }
 
 .amenitiesList {            /* your grid that holds amenItem blocks */
   display: grid;
@@ -309,6 +309,16 @@
 .noTags {
   color: #888;
   font-style: italic;
+}
+
+.starsDisplay {
+  display: flex;
+  gap: 4px;
+}
+
+.starIcon {
+  width: 20px;
+  height: 20px;
 }
 
 /* Responsive */
