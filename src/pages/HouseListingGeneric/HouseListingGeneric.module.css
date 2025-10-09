@@ -286,6 +286,26 @@
   line-height: 1.35;
 }
 
+.tagsWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tagChip {
+  background-color: #f3f3f3;
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.noTags {
+  color: #888;
+  font-style: italic;
+}
+
 /* Responsive */
 @media (max-width: 767px) {
   .card {

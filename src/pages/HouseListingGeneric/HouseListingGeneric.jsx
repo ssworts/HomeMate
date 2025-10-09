@@ -64,6 +64,23 @@ export default function HouseListingGeneric() {
     const LLcomments = listing.comments
     const img_paths = listing.image_paths
 
+    const allUtilities = [
+    { key: "water", icon: waterUtilities, label: "Water" },
+    { key: "gas", icon: gasUtilities, label: "Gas" },
+    { key: "trash", icon: trashUtilities, label: "Trash Removal" },
+    { key: "electricity", icon: electricUtilities, label: "Electricity" },
+    { key: "parking", icon: parkingUtilities, label: "Parking" },
+    { key: "laundry", icon: laundryUtilities, label: "Washer/Drier" },
+    ];
+
+    // select checked utils, + defensive guard if utils isn’t defined yet
+    const activeUtilities = allUtilities.filter(u => utils?.includes(u.key));
+
+    // for rendering tags
+    const tagsArr = tags?.split(",") || [];
+    console.log(typeof tags);
+
+
     //normal, correct state
     return (
         <div className={styles.pageWrap}>
@@ -99,77 +116,52 @@ export default function HouseListingGeneric() {
 
             {/* Host */}
             <div className={styles.host}>
-  <div className={styles.avatarWrap}>
-    <img src={profilePic} alt="Profile" className={styles.avatar} />
-  </div>
-  <div>
-    {/* clickable name */}
-    <Link to="#/profile/matthew" className={styles.hostNameLink}>
-    {/* TODO: get their username bc this is just creator id and add to ^ link? */}
-      User #{creator}
-    </Link>
-    <div className={styles.hostRole}>Roommate</div>
-  </div>
-</div>
+                <div className={styles.avatarWrap}>
+                    <img src={profilePic} alt="Profile" className={styles.avatar} />
+                </div>
+                <div>
+                    {/* clickable name */}
+                    <Link to="#/profile/matthew" className={styles.hostNameLink}>
+                    {/* TODO: get their username bc this is just creator id and add to ^ link? */}
+                    User #{creator}
+                    </Link>
+                    <div className={styles.hostRole}>Roommate</div>
+                </div>
+            </div>
 
             {/* Blurb */}
             <p className={styles.blurb}>
               {description}
             </p>
 
-            {/* Amenities */}
+            {/* Amenities - map of what's active from backend */}
             <div className={styles.section}>
-  <h2 className={styles.h2}>Amenities/Utilities included:</h2>
-  {/* TODO: only show the ones that are in my list from backend, make lists match */}
+            <h2 className={styles.h2}>Amenities/Utilities included:</h2>
+                <div className={styles.amenitiesList}>
+                {activeUtilities.map(u => (
+                <div key={u.key} className={styles.amenItem}>
+                    <img src={u.icon} alt={u.label} className={styles.amenIcon} />
+                    <span>{u.label}</span>
+                </div>
+                ))}
+            </div>
+            </div>
 
-  <div className={styles.amenitiesList}>
-    <div className={styles.amenItem}>
-      <img src={waterUtilities} alt="Water" className={styles.amenIcon} />
-      <span>Water</span>
-    </div>
-
-    <div className={styles.amenItem}>
-      <img src={gasUtilities} alt="Gas" className={styles.amenIcon} />
-      <span>Gas</span>
-    </div>
-
-    <div className={styles.amenItem}>
-      <img src={trashUtilities} alt="Trash removal" className={styles.amenIcon} />
-      <span>Trash removal</span>
-    </div>
-
-    <div className={styles.amenItem}>
-      <img src={electricUtilities} alt="Electricity" className={styles.amenIcon} />
-      <span>Electricity</span>
-    </div>
-
-    <div className={styles.amenItem}>
-      <img src={parkingUtilities} alt="Parking" className={styles.amenIcon} />
-      <span>Parking</span>
-    </div>
-
-    <div className={styles.amenItem}>
-      <img src={laundryUtilities} alt="Laundry/drier" className={styles.amenIcon} />
-      <span>Laundry/drier</span>
-    </div>
-  </div>
-</div>
             {/* Tags */}
             {/* TODO: add fetched tags in an auto format grid or wtv */}
             <div className={styles.section}>
-              <h3 className={styles.h3}>Tags:</h3>
-              <div className={styles.tagsWrap}>
-                <ul className={styles.tagsCol}>
-                  <li>Males</li>
-                  <li>Pet Friendly</li>
-                  <li>Smoke-Free</li>
-                </ul>
-                <ul className={styles.tagsCol}>
-                  <li>Students</li>
-                  <li>Vegetarian</li>
-                  <li>Clean</li>
-                </ul>
-              </div>
+                <h3 className={styles.h3}>Tags:</h3>
+                <div className={styles.tagsWrap}>
+                    {tagsArr.length > 0 ? (
+                    tagsArr.map((tag, i) => (
+                        <span key={i} className={styles.tagChip}>
+                        {tag.trim()}
+                        </span>
+                    ))
+                    ) : (
+                    <span className={styles.noTags}>No tags available</span>
+                    )}
+                </div>
             </div>
 
             {/* People */}
