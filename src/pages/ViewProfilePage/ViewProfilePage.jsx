@@ -74,7 +74,7 @@ export default function ViewProfilePage() {
                         {profile?.name || "Unnamed User"}
                     </h1>
 
-                    <p className={styles.details}>Resident on {profile?.address ?? "—"}</p>
+                    <p className={styles.details}>Resident of {profile?.address ?? "—"}</p>
                     <p className={styles.details}>Roommate of {profile?.roommates ?? "—"}</p>
 
 
