@@ -190,7 +190,7 @@ $roommates = implode(",",$roommates_array);
 
 
 $llRating = filter_var($_POST['landlord_rating'],FILTER_SANITIZE_NUMBER_INT);
-if($llRating < 1 || $llRating > 5)
+if($llRating < 0 || $llRating > 5)
     {
          $response = ['message' => 'Invalid Land Lord Rating'];
 	echo json_encode($response);
