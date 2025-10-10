@@ -5,6 +5,10 @@ import React from "react";
 import logo from "../../assets/house-icon-logo.png";
 import plus_icon from "../../assets/plus_icon.png";
 import message_icon from "../../assets/message_icon.png";
+import { Link } from "react-router-dom";
+import styles from "./NavBar.module.css";
+import home_icon from "../../assets/navbar-home.png";
+import settings_icon from "../../assets/settings-icon.png";
 
 export default function NavBar() {
     const wrap = {
@@ -40,19 +44,34 @@ export default function NavBar() {
                 <span style={brandText}>HomeMate</span>
             </div>
 
-            <nav style={nav}>
-                <a href="#/home" style={link}>Homepage</a>
-                <a href="#/settings" style={link}>Settings</a>
+            <nav style={nav} className={styles.navbarLinks}>
+                <Link to="/home" style={link} className={styles.navText}>Homepage</Link>
+
+                {/* hide icon desktop, show icon mobile (hide text) */}
+                <span className={styles.navShowIcon}> 
+                    <Link to="/home" style={iconBtn}>
+                        <img alt="Go Home" height="28" width="28" src={home_icon} />
+                    </Link>
+                </span>
+                
+                <Link to="/settings" style={link} className={styles.navText}>Settings</Link>
+
+                {/* hide icon desktop, show icon mobile (hide text) */}
+                <span className={styles.navShowIcon}>
+                    <Link to="/settings" style={iconBtn}>
+                        <img alt="Settings" height="28" width="28" src={settings_icon} />
+                    </Link>
+                </span>
 
                 {/* Plus icon → Create Listing */}
-                <a href="#/create-listing" style={iconBtn}>
+                <Link to="/create-listing" style={iconBtn}>
                     <img alt="Add listing" height="28" width="28" src={plus_icon} />
-                </a>
+                </Link>
 
                 {/* Chat icon → Messages */}
-                <a href="#/messages" style={iconBtn}>
+                <Link to="/messages" style={iconBtn}>
                     <img alt="Messages" height="28" width="28" src={message_icon} />
-                </a>
+                </Link>
             </nav>
         </header>
     );

@@ -1,0 +1,297 @@
+.page {
+  display: flex;
+  justify-content: center;
+  padding: 40px 100px 110px; /* ⬅ increased bottom padding */
+  background: #fafafa;
+  min-height: 100vh;         /* ensures full-screen height */
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 30px;
+  background: white;
+  border: 3px solid #d0d0d0;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.heroWrap {
+  flex: 0 0 45%;          /* takes 45% of the row */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.hero {
+  width: 100%;            /* makes it fill its container */
+  max-width: 700px;       /* keeps it from being huge */
+  height: 500px;           /* keeps proportions correct */
+  border-radius: 12px;    /* optional nice rounded corners */
+  object-fit: cover;      /* crop slightly if needed */
+}
+
+.details {
+  flex: 1;
+  padding: 0 20px;
+}
+
+.topline {
+  margin-bottom: 10px;
+}
+
+.price {
+  font-size: 40px;
+  line-height: 1.5;
+  font-weight: 800;
+  margin: 0 0 4px 0;
+}
+
+.sub {
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.addr {
+  margin: 0;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.specs {
+  margin: 4px 0 10px;
+  color: #5f6368;
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -9px 0 6px;
+}
+
+.avatarWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar {
+  width: 60px;              /* adjust size */
+  height: 60px;
+  border-radius: 10%;       /* makes it circular */
+  object-fit: cover;        /* ensures image fills circle */
+  border: 0px solid #ddd;   /* optional border */
+}
+
+.hostName {
+  font-weight: 800;
+  font-size: 17px;
+  .host { align-items: flex-start; }     /* puts name/role on same left edge */
+  .hostRole { text-align: left; display: block; line-height: 1.2; }
+}
+
+.hostRole {
+  font-size: 13px;
+  color: #666e7e;
+  margin-top: 2px;
+}
+.hostNameLink {
+  font-weight: 800;
+  font-size: 17px;
+  color: #111316;            /* a nice blue link color */
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.hostNameLink:hover {
+  text-decoration: underline;
+  color: #101113;            /* slightly darker on hover */
+}
+
+
+.blurb {
+  margin: 8px 0 14px;
+  line-height: 1.5;
+  font-size: 17px;
+  margin: -10px 0 6px;
+}
+.amenIconGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 40px); /* 4 per row */
+  gap: 16px 24px;
+  align-items: center;
+  justify-content: start;
+  margin-top: 10px;
+}
+
+.amenIcon {
+  width: 40px;
+  height: 30px;
+  object-fit: contain;
+}
+.amenitiesList {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* dos columnas (4 y 4) */
+  gap: 12px 15px;
+  margin-top: 10px;
+}
+
+.amenItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.amenIcon {
+  width: 20px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.section {
+  margin-top: 20px;
+}
+.h2 {
+  text-align: left;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.h3 {
+  margin: 0 0 15px;
+  font-weight: 800;
+}
+
+.h2 { font-size: 18px; text-align: left; } 
+.h3 { font-size: 18px; }
+
+.amenitiesList {            /* your grid that holds amenItem blocks */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 0px;           /* was larger; tighten both row/col gaps */
+  margin-top: 8px;
+}
+.amenItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;                /* space between icon and text */
+}
+.amenIcon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+/* tags spacing tighter */
+.tagsWrap { gap: -20px px; }     /* columns closer */
+.tagsCol { gap: 2px; }           /* bullets closer vertically */
+.tagsCol li { margin: 0; line-height: 1.2; }
+
+.tagsWrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 0 0px;
+}
+
+.tagsCol {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  list-style: disc;
+}
+
+.people {
+  font-weight: 700;
+}
+.titleRow {
+  display: flex;
+  align-items: baseline;   /* keeps the @ aligned with the heading text baseline */
+  gap: 10px;
+}
+
+.peopleLink {
+  font-weight: 600;
+  text-decoration: none;
+  color: #131414;          /* link color */
+  font-size: 16px;
+}
+
+.peopleLink:hover {
+  text-decoration: underline;
+}
+
+/* pull this section up tighter than others */
+.ratingSection { margin-top: 0px; }     /* was 30px globally via .section */
+
+/* keep title and stars on one line with small gap */
+.ratingTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 0;
+}
+
+.ratingStars {
+  width: 200px;          /* tweak to your image */
+  height: auto;
+  object-fit: contain;
+}
+.details {
+  flex: 1;
+  padding: 0 10px 0 0;         /* pull content a bit closer to the left */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;                   /* uniform spacing between all sections */
+}
+
+/* sections now rely on the column gap for spacing */
+.section { margin-top: 0; }
+
+/* keep rating extra-tight if you want */
+.ratingSection { margin-top: -6; }
+.ratingTitleRow { margin-top: 0; }
+
+.star {
+  color: #EE3F3C; /* match your navbar red */
+}
+.starEmpty {
+  color: #e1e1e1;
+}
+.ratingStars { width: 110px; height: auto; object-fit: contain; }
+.review {
+  margin: 0px 0 0;
+  color: #333;
+  line-height: 1.45;
+  max-width: 640px;     /* keep it readable */
+}
+.starBtn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+}
+.starActive { color: #EE3F3C; }   /* red */
+.starInactive { color: #e1e1e1; } /* gray */
+
+.note {
+  margin: 0;
+  color: #555;
+  line-height: 1.35;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+  .heroWrap {
+    order: -1;
+  }
+}
