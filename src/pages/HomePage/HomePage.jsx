@@ -7,21 +7,21 @@ export default function HomePage() {
   // demo data – swap with real listings later - i added ids based on what is in db (28-46 only)
   const listings = [
     {
-      id: 32,
+      id: 47,
       price: 635,
       title: "4 bed– 2 bathroom apartment",
       subtitle: "138 Main Street, Buffalo NY",
       img: "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1200&auto=format&fit=crop"
     },
     {
-      id: 42,
+      id: 58,
       price: 500,
       title: "2 bedroom apartment",
       subtitle: "The heights",
       img: "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1200&auto=format&fit=crop"
     },
     {
-      id: 45,
+      id: 55,
       price: 800,
       title: "1 bedroom apartment",
       subtitle: "Berrymore Apts",

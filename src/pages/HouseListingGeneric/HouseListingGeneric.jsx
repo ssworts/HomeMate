@@ -97,6 +97,13 @@ export default function HouseListingGeneric() {
     const baseURL = "https://aptitude.cse.buffalo.edu";
     const fullImageURLs = imgPathsArr.map(path => baseURL + path);
 
+    //for html escaped stuff like apostrophes
+    function decodeHtml(html) {
+        const txt = document.createElement("textarea");
+        txt.innerHTML = html;
+        return txt.value;
+    }
+
     //normal, correct state
     return (
         <div className={styles.pageWrap}>
@@ -146,7 +153,7 @@ export default function HouseListingGeneric() {
             <div className={styles.topline}>
                 {(rent && bed) && ( //to control optional/not existing data ui rendering
               <h1 className={styles.price}>
-                ${rent}/month <span className={styles.sub}>(${rent/bed}/room)</span>
+                ${rent}/month <span className={styles.sub}>(${Math.ceil(rent/bed)}/room)</span>
               </h1>)}
               {addr && (
               <p className={styles.addr}>{addr}</p>)}
@@ -174,7 +181,7 @@ export default function HouseListingGeneric() {
             {/* Blurb/Description */}
             {description && (
             <p className={styles.blurb}>
-              {description}
+              {decodeHtml(description)}
             </p>)}
 
             {/* Amenities - map of what's active from backend */}
@@ -250,7 +257,7 @@ export default function HouseListingGeneric() {
                 {/* Landlord comments */}
                 {LLcomments && (
                 <p className={styles.review}>
-                    {LLcomments}
+                    {decodeHtml(LLcomments)}
                 </p>)}
             </div>
           </div>

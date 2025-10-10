@@ -104,7 +104,11 @@ export default function CreateListingPage() {
             
             <div className={styles.inputGroup}>
                 <label htmlFor="images">Upload Photo</label>
-                <input type="file" id="images" accept=".jpg,.jpeg,.png" multiple {...register("images")}/>
+                <input type="file" id="images" accept=".jpg,.jpeg,.png" multiple 
+                {...register("images", {
+                required: "At least one photo is required",
+                })}/>
+                {errors.images && <p>{errors.images.message}</p>}
             </div>
             
             <div className={`${styles.inputGroup} ${styles.utilitiesGroup}`}>
