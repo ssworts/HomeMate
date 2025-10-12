@@ -106,7 +106,7 @@ export default function HomePage() {
           <article key={i} className={styles.card}>
             <div className={styles.price}>${l.price}/month</div>
             <div className={styles.imageWrap}>
-              <Link to={`https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/view-listing?id=${l.pageLink}`}>
+              <Link to={`/houseListing/${l.pageLink}`}>
               <img src={l.img} alt={l.title} />
               </Link>
             </div>
