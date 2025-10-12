@@ -104,11 +104,15 @@ export default function CreateListingPage() {
             
             <div className={styles.inputGroup}>
                 <label htmlFor="images">Upload Photo</label>
-                <input type="file" id="images" accept=".jpg,.jpeg,.png" multiple {...register("images")}/>
+                <input type="file" id="images" accept=".jpg,.jpeg,.png" multiple 
+                {...register("images", {
+                required: "At least one photo is required",
+                })}/>
+                {errors.images && <p>{errors.images.message}</p>}
             </div>
             
             <div className={`${styles.inputGroup} ${styles.utilitiesGroup}`}>
-                <label>Utilities</label>
+                <label>Utilities/Amenities Included</label>
                 <div>
                 <div>
                     <input type="checkbox" id="water" value="water" {...register("utilities")}/>
@@ -116,8 +120,8 @@ export default function CreateListingPage() {
                 </div>
 
                 <div>
-                    <input type="checkbox" id="sewer" value="sewer" {...register("utilities")}/>
-                    <label htmlFor="sewer" className={styles.checkboxLabel}>Sewer</label>
+                    <input type="checkbox" id="parking" value="parking" {...register("utilities")}/>
+                    <label htmlFor="parking" className={styles.checkboxLabel}>Parking</label>
                 </div>
 
                 <div>
@@ -131,8 +135,8 @@ export default function CreateListingPage() {
                 </div>
 
                 <div>
-                    <input type="checkbox" id="wifi" value="wifi" {...register("utilities")}/>
-                    <label htmlFor="wifi" className={styles.checkboxLabel}>Wi-Fi</label>
+                    <input type="checkbox" id="laundry" value="laundry" {...register("utilities")}/>
+                    <label htmlFor="laundry" className={styles.checkboxLabel}>Laundry</label>
                 </div>
 
                 <div>
