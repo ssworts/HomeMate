@@ -1,20 +1,20 @@
 html, body, #root{
-  height: 100vh;
-  margin: 0;
-  padding: 0;
-  width: 100vw;
-  box-sizing: border-box;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    box-sizing: border-box;
 }
 
 .rect
 {
     padding: 10% 40px;
-  margin: 10px; /* Adds some spacing between the divs */
-  background-color: rgba(236, 34, 31, 0.87);
-  border-radius: 20px;
-  width: 50%;
-  max-width: 700px;
-    
+    margin: 10px; /* Adds some spacing between the divs */
+    background-color: rgba(236, 34, 31, 0.87);
+    border-radius: 20px;
+    width: 50%;
+    max-width: 700px;
+
 }
 
 body
@@ -27,21 +27,21 @@ body
 
 }
 
-.formContent
-{
-    display: grid;
-    place-items: center;
+.formContent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
     width: 100%;
-    /*height: 100%;*/
 }
 
 .Logo
 {
-   /*background-color: aqua;*/
-   width: 100%;
-   height: auto;
-   padding-left: 10px;
-   padding-right: 10px;
+    /*background-color: aqua;*/
+    width: 100%;
+    height: auto;
+    padding-left: 10px;
+    padding-right: 10px;
 }
 
 .errorMessage
@@ -62,71 +62,66 @@ body
 
 
 
-.submit
-{
-    padding: 5px;
-    width: 50%;
-    height: auto;
-    margin-top: 10px;
-    
-    border: 1px solid rgba(131, 94, 94, 1);
-    border-radius: 12px;
-    box-shadow: 0px 2px 4px 0px rgba(60, 59, 59, 0.25);
-    background: rgba(60, 59, 59, 1);
-    color: white;
-    font-size: 17px;
-    font-weight: bold;
+.submit {
+    width: 80%;
+    max-width: 460px;
+    padding: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    background-color: #000;   /* ✅ same color as Log In */
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
 }
+.submit:hover { transform: scale(1.03); }
 
 /*Add some kind of padding to get the HomeMate logo
 the right spot*/
 .houseImage
 {
-     padding-top: 10%;
-     padding-bottom: 10%;
-  margin: 10px; /* Adds some spacing between the divs */
-  /*border: 1px solid blue;*/
-  height: 75%;
+    padding-top: 10%;
+    padding-bottom: 10%;
+    margin: 10px; /* Adds some spacing between the divs */
+    /*border: 1px solid blue;*/
+    height: 75%;
 
-  background-image: url('../../assets/RegisterAssets/House.png');
+    background-image: url('../../assets/RegisterAssets/House.png');
     background-position: center;
     background-size: contain;
     background-repeat: no-repeat;
-    
+
 }
 
-.inputRect
-{
-    padding: 5px;
-    border-radius:5px;
-    width: 75%;
-    height: 25px;
-    margin-top: 20px;
-    background-color: white;
+.inputRect {
     display: flex;
-    border-color: rgb(60, 59, 59);
-    border-width: 5px;
-    margin-bottom: 10px;
-    box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.25);
-    
-    
+    align-items: center;
+    width: 80%;
+    max-width: 460px;
+    gap: 8px;
+    margin: 2px 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    height: auto !important;
 }
 
-.textBoxes
-{
-   width: 100%;
-   box-sizing: border-box;
+.textBoxes {
+    flex: 1 1 auto;
+    width: auto;
+    padding: 12px 14px;
+    font-size: 1.05rem;
     border: none;
-    border-radius: 15px;
-    font-size: 17px;
-   
+    border-radius: 6px;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
 }
 
 
 .signUp
 {
     text-align: center;
-     /*NEED TO REMOVE THIS INDENT*/
+    /*NEED TO REMOVE THIS INDENT*/
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
     font-size: 40px;
     font-weight: bolder;
@@ -136,10 +131,10 @@ the right spot*/
 .flexContainer
 {
     display: flex; /* Makes the container a flex container */
-  justify-content: center; /* Centers the items horizontally */
-  align-items: center; /* Centers the items vertically */
-  min-height: 100vh; /* Ensures the container takes full viewport height for vertical centering */
-  width: 100%; /* Ensures the container takes full viewport width */
+    justify-content: center; /* Centers the items horizontally */
+    align-items: center; /* Centers the items vertically */
+    min-height: 100vh; /* Ensures the container takes full viewport height for vertical centering */
+    width: 100%; /* Ensures the container takes full viewport width */
 }
 
 .mobileLogo
@@ -154,12 +149,6 @@ the right spot*/
     /*margin-top: -15px;*/
 }
 
-.icon
-{
-    width: 20px;
-    height: 20px;
-    margin-top: -2px;
-}
 
 input:focus, textarea:focus
 {
@@ -167,142 +156,21 @@ input:focus, textarea:focus
 }
 
 .alertSuccess,.alertError{
-  margin:14px auto 0; max-width:480px; border-radius:10px; padding:10px 12px; font-size:13px; text-align:left;
+    margin:14px auto 0; max-width:480px; border-radius:10px; padding:10px 12px; font-size:13px; text-align:left;
 }
 .alertSuccess{ background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
 .alertError{ background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
 
 /*Mobile css */
-@media only screen and (max-width: 767px)
-{
-
-    /*
-    .mobileLogo
-    {
-        display: none;
+/*@media (max-width: 768px) {*/
+/*    .inputRect { width: 90%; }*/
+/*    .submit    { width: 90%; }*/
+/*}*/
+/* Mobile: make Sign Up button red like Login */
+@media (max-width: 768px) {
+    .submit {
+        background-color: #EE3F3C !important; /* 🔴 match Login */
+        color: #fff;
     }
-        */
-
-    .houseImage
-    {
-        display: none;
-    }
-
-  
-
-    .rect
-    {
-        background-color: white;
-        width: 100%;
-        height: 100%;
-        box-shadow: none;
-         box-sizing: border-box; 
-         padding: 0;
-       /* background-color: aliceblue; */
-        /*margin-top: -50px;*/
-    }
-    
-    /*
-    .inputRect
-    {
-        width: 75%;
-        padding-top: 10px;
-        padding-bottom: 10px;
-        height: 25px;
-    }
-        */
-
-    .signUp
-    {
-        display: none;
-    }
-
-    
-    
-    .mobileLogo
-    {
-        display: block;
-        /*
-         display: flex;
-        margin-left: 18%;
-        */
-        
-    }
-
-        
-
-    .flexContainer
-    {
-         padding: 0;
-        /* Add this to prevent any unintended padding or margin on the container */
-        box-sizing: border-box;
-        align-items: center;
-        justify-content: center;
-    }
-
-    html
-    {
-        height: 100%;
-        width: 100%;
-    }
-
-    body
-    {
-        height: 100%;
-        width: 100%;
-       box-sizing: border-box;
-        overflow-x: hidden;
-
-       /*
-        display: flex;
-        /*align-items: center;
-        justify-items: center;
-        */
-    }
-
-
-    .login
-    {
-        color: rgba(236, 34, 31, 0.87);
-        /*margin-top: -15px;*/
-        font-weight: bold;
-    }
-    .submit
-    {
-        background-color: rgba(236, 34, 31, 0.87);
-        width: 75%;
-        font-size: 17px;
-        font-weight: bolder;
-        padding: 10px;
-    }
-
-    /*
-    .textBoxes
-    {
-        font-size: 17px;
-        padding-top: 5px;
-        padding-bottom: 5px;
-    }
-        */
-
-        /*
-    .icon
-    {
-        width: 20px;
-        height: 20px;
-        margin-top: -6px;
-    }
-        */
-    
-
 }
 
-
-/*.textBoxes
-{
-    padding: 5px;
-    border-radius: 20px;
-    width: 500px;
-    height: auto;
-    margin-top: 20px;
-}*/

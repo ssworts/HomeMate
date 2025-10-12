@@ -18,41 +18,40 @@
 
 }
 
-.submit
-{
-    padding: 5px;
-    width: 50%;
-    height: auto;
-    margin-top: 10px;
+.submit {
+    width: 80%;
+    max-width: 460px;
+    padding: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    background-color: #000; /* same as login button */
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    margin-top: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
 
-    border: 1px solid rgba(131, 94, 94, 1);
-    border-radius: 12px;
-    box-shadow: 0px 2px 4px 0px rgba(60, 59, 59, 0.25);
-    background: rgba(60, 59, 59, 1);
-    color: white;
-    font-size: 17px;
-    font-weight: bold;
+.submit:hover {
+    transform: scale(1.03);
 }
 
 /*Add some kind of padding to get the HomeMate logo
 the right spot*/
-.headerL
-{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 10%;
-  padding-bottom: 10%;
-  margin-right: 20px; /* Adds some spacing between the divs */
-  /*border: 1px solid blue;*/
-  height: 100%;
-
-  background: url("../../assets/house-keys-bkg.png") center/cover no-repeat;
-  flex: 4;
-  border-radius: 20px;
-  padding-left: 20px;
-  padding-right: 20px;
+/* Replace existing .headerL with this */
+.headerL {
+    flex: 4;
+    background: url("../../assets/house-keys-bkg.png") center/cover no-repeat;
+    margin-right: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;   /* ✅ vertical center */
+    align-items: center;
+    border-radius: 20px;
+    padding: 2rem;             /* remove padding-top/bottom:10% */
 }
+
 
   .inner {
   display: flex;
@@ -65,28 +64,28 @@ the right spot*/
 }
 
 .formBlockR {
-    flex: 6; /* 70% screen */
+    flex: 6;
     background-color: #EE3F3C;
-    margin-left: 10px; /* white “divider” space */
+    margin-left: 10px;
     display: flex;
-    border-color: rgb(60, 59, 59);
-    border-width: 5px;
-    margin-bottom: 0px;
-    box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.25);
+    flex-direction: column;
+    justify-content: center;   /* centers form vertically */
+    align-items: center;
+    gap: 1rem;
     border-radius: 20px;
-    padding: 20px;
+    padding: 2rem;
 }
 
-.textBoxes
-{
-   width: 100%;
-   box-sizing: border-box;
+.textBoxes {
+    width: 100%;
+    max-width: 460px;
+    padding: 12px 14px;
+    font-size: 1.05rem;
     border: none;
-    border-radius: 15px;
-    font-size: 17px;
-
+    border-radius: 6px;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+    margin-left: 8px; /* spacing from icon */
 }
-
 
 .signUp
 {
@@ -109,10 +108,12 @@ the right spot*/
 
 .topText {
     color: black;
+    margin: 0;
 }
 
 .bottomText {
     color: #EE3F3C;
+    margin: 0;
 }
 
 .forgot a {
@@ -161,11 +162,16 @@ a {
         /*margin-top: -50px;*/
     }
 
-    .inputRect
-    {
-        width: 75%;
-        padding-top: 10px;
-        padding-bottom: 10px;
+    .inputRect {
+        display: flex;
+        align-items: center;
+        width: 80%;
+        max-width: 460px;
+        position: relative;
+        background-color: #fff;
+        border-radius: 6px;
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+        padding: 6px 10px;
     }
 
     .signUp
@@ -228,13 +234,135 @@ a {
     text-align: center;
   }
 
-    .icon
-    {
-        width: 40px;
+    .icon {
+        width: 22px;
+        height: 22px;
+        margin-right: 8px;
     }
 
 
   .signup a {
     color: #EE3F3C; /* red link */
   }
+}
+
+/* === FIX LEFT PANEL ALIGNMENT === */
+.headerL {
+    flex: 4;
+    background: url("../../assets/house-keys-bkg.png") center/cover no-repeat;
+    margin-right: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start; /* 👈 move content to top */
+    padding: 2rem 2rem 0 2rem;   /* 👈 top & side padding like login */
+    border-radius: 20px;
+}
+
+
+/* === MAKE RIGHT SIDE MATCH LOGIN === */
+.formBlockR {
+    flex: 6;
+    background-color: #EE3F3C;
+    margin-left: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;   /* ✅ center form vertically */
+    align-items: center;
+    gap: 1rem;
+    border-radius: 20px;
+    padding: 2rem;
+}
+
+/* === MATCH LOGIN FORM FIELD STYLE === */
+.inputRect {
+    width: 80%;
+    max-width: 460px;
+}
+
+.textBoxes {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1.05rem;
+    border: none;
+    border-radius: 6px;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* === MAKE SIGN UP BUTTON MATCH LOGIN === */
+.submit {
+    width: 80%;
+    max-width: 460px;
+    padding: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    background-color: #000;   /* ✅ black like Login button */
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+.submit:hover { transform: scale(1.03); }
+
+/* === MATCH LOGIN ERROR BOX === */
+.alertError {
+    color: #fff;
+    background-color: rgba(220, 53, 69, 0.85);
+    text-align: center;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    margin-top: 0.75rem;
+    font-weight: 500;
+    border: none;
+}
+
+/* === Make mobile Register match mobile Login === */
+@media (max-width: 768px) {
+    /* same outer behavior as login */
+    .component {
+        height: auto;
+        align-items: flex-start;
+        padding: 1rem;
+    }
+
+    .inner {
+        flex-direction: column;     /* stack logo + form */
+        width: 100%;
+        height: auto;
+        border-radius: 0;           /* edge-to-edge like login */
+    }
+
+    /* left panel: no photo block on mobile, center the welcome text */
+    .headerL {
+        background: none;           /* remove image */
+        margin: 0;
+        padding: 1rem 0;
+        flex: unset;
+        text-align: center;
+    }
+
+    /* right panel: white background (no red card), no shadow */
+    .formBlockR {
+        background: white;
+        margin: 0;
+        padding: 1rem 0;
+        flex: unset;
+        gap: 1rem;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    /* heading size like login’s mobile */
+    .signUp {
+        font-size: 32px;
+        margin: .5rem 0;
+    }
+
+    /* inputs + button widths to match login mobile */
+    .inputRect { width: 90%; max-width: none; }
+    .textBoxes { width: 100%; }
+    .submit    { width: 90%; }
+
+    /* link color like login */
+    .signup a { color: #EE3F3C; }
 }

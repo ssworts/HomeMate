@@ -10,6 +10,7 @@ import parkingUtilities from "../../assets/parkingUtilities.png";
 import laundryUtilities from "../../assets/laundryUtilities.png";
 import microwaveUtilities from "../../assets/microwaveUtilities.png";
 import ovenUtilities from "../../assets/ovenUtilities.png";
+import { Link } from "react-router-dom";
 
 
 export default function HouseListingPage() {
@@ -49,9 +50,9 @@ export default function HouseListingPage() {
   </div>
   <div>
     {/* clickable name */}
-    <a href="#/profile/matthew" className={styles.hostNameLink}>
+    <Link to="/profile/matthew" className={styles.hostNameLink}>
       Matthew Hertz
-    </a>
+    </Link>
     <div className={styles.hostRole}>Roommate</div>
   </div>
 </div>

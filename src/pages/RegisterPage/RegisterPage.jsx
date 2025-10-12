@@ -14,6 +14,7 @@ import lock from "../../assets/RegisterAssets/lock.png";
 import user from "../../assets/RegisterAssets/user.png";
 import homeLogo from "../../assets/RegisterAssets/Home.png"
 import homeMateText from "../../assets/RegisterAssets/Welcome to HomeMate.png"
+import {BASE_URL} from "../../App";
 
 
 export default function LoginPage() {
@@ -108,7 +109,7 @@ const handleSubmit = async (e) => {
 
         try {
             //TODO: When adding to cattle switch link to https://cattle.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/register.php
-            const response = await fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/register.php", {
+            const response = await fetch(`${BASE_URL}/backend/register.php`, {
                 method: "POST",
                 // IMPORTANT: Do NOT set the 'Content-Type' header.
                 // The browser will automatically set it to 'application/x-www-form-urlencoded'
@@ -172,32 +173,25 @@ const handleSubmit = async (e) => {
 
                  <form className={styles.formContent} onSubmit={handleSubmit}>
                         <h2 className={styles.signUp}>Sign Up</h2>
-                        <div className={styles.inputRect}>
-                            <img src={user} className={styles.icon}></img>
-                            <input className={styles.textBoxes} type="text" placeholder="Full Name" name="name" value={formData.name} onChange={handleChange} required></input>
-                        </div>
-                        <br></br>
-                        <div className={styles.inputRect}>
-                            <img src={emailImage} className={styles.icon}></img>
-                            <input className={styles.textBoxes} type="text" placeholder="Email" name="email" value={formData.email} onChange={handleChange} required></input>
-                        </div>
-                        <br></br>
-                        <div className={styles.inputRect}>
-                            <img src={lock} className={styles.icon}></img>
-                            <input className={styles.textBoxes} type="password" placeholder="Password" name="password" value={formData.password} onChange={handleChange} required></input>
-                        </div>
-                        <br></br>
-                        <div className={styles.inputRect}>
-                            <img src={lock} className={styles.icon}></img>
-                            <input className={styles.textBoxes} type="password" placeholder="Confirm Password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required></input>
-                        </div>
-                        <br></br>
-                        <input className={styles.submit} type="submit" value="Sign Up"></input>
-                        <br></br>
+                     <div className={styles.inputRect}>
+                         <input className={styles.textBoxes} type="text" placeholder="Full Name" name="name" value={formData.name} onChange={handleChange} required />
+                     </div>
 
-                        <a className={styles.login} href="/CSE442/2025-Fall/cse-442d/#/login">Already Have An Account? Log In</a>
-                        <br></br>
-                        <br></br>
+                     <div className={styles.inputRect}>
+                         <input className={styles.textBoxes} type="text" placeholder="Email" name="email" value={formData.email} onChange={handleChange} required />
+                     </div>
+
+                     <div className={styles.inputRect}>
+                         <input className={styles.textBoxes} type="password" placeholder="Password" name="password" value={formData.password} onChange={handleChange} required />
+                     </div>
+
+                     <div className={styles.inputRect}>
+                         <input className={styles.textBoxes} type="password" placeholder="Confirm Password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required />
+                     </div>
+
+                     <input className={styles.submit} type="submit" value="Sign Up"></input>
+
+                        <a className={styles.login} href={`${BASE_URL}/#/login`}>Already Have An Account? Log In</a>
 
                         {msg.text && (
             <div
