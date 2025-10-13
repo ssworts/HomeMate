@@ -1,10 +1,71 @@
 import React from "react";
 import styles from "./HomePage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
+
+import { useState, useEffect } from 'react';
 
 export default function HomePage() {
-  // demo data – swap with real listings later - i added ids based on what is in db (28-46 only)
+  // 1. Use useState to create a state variable for your listings
+  //    This is the *correct* way to make a variable "global" within the component
+  const [globalLists, setGlobalLists] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const url = 'https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/get_homepage.php';
+
+  // 2. Wrap the fetch logic in useEffect to run it once when the component mounts
+  useEffect(() => {
+    async function fetchListings() {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const listings = await response.json();
+
+        // Map the fetched data to your desired format
+        const fetchedListings = listings.map(item => ({
+          price: item.rent,
+          title: item.title,
+          // Use optional chaining just in case image_paths is null/undefined
+          img: item.image_paths?.[0] || "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/uploads/postPhotos/noImage.jpg", //Make sure this actually works
+
+          bathrooms: item.bath || "",
+
+          bedrooms: item.bed,
+
+          address: item.addr,
+
+          pageLink: item.post_id,
+          
+        }));
+
+        // 3. Assign the value using the state setter function
+        //    This tells React to re-render the component with the new data.
+        setGlobalLists(fetchedListings);
+        console.log("Listings successfully set in state:", fetchedListings);
+        
+      } catch (error) {
+        console.error("Could not fetch or parse listings:", error);
+      } finally {
+        // Stop loading whether successful or not
+        setIsLoading(false);
+      }
+    }
+
+    fetchListings();
+  }, []); // The empty array [] ensures this runs only ONCE after the initial render
+
+  // --- Component's render logic ---
+
+  if (isLoading) {
+    return <div>Loading listings...</div>;
+  }  
+
+
+
+  // demo data – swap with real listings later
   const listings = [
     {
       id: 47,
@@ -50,20 +111,19 @@ export default function HomePage() {
 
       {/* Listings */}
       <section className={styles.grid}>
-        {listings.map((listing, i) => (
-          // how update listing.id - check db/ask aaron once homepage backend implemented 
-          <Link key={listing.id} to={`/houseListing/${listing.id}`}>
-            <article className={styles.card}>
-              <div className={styles.price}>${listing.price}/month</div>
-              <div className={styles.imageWrap}>
-                <img src={listing.img} alt={listing.title} />
-              </div>
-              <div className={styles.meta}>
-                <div className={styles.title}>{listing.title}</div>
-                <div className={styles.subtitle}>{listing.subtitle}</div>
-              </div>
-            </article>
-          </Link>
+        {globalLists.map((l, i) => (
+          <article key={i} className={styles.card}>
+            <div className={styles.price}>${l.price}/month</div>
+            <div className={styles.imageWrap}>
+              <Link to={`/houseListing/${l.pageLink}`}>
+              <img src={l.img} alt={l.title} />
+              </Link>
+            </div>
+            <div className={styles.meta}>
+              <div className={styles.title}>{l.bedrooms} bed, {l.bathrooms} bath apartment</div>
+              <div className={styles.subtitle}>{l.address}</div>
+            </div>
+          </article>
         ))}
       </section>
     </div>
