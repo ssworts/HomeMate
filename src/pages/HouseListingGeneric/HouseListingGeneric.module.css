@@ -321,6 +321,27 @@
     grid-template-columns: 1fr;
   }
   .heroWrap {
-    order: -1;
+    flex: none !important;      /* ignore any flex-grow or shrink */
+    width: 75% !important;      /* make it 75% of parent */
+    overflow: hidden;
+    height: auto; /* or a fixed height if needed */
+    order: 0; /* neutralize for mobile */
+    margin: 0 auto 1rem; 
+  }
+   .carouselWrap {
+    width: 100%;
+    height: 100%;
+  }
+  .carousel-root,
+  .carousel,
+  .carousel-slider,
+  .carousel .slide {
+    height: 100% !important;
+  }
+  .hero {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 1rem;
   }
 }
