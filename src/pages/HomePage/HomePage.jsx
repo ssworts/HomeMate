@@ -68,7 +68,7 @@ export default function HomePage() {
   // demo data – swap with real listings later
   const listings = [
     {
-      id: 47,
+      id: 50,
       price: 635,
       title: "4 bed– 2 bathroom apartment",
       subtitle: "138 Main Street, Buffalo NY",
