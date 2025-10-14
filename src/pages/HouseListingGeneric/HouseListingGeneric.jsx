@@ -12,8 +12,10 @@ import laundryUtilities from "../../assets/laundryUtilities.png";
 import { Link } from "react-router-dom";
 import filledStar from "../../assets/filledStar.png";
 import emptyStar from "../../assets/emptyStar.png";
-import { Carousel } from "react-responsive-carousel";
-import "react-responsive-carousel/lib/styles/carousel.min.css";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation, Keyboard, A11y } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
 import placeholder from "../../assets/placeholder_img.png";
 
 export default function HouseListingGeneric() {
@@ -118,29 +120,28 @@ export default function HouseListingGeneric() {
           <div className={styles.heroWrap}>
             <div className={styles.carouselWrap}>
             {fullImageURLs.length > 0 ? (
-                <Carousel
-                    showArrows
-                    showThumbs={false}
-                    infiniteLoop
-                    useKeyboardArrows
-                    emulateTouch
-                    autoPlay={false}
-                    showStatus={false}
-                >
-                    {fullImageURLs.map((url, i) => (
-                    <div key={i}>
-                        <img
-                        src={url}
-                        alt={`Listing image ${i + 1}`}
-                        className={styles.hero}
-                        onError={(e) => {
-                            e.target.onerror = null; // prevent infinite loop
-                            e.target.src=placeholder;
-                        }}
-                        />
-                    </div>
-                    ))}
-                </Carousel>) : (
+            <Swiper
+                modules={[Navigation, Keyboard, A11y]}
+                slidesPerView={1}
+                loop={true}               // correct directional looping
+                navigation                // renders prev/next arrows
+                keyboard={{ enabled: true }}
+                speed={500}
+                a11y={{ enabled: true }}
+                touchStartPreventDefault={false}
+                className={styles.swiper}
+            >
+                {fullImageURLs.map((url, i) => (
+                <SwiperSlide key={i}>
+                    <img
+                    src={url}
+                    alt={`Listing image ${i + 1}`}
+                    className={styles.hero}
+                    onError={(e) => (e.target.src = placeholder)}
+                    />
+                </SwiperSlide>
+                ))}
+            </Swiper>) : (
                     <img className={styles.hero} src={placeholder} alt="No images available" />
                 )}
             </div>

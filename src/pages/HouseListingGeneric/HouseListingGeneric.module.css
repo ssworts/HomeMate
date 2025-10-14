@@ -6,7 +6,7 @@
   min-height: 100vh;         /* ensures full-screen height */
 }
 
-.card {
+ .card {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -17,11 +17,11 @@
   padding: 24px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
+
 .heroWrap {
-  flex: 0 0 45%;          /* takes 45% of the row */
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  flex: 0 0 45%;       /* lock to 45% width */
+  min-width: 300px;    /* prevent collapse on small screens */
+  position: relative;
 }
 .hero {
   width: 100%;            /* makes it fill its container */
@@ -29,11 +29,6 @@
   height: 500px;           /* keeps proportions correct */
   border-radius: 12px;    /* optional nice rounded corners */
   object-fit: cover;      /* crop slightly if needed */
-}
-
-.details {
-  flex: 1;
-  padding: 0 20px;
 }
 
 .topline {
@@ -245,6 +240,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;                   /* uniform spacing between all sections */
+  min-width: 300px;
 }
 
 /* sections now rely on the column gap for spacing */
@@ -315,10 +311,30 @@
   height: 20px;
 }
 
+.swiper {
+  width: 100%;
+  height: 100%;
+}
+
+.carouselWrap {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+}
+
+.swiper-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;       /* <— prevents inline img collapsing */
+}
+
 /* Responsive */
 @media (max-width: 767px) {
   .card {
-    grid-template-columns: 1fr;
+    flex-direction: column;
   }
   .heroWrap {
     flex: none !important;      /* ignore any flex-grow or shrink */

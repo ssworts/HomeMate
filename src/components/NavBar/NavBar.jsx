@@ -22,11 +22,12 @@ export default function NavBar() {
         background: "#EE3F3C", // Login red
         color: "#fff",
         boxShadow: "0 1px 0 rgba(0,0,0,.08)",
+        gap: "1rem"
     };
 
-    const brand = { display: "flex", alignItems: "center", gap: 10 };
+    const brand = { display: "flex", alignItems: "center", gap: 5, marginLeft: "-10px"};
     const brandText = { fontWeight: 800, fontSize: 28, letterSpacing: ".3px" };
-    const nav = { display: "flex", alignItems: "center", gap: 22 };
+    const nav = { display: "flex", alignItems: "center", gap: 10 };
     const link = { color: "#fff", textDecoration: "none", fontSize: 18 };
     const iconBtn = {
         background: "none",
@@ -50,7 +51,7 @@ export default function NavBar() {
                 {/* hide icon desktop, show icon mobile (hide text) */}
                 <span className={styles.navShowIcon}> 
                     <Link to="/home" style={iconBtn}>
-                        <img alt="Go Home" height="28" width="28" src={home_icon} />
+                        <img className={styles.homeLinkIcon} alt="Go Home" height="28" width="28" src={home_icon} />
                     </Link>
                 </span>
                 
