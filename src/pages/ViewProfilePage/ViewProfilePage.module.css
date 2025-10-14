@@ -1,0 +1,134 @@
+.page {
+  background-color: #f7f7f7;
+  min-height: 100vh;
+}
+
+/* Outer + Inner containers to reduce negative space */
+.outerContainer {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 3rem 1rem;
+}
+
+.innerContainer {
+  background-color: #fff;
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 2.5rem 3rem;
+  max-width: 800px;
+  width: 100%;
+  text-align: center;
+}
+
+.avatar {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 1rem;
+}
+
+.name {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111;
+}
+
+.details {
+  color: #555;
+  font-size: 1.1rem;
+  margin: 4px 0;
+}
+
+/* Each content section */
+.section {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border-radius: 12px;
+  background-color: #fafafa;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.sectionTitle {
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #EE3F3C; /* red same as title bar */
+  text-align: left;
+}
+
+.profileList {
+  list-style: none;
+  padding: 0;
+  font-size: 1.1rem;
+  color: #333;
+  line-height: 1.7;
+  text-align: left;
+  margin: 0;
+}
+
+.about {
+  font-size: 1.1rem;
+  color: #444;
+  line-height: 1.6;
+  text-align: left;
+}
+
+/* Preferences boxes */
+.preferences {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.prefBox {
+  background-color: #e9e9e9;
+  color: #111;
+  padding: 10px 24px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: default; /* non-clickable */
+  user-select: none;
+  border: 2px solid #ccc;
+}
+
+/* Button */
+.buttons {
+  margin-top: 2.5rem;
+}
+
+.messageBtn {
+  background-color: #EE3F3C;
+  color: #fff;
+  padding: 14px 36px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.messageBtn:hover {
+  transform: scale(1.03);
+  background-color: #d53432;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .innerContainer {
+    padding: 2rem 1.5rem;
+  }
+
+  .section {
+    padding: 1rem;
+  }
+
+  .prefBox {
+    font-size: 1rem;
+    padding: 8px 20px;
+  }
+}
