@@ -20,7 +20,7 @@ export default function LoginPage() {
                         <Link to="/forgot">Forgot your password?</Link>
                     </div>
                     <div className={styles.signup}>
-                        <Link to="/register">Already have an account? Sign up</Link>
+                        <Link to="/register">Don't have an account yet? Sign up</Link>
                     </div>
                 </div>
             </div>

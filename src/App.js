@@ -5,8 +5,16 @@ import RegisterPage from './pages/RegisterPage/RegisterPage';
 import LoginPage from './pages/LoginPage/LoginPage';
 import HomePage from './pages/HomePage/HomePage';
 import ForgotPassword from './pages/ForgotPassword/ForgotPassword';
-/*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
+import ResetPassword from './pages/ResetPassword/ResetPassword';
+import CreateListingPage from './pages/CreateListing/CreateListingPage';
+import SettingsPage from './pages/SettingsPage/SettingsPage';
+import HouseListingPage from './pages/HouseListing/HouseListingPage';
+import HouseListingGeneric from './pages/HouseListingGeneric/HouseListingGeneric';
+import ViewProfilePage from "./pages/ViewProfilePage/ViewProfilePage";
+import DevProfileLauncher from "./pages/DevProfileLaucher";
 
+/*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
+const BASE_URL = "/CSE442/2025-Fall/cse-442d/";
 function App() {
   return (
     <Router>
@@ -16,9 +24,18 @@ function App() {
         <Route path="/login" element={<LoginPage/>}/>
         <Route path="/home" element={<HomePage />} />
         <Route path="/forgot" element={<ForgotPassword/>}/>
+        <Route path="/reset-password" element={<ResetPassword/>}/>
+        <Route path="/create-listing" element={<CreateListingPage/>}/>
+        <Route path="/settings" element={<SettingsPage/>}/>
+        <Route path="/houseListing" element={<HouseListingPage />} />
+        <Route path="/houseListing/:id" element={<HouseListingGeneric />} />
+        <Route path="*" element={<div style={{padding:16}}>No route matched</div>} />
+          <Route path="/profile/:user_id" element={<ViewProfilePage />} />
+          <Route path="/dev/profiles" element={<DevProfileLauncher />} />
       </Routes>
     </Router>
   );
 }
 
+export { BASE_URL };
 export default App;

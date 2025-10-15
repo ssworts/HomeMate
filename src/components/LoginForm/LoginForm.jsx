@@ -1,15 +1,17 @@
 import React, { useState } from "react";
 import SubmitButton from "../SubmitButton/SubmitButton";
 import styles from "./LoginForm.module.css";
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../../App.js";
 
 export default function LoginForm() {
     const [formData, setFormData] = useState({
         email: "",
         password: ""
     });
+    const [showError, setShowError] = useState(false);
 
-    const navigate = useNavigate();  
+    const navigate = useNavigate();
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -17,35 +19,59 @@ export default function LoginForm() {
             ...prev,
             [name]: value
         }));
+        setShowError(false);  // clear error when typing again
     };
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
-        //handle submitted data here (api call, wtv)
-        console.log("Form submitted with values: ", formData);
-        navigate("/home")
-        alert(`You logged in! Email: ${formData.email}, Password: ${formData.password}`);
+        setShowError(false);
+
+        try {
+            const res = await fetch(`${BASE_URL}backend/login.php`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(formData),
+                credentials: 'include'
+            });
+
+            // If PHP always returns JSON:
+            const data = await res.json();
+            if (res.ok && data?.success) {
+                navigate("/home");
+            } else {
+                setShowError(true);
+            }
+        } catch (e) {
+            console.error(e);
+            setShowError(true);
+        }
     }
+
 
     return (
         <div className={styles.component}>
             <h2>Log In</h2>
             <form id="login" className={styles.login} onSubmit={handleSubmit}>
                 <div className={styles.field}>
-                    <label htmlFor="email">Email:</label><br/>
-                    <input type="email" id="email" className={styles.emailinput} 
-                        value={formData.email} onChange={handleChange} name="email" 
-                        placeholder="ex@example.com" autocomplete="email" required/>
+                    <input type="email" id="email" className={styles.emailinput}
+                           value={formData.email} onChange={handleChange} name="email"
+                           placeholder="Email" autocomplete="email" required
+                           pattern="^[^@\s]+@[^@\s]+\.(com|edu)$"/>
                 </div>
                 <div className={styles.field}>
-                    <label htmlFor="pw">Password:</label><br/>
-                    <input type="password" id="pw" className={styles.pwinput} 
-                        value={formData.password} onChange={handleChange} 
-                        autocomplete="current-password" name="password" required/>    
-                </div>            
+                    <input type="password" id="pw" className={styles.pwinput} placeholder="Password"
+                           value={formData.password} onChange={handleChange}
+                           autocomplete="current-password" name="password" required/>
+                </div>
             </form>
             {/* separated button into sep component for styling and reuse */}
             <SubmitButton className={styles.submit} form="login">Log In</SubmitButton>
+            {showError && (
+                <div className={styles.alertError} role="status">
+                    <p>Invalid email or password</p>
+                </div>
+            )}
+
         </div>
     )
 }

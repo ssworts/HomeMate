@@ -7,52 +7,64 @@
 }
 
 .field {
-    width: 75%;
-    margin: 0 auto; /* centers the input inside parent */
-    display: block; /* required for margin auto on inline elements */
-    font-size: small;
+    width: 80%;
+    max-width: 460px;
+    margin: 0.75rem auto;   /* nice vertical rhythm */
+    display: block;
 }
 
 .login {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: flex-start; /* keep everything left aligned */
+    display: flex;
+    flex-direction: column;
+    gap: 14px;              /* was 10px */
+    align-items: stretch;
 }
 
+.field {
+  position: relative; /* so icon can be absolutely positioned */
+  margin-bottom: 10px; /* room for label+input stack */
+}
+
+/* input looks same as before */
 .field input {
-  width: 100%;
-  padding: 5px;
-  margin-top: 5px;
-  margin-bottom: 5px;
-  border: none;
-  border-radius: 5px;
-  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
-/* adding icon styling */
-  background-position: 10px center; /* center vertically */
-  background-repeat: no-repeat;
-  background-size: 20px 20px;
-  padding-left: 40px; /* leave space for icon */
+    width: 100%;
+    padding: 12px 14px;     /* taller inputs */
+    font-size: 1.05rem;     /* bigger text inside */
+    border: none;
+    border-radius: 6px;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
 }
 
-.emailinput {
-  background-image: url("../../assets/email-icon.png");
-}
-
-.pwinput {
-  background-image: url("../../assets/lock-icon.png");
-}
-
+/* labels stay the same */
 .field label {
-  margin-bottom: 6px; /* nice little breathing room */
+    display: none;/* tucks label closer to input */
 }
+
+
+/* specific icons */
+.emailIcon { background-image: url("../../assets/email-icon.png"); }
+.lockIcon { background-image: url("../../assets/lock-icon.png"); }
 
 h2 {
     margin: 0 auto; /* centers the input inside parent */
     display: block; /* required for margin auto on inline elements */
-    font-size: 30px;
+    font-size: 40px;
     text-shadow: 2px 2px 4px #00000040;
 }
+
+.alertSuccess,.alertError{
+    margin:14px auto 0;
+    max-width:480px;
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:13px;
+    text-align:left;
+}
+.alertSuccess{ background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+.alertError{ background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+
+/* (optional) remove the old .error style to avoid confusion */
+.error { display: none; }
 
 /* MOBILE STYLES */
 @media (max-width: 768px) {
@@ -63,4 +75,52 @@ h2 {
   h2 {
     font-size: 1.2rem; /* scale down for smaller screens */
   }
+}
+
+@media (max-width: 768px) {
+    h2 { font-size: 32px; } /* instead of 1.2rem */
+}
+
+/* Keeps button + message stacked neatly */
+.submitBlock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 0.5rem; /* spacing between button and message */
+}
+
+/* optional: keep the capsule narrow & centered */
+.alertError {
+    margin-top: 0;
+    max-width: 460px;
+    width: 80%;
+    text-align: left;
+}
+
+
+/* === Make inputs closer together (match Register’s tighter rhythm) === */
+.login {
+    gap: 8px;                 /* was 14px */
+}
+
+.field {
+    margin: 0.35rem auto;     /* was ~0.75rem */
+}
+
+/* kill the extra bottom margin from the earlier .field rule */
+.login .field {
+    margin-bottom: 0 !important;
+}
+
+/* === Make the "Log In" button text bigger (works even if SubmitButton sets its own styles) === */
+.submit {
+    font-size: 1.2rem !important;
+    font-weight: 700 !important;
+}
+
+/* If SubmitButton renders a native <button form="login">, this guarantees the size */
+:global(button[form="login"]) {
+    font-size: 1.2rem !important;
+    font-weight: 550 !important;
 }

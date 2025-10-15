@@ -1,0 +1,176 @@
+html, body, #root{
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    box-sizing: border-box;
+}
+
+.rect
+{
+    padding: 10% 40px;
+    margin: 10px; /* Adds some spacing between the divs */
+    background-color: rgba(236, 34, 31, 0.87);
+    border-radius: 20px;
+    width: 50%;
+    max-width: 700px;
+
+}
+
+body
+{
+    /* Font should be inter for everything*/
+    /* ALSO add the home mate logo and do mobile verison*/
+    /* ALSO fix padding offset on .flex-container*/
+    font-family: 'Inter', sans-serif;
+    background-color: white;
+
+}
+
+.formContent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+}
+
+.Logo
+{
+    /*background-color: aqua;*/
+    width: 100%;
+    height: auto;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+.errorMessage
+{
+    background-color: rgb(255, 183, 189);
+    border-radius: 15px;
+    width: 60%;
+    font-size: 17px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    text-align: center;
+}
+
+.noDisp
+{
+    display: none;
+}
+
+
+
+.submit {
+    width: 80%;
+    max-width: 460px;
+    padding: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    background-color: #000;   /* ✅ same color as Log In */
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+.submit:hover { transform: scale(1.03); }
+
+/*Add some kind of padding to get the HomeMate logo
+the right spot*/
+.houseImage
+{
+    padding-top: 10%;
+    padding-bottom: 10%;
+    margin: 10px; /* Adds some spacing between the divs */
+    /*border: 1px solid blue;*/
+    height: 75%;
+
+    background-image: url('../../assets/RegisterAssets/House.png');
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+
+}
+
+.inputRect {
+    display: flex;
+    align-items: center;
+    width: 80%;
+    max-width: 460px;
+    gap: 8px;
+    margin: 2px 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    height: auto !important;
+}
+
+.textBoxes {
+    flex: 1 1 auto;
+    width: auto;
+    padding: 12px 14px;
+    font-size: 1.05rem;
+    border: none;
+    border-radius: 6px;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+}
+
+
+.signUp
+{
+    text-align: center;
+    /*NEED TO REMOVE THIS INDENT*/
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
+    font-size: 40px;
+    font-weight: bolder;
+    margin-bottom: 0;
+}
+
+.flexContainer
+{
+    display: flex; /* Makes the container a flex container */
+    justify-content: center; /* Centers the items horizontally */
+    align-items: center; /* Centers the items vertically */
+    min-height: 100vh; /* Ensures the container takes full viewport height for vertical centering */
+    width: 100%; /* Ensures the container takes full viewport width */
+}
+
+.mobileLogo
+{
+    display: none
+}
+
+.login
+{
+    color: white;
+    margin: 10px;
+    /*margin-top: -15px;*/
+}
+
+
+input:focus, textarea:focus
+{
+    outline: none;
+}
+
+.alertSuccess,.alertError{
+    margin:14px auto 0; max-width:480px; border-radius:10px; padding:10px 12px; font-size:13px; text-align:left;
+}
+.alertSuccess{ background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; }
+.alertError{ background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+
+/*Mobile css */
+/*@media (max-width: 768px) {*/
+/*    .inputRect { width: 90%; }*/
+/*    .submit    { width: 90%; }*/
+/*}*/
+/* Mobile: make Sign Up button red like Login */
+@media (max-width: 768px) {
+    .submit {
+        background-color: #EE3F3C !important; /* 🔴 match Login */
+        color: #fff;
+    }
+}
+

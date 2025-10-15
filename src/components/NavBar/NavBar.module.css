@@ -1,0 +1,18 @@
+.navShowIcon {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    .navText {
+        display: none;
+    }
+    header {
+        padding: 10px 14px;
+    }
+    .navShowIcon {
+        display: inline-block; /*to get it to show up*/
+    }
+    .homeLinkIcon {
+        margin-left: 16px; /* more whitespace btwn logo and home link icon */
+    }
+}
