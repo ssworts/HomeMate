@@ -1,177 +1,182 @@
 .page {
-  display: flex;
-  justify-content: center;
-  padding: 40px 100px 110px; /* ⬅ increased bottom padding */
-  background: #fafafa;
-  min-height: 100vh;         /* ensures full-screen height */
+    display: flex;
+    justify-content: center;
+    padding: 40px 100px 110px; /* ⬅ increased bottom padding */
+    background: #fafafa;
+    min-height: 100vh;         /* ensures full-screen height */
 }
 
- .card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 30px;
-  background: white;
-  border: 3px solid #d0d0d0;
-  border-radius: 18px;
-  padding: 24px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+.card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 30px;
+    background: white;
+    border: 3px solid #d0d0d0;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
 .heroWrap {
-  flex: 0 0 45%;       /* lock to 45% width */
-  min-width: 300px;    /* prevent collapse on small screens */
-  position: relative;
+    flex: 0 0 45%;
+    min-width: 300px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 500px; /* lock consistent height for all */
 }
+
 .hero {
-  width: 100%;            /* makes it fill its container */
-  max-width: 700px;       /* keeps it from being huge */
-  height: 500px;           /* keeps proportions correct */
-  border-radius: 12px;    /* optional nice rounded corners */
-  object-fit: cover;      /* crop slightly if needed */
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
 }
 
 .topline {
-  margin-bottom: 10px;
+    margin-bottom: 10px;
 }
 
 .price {
-  font-size: 40px;
-  line-height: 1.5;
-  font-weight: 800;
-  margin: 0 0 4px 0;
+    font-size: 40px;
+    line-height: 1.5;
+    font-weight: 800;
+    margin: 0 0 4px 0;
 }
 
 .sub {
-  font-weight: 700;
-  font-size: 20px;
+    font-weight: 700;
+    font-size: 20px;
 }
 
 .addr {
-  margin: 0;
-  font-weight: 800;
-  font-size: 20px;
+    margin: 0;
+    font-weight: 800;
+    font-size: 20px;
 }
 
 .specs {
-  margin: 4px 0 10px;
-  color: #5f6368;
-  font-weight: 600;
-  font-size: 17px;
+    margin: 4px 0 10px;
+    color: #5f6368;
+    font-weight: 600;
+    font-size: 17px;
 }
 
 .host {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: -9px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: -9px 0 6px;
 }
 
 .avatarWrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .avatar {
-  width: 60px;              /* adjust size */
-  height: 60px;
-  border-radius: 10%;       /* makes it circular */
-  object-fit: cover;        /* ensures image fills circle */
-  border: 0px solid #ddd;   /* optional border */
+    width: 60px;              /* adjust size */
+    height: 60px;
+    border-radius: 10%;       /* makes it circular */
+    object-fit: cover;        /* ensures image fills circle */
+    border: 0px solid #ddd;   /* optional border */
 }
 
 .hostName {
-  font-weight: 800;
-  font-size: 17px;
-  .host { align-items: flex-start; }     /* puts name/role on same left edge */
-  .hostRole { text-align: left; display: block; line-height: 1.2; }
+    font-weight: 800;
+    font-size: 17px;
+    .host { align-items: flex-start; }     /* puts name/role on same left edge */
+    .hostRole { text-align: left; display: block; line-height: 1.2; }
 }
 
 .hostRole {
-  font-size: 13px;
-  color: #666e7e;
-  margin-top: 2px;
+    font-size: 13px;
+    color: #666e7e;
+    margin-top: 2px;
 }
 .hostNameLink {
-  font-weight: 800;
-  font-size: 17px;
-  color: #111316;            /* a nice blue link color */
-  text-decoration: none;
-  transition: color 0.2s ease;
+    font-weight: 800;
+    font-size: 17px;
+    color: #111316;            /* a nice blue link color */
+    text-decoration: none;
+    transition: color 0.2s ease;
 }
 
 .hostNameLink:hover {
-  text-decoration: underline;
-  color: #101113;            /* slightly darker on hover */
+    text-decoration: underline;
+    color: #101113;            /* slightly darker on hover */
 }
 
 
 .blurb {
-  margin: 8px 0 14px;
-  line-height: 1.5;
-  font-size: 17px;
-  margin: -10px 0 6px;
+    margin: 8px 0 14px;
+    line-height: 1.5;
+    font-size: 17px;
+    margin: -10px 0 6px;
 }
 .amenIconGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 40px); /* 4 per row */
-  gap: 16px 24px;
-  align-items: center;
-  justify-content: start;
-  margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 40px); /* 4 per row */
+    gap: 16px 24px;
+    align-items: center;
+    justify-content: start;
+    margin-top: 10px;
 }
 
 .amenIcon {
-  width: 40px;
-  height: 30px;
-  object-fit: contain;
+    width: 40px;
+    height: 30px;
+    object-fit: contain;
 }
 
 .amenItem {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .amenIcon {
-  width: 20px;
-  height: 28px;
-  object-fit: contain;
+    width: 20px;
+    height: 28px;
+    object-fit: contain;
 }
 
 .section {
-  margin-top: 20px;
+    margin-top: 20px;
 }
 .h2 {
-  text-align: left;
-  text-shadow: none !important;
-  box-shadow: none !important;
-  filter: none !important;
+    text-align: left;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    filter: none !important;
 }
 .h3 {
-  margin: 5px 0 10px;
-  font-weight: 800;
-  font-size: 18px;
+    margin: 5px 0 10px;
+    font-weight: 800;
+    font-size: 18px;
 }
 
-.h2 { font-size: 18px; text-align: left; } 
+.h2 { font-size: 18px; text-align: left; }
 
 .amenitiesList {            /* your grid that holds amenItem blocks */
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 8px;
 }
 .amenItem {
-  display: flex;
-  align-items: center;
-  gap: 6px;                /* space between icon and text */
+    display: flex;
+    align-items: center;
+    gap: 6px;                /* space between icon and text */
 }
 .amenIcon {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
 }
 
 /* tags spacing tighter */
@@ -180,42 +185,42 @@
 .tagsCol li { margin: 0; line-height: 1.2; }
 
 .tagsWrap {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 0 0px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 0 0px;
 }
 
 .tagsCol {
-  margin: 0;
-  padding-left: 18px;
-  display: grid;
-  gap: 4px;
-  list-style: disc;
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 4px;
+    list-style: disc;
 }
 
 .people {
-  font-weight: 700;
+    font-weight: 700;
 }
 .titleRow {
-  display: flex;
-  align-items: baseline;   /* keeps the @ aligned with the heading text baseline */
-  gap: 10px;
+    display: flex;
+    align-items: baseline;   /* keeps the @ aligned with the heading text baseline */
+    gap: 10px;
 }
 
 .peopleLink {
-  font-weight: 600;
-  text-decoration: none;
-  color: #131414;          /* link color */
-  font-size: 16px;
-  margin-right: 8px; /* space between usernames */
+    font-weight: 600;
+    text-decoration: none;
+    color: #131414;          /* link color */
+    font-size: 16px;
+    margin-right: 8px; /* space between usernames */
 }
 
 .peopleLink:hover {
-  text-decoration: underline;
+    text-decoration: underline;
 }
 
 .peopleLink:last-child {
-  margin-right: 0; /* removes trailing space */
+    margin-right: 0; /* removes trailing space */
 }
 
 /* pull this section up tighter than others */
@@ -223,24 +228,24 @@
 
 /* keep title and stars on one line with small gap */
 .ratingTitleRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0;
 }
 
 .ratingStars {
-  width: 200px;          /* tweak to your image */
-  height: auto;
-  object-fit: contain;
+    width: 200px;          /* tweak to your image */
+    height: auto;
+    object-fit: contain;
 }
 .details {
-  flex: 1;
-  padding: 0 10px 0 0;         /* pull content a bit closer to the left */
-  display: flex;
-  flex-direction: column;
-  gap: 10px;                   /* uniform spacing between all sections */
-  min-width: 300px;
+    flex: 1;
+    padding: 0 10px 0 0;         /* pull content a bit closer to the left */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;                   /* uniform spacing between all sections */
+    min-width: 300px;
 }
 
 /* sections now rely on the column gap for spacing */
@@ -251,118 +256,137 @@
 .ratingTitleRow { margin-top: 0; }
 
 .star {
-  color: #EE3F3C; /* match your navbar red */
+    color: #EE3F3C; /* match your navbar red */
 }
 .starEmpty {
-  color: #e1e1e1;
+    color: #e1e1e1;
 }
 .ratingStars { width: 110px; height: auto; object-fit: contain; }
 .review {
-  margin: 0px 0 0;
-  color: #333;
-  line-height: 1.45;
-  max-width: 640px;     /* keep it readable */
+    margin: 0px 0 0;
+    color: #333;
+    line-height: 1.45;
+    max-width: 640px;     /* keep it readable */
 }
 .starBtn {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  font-size: 22px;
-  line-height: 1;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    font-size: 22px;
+    line-height: 1;
 }
 .starActive { color: #EE3F3C; }   /* red */
 .starInactive { color: #e1e1e1; } /* gray */
 
 .note {
-  margin: 0;
-  color: #555;
-  line-height: 1.35;
+    margin: 0;
+    color: #555;
+    line-height: 1.35;
 }
 
 .tagsWrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
 }
 
 .tagChip {
-  background-color: #f5d2d2;
-  border-radius: 12px;
-  padding: 6px 12px;
-  font-size: 0.9rem;
-  color: #333;
+    background-color: #f5d2d2;
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    color: #333;
 }
 
 .noTags {
-  color: #888;
-  font-style: italic;
+    color: #888;
+    font-style: italic;
 }
 
 .starsDisplay {
-  display: flex;
-  gap: 4px;
+    display: flex;
+    gap: 4px;
 }
 
 .starIcon {
-  width: 20px;
-  height: 20px;
+    width: 20px;
+    height: 20px;
 }
 
+/* ensure Swiper doesn’t shrink smaller than single images */
 .swiper {
-  width: 100%;
-  height: 100%;
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
 }
 
-.carouselWrap {
-  position: relative;
-  width: 100%;
-  height: 500px;
-  overflow: hidden;
+.carouselWrap,
+.singleImageWrap {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f4f4f4; /* subtle background in case of load delay */
 }
 
 .swiper-slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 12px;
-  display: block;       /* <— prevents inline img collapsing */
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;       /* <— prevents inline img collapsing */
 }
 
 /* Responsive */
 @media (max-width: 767px) {
-  .card {
-    flex-direction: column;
-  }
-  .heroWrap {
-    flex: none !important;      /* ignore any flex-grow or shrink */
-    width: 75% !important;      /* make it 75% of parent */
-    overflow: hidden;
-    height: auto; /* or a fixed height if needed */
-    order: 0; /* neutralize for mobile */
-    margin: 0 auto 1rem; 
-  }
-   .carouselWrap {
-    width: 100%;
-    height: 100%;
-  }
-  .carousel-root,
-  .carousel,
-  .carousel-slider,
-  .carousel .slide {
-    height: 100% !important;
-  }
-  .hero {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    border-radius: 1rem;
-  }
+    .card {
+        flex-direction: column;
+    }
+    .heroWrap {
+        width: 90% !important;
+        height: auto;
+        min-height: 250px;
+    }
+    .hero {
+        height: 250px;
+    }
+    .carouselWrap {
+        width: 100%;
+        height: 100%;
+    }
+    .carousel-root,
+    .carousel,
+    .carousel-slider,
+    .carousel .slide {
+        height: 100% !important;
+    }
 }
 
 .underline {
     text-decoration: underline;
 }
 
+/* Ensures the single-image view matches the carousel size */
+.singleImageWrap {
+    width: 100%;
+    height: 500px;       /* match .carouselWrap/.hero */
+    overflow: hidden;
+}
+
+.singleImageWrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+}
+
+/* (Optional) Make sure the Swiper itself never collapses */
+.swiper {
+    width: 100%;
+    height: 100%;
+    min-height: 500px;   /* reinforce the height */
+}
