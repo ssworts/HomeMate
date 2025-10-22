@@ -4,6 +4,10 @@ import TagsInput from "../TagsInput/TagsInput";
 import Rating from "react-rating";
 import styles from "./CreateListingForm.module.css";
 import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../../App";
+import RoommateSelector from "../RoommateSelector/RoommateSelector";
+
+
 
 
 export default function CreateListingPage() {
@@ -49,7 +53,7 @@ export default function CreateListingPage() {
 
   console.log("Form data object:", data);
 
-    fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/create_listing.php", {
+    fetch(`${BASE_URL}backend/create_listing.php`, {
             method: "POST",
             body: formData,
         })
@@ -193,7 +197,13 @@ export default function CreateListingPage() {
                 <TagsInput control={control} name="tags" label="Tags (e.g., vegetarian, dog, cat)" />
             </div>
             <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                <TagsInput className={styles.inputGroup} control={control} name="roommates" label="Current Roommates" />
+                <Controller
+                    name="roommates"
+                    control={control}
+                    render={({ field }) => (
+                        <RoommateSelector value={field.value || []} onChange={field.onChange} />
+                    )}
+                />
             </div>
             
             <div className={styles.inputGroup}>

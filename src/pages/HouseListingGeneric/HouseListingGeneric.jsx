@@ -17,6 +17,7 @@ import { Navigation, Keyboard, A11y } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import placeholder from "../../assets/placeholder_img.png";
+import { BASE_URL } from "../../App";
 
 export default function HouseListingGeneric() {
     //ok but how does it know when i click the card get this id and put it in the route - ask aaron?
@@ -33,7 +34,7 @@ export default function HouseListingGeneric() {
             setLoading(true);
             setError(null);
             try {
-                const response = await fetch(`https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/view_listing.php?id=${id}`);
+                const response = await fetch(`${BASE_URL}backend/view_listing.php?id=${id}`);
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
@@ -218,25 +219,26 @@ export default function HouseListingGeneric() {
 
             {/* People */}
             {/* TODO: has to be their username - fix create form? need fetch from backend data */}
-            {roommates && (
-            <div className={styles.section}>
-                <div className={styles.titleRow}>
-                    <h3 className={styles.h3}>Current Residents:</h3>
-                </div>
+              {roommates && (
+                  <div className={styles.section}>
+                      <h3 className={styles.h3}>Current Residents:</h3>
+                      {roommates.length > 0 ? (
+                          roommates.map((r, i) => {
+                              const [name, id] = r.split("|").map((s) => s.trim());
+                              return (
+                                  <Link key={i} to={`/profile/${id}`} className={styles.peopleLink}>
+                                      {name} (id: {id})
+                                  </Link>
+                              );
+                          })
+                      ) : (
+                          <span className={styles.noTags}>No roommates listed</span>
+                      )}
+                  </div>
+              )}
 
-                    {roommatesArr.length > 0 ? (
-                    roommatesArr.map((person, i) => (
-                        <Link key={i} to="/profile/placeholder" className={styles.peopleLink}>
-                            @{person.trim()}
-                        </Link>
-                    ))
-                    ) : (
-                    <span className={styles.noTags}>No roommate usernames found</span>
-                    )}
-                
-            </div>)}
 
-            {/* Landlord rating */}
+              {/* Landlord rating */}
             <div className={`${styles.section} ${styles.ratingSection}`}>
                 {LLrating && (
                 <div className={styles.ratingTitleRow}>
