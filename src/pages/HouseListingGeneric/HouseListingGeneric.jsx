@@ -177,8 +177,9 @@ export default function HouseListingGeneric() {
                 {/* Top card */}
                 <section className={styles.card}>
                     {/* Left: big house photo */}
-                    <div className={styles.heroWrap}>
-                        <div className={styles.carouselWrap}>
+                    {/* Left: big house photo (desktop only) */}
+                    <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
+                    <div className={styles.carouselWrap}>
                             {fullImageURLs.length > 1 ? (
                                 <Swiper
                                     modules={[Navigation, Keyboard, A11y]}
@@ -232,6 +233,48 @@ export default function HouseListingGeneric() {
                             {(bed && bath && size) && (
                                 <p className={styles.specs}>{bed} Bedroom • {bath} Bathroom • {size} sqft</p>)}
                         </div>
+
+                        {/* MOBILE: images directly below title/rent */}
+                        <div className={`${styles.heroWrap} ${styles.mobileOnly}`}>
+                            <div className={styles.carouselWrap}>
+                                {fullImageURLs.length > 1 ? (
+                                    <Swiper
+                                        modules={[Navigation, Keyboard, A11y]}
+                                        slidesPerView={1}
+                                        loop={true}
+                                        navigation={true}
+                                        keyboard={{ enabled: true }}
+                                        speed={500}
+                                        a11y={{ enabled: true }}
+                                        touchStartPreventDefault={false}
+                                        className={styles.swiper}
+                                    >
+                                        {fullImageURLs.map((url, i) => (
+                                            <SwiperSlide key={`mob-${i}`}>
+                                                <img
+                                                    src={url}
+                                                    alt={`Listing image ${i + 1}`}
+                                                    className={styles.hero}
+                                                    onError={(e) => (e.currentTarget.src = placeholder)}
+                                                />
+                                            </SwiperSlide>
+                                        ))}
+                                    </Swiper>
+                                ) : fullImageURLs.length === 1 ? (
+                                    <div className={styles.singleImageWrap}>
+                                        <img
+                                            src={fullImageURLs[0]}
+                                            alt="Listing image"
+                                            className={styles.hero}
+                                            onError={(e) => (e.currentTarget.src = placeholder)}
+                                        />
+                                    </div>
+                                ) : (
+                                    <img className={styles.hero} src={placeholder} alt="No images available" />
+                                )}
+                            </div>
+                        </div>
+
 
                         {/* Host */}
                         {creator && (

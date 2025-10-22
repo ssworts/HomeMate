@@ -1,7 +1,7 @@
 .page {
     display: flex;
     justify-content: center;
-    padding: 40px 100px 110px; /* ⬅ increased bottom padding */
+    padding: 16px 12px 40px; /* ⬅ increased bottom padding */
     background: #fafafa;
     min-height: 100vh;         /* ensures full-screen height */
 }
@@ -316,7 +316,7 @@
     height: 20px;
 }
 
-/* ensure Swiper doesn’t shrink smaller than single images */
+/* ensure Swiper doesn't shrink smaller than single images */
 .swiper {
     width: 100%;
     height: 100%;
@@ -337,34 +337,224 @@
     height: 100%;
     object-fit: cover;
     border-radius: 12px;
-    display: block;       /* <— prevents inline img collapsing */
+    display: block;       /* <– prevents inline img collapsing */
 }
 
 /* Responsive */
+/* ===== Mobile layout fixes ===== */
+/* ===== Mobile layout fixes ===== */
 @media (max-width: 767px) {
+    .page {
+        padding: 8px;
+        min-height: 100vh;
+    }
+
     .card {
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 12px;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
-    .heroWrap {
-        width: 90% !important;
+
+    /* Move images below title/rent on mobile */
+    .card > .heroWrap {
+        flex: 0 0 auto;
+        width: 100%;
         height: auto;
-        min-height: 250px;
+        min-height: 0;
+        min-width: 0;
+        order: 3; /* move after details */
+        margin-top: 10px;
     }
-    .hero {
+
+    .details {
+        order: 1;
+    }
+
+
+    /* Set one clear height for both single image and swiper */
+    .carouselWrap,
+    .singleImageWrap {
+        width: 100%;
         height: 250px;
+        min-height: 250px;
+        border-radius: 12px;
+        overflow: visible;
+        background: #f4f4f4;
+        position: relative;
     }
-    .carouselWrap {
+
+    /* Swiper itself must not enforce desktop min-height on phones */
+    .swiper {
         width: 100%;
         height: 100%;
+        min-height: 0;
+        border-radius: 12px;
+        overflow: hidden;
     }
-    .carousel-root,
-    .carousel,
-    .carousel-slider,
-    .carousel .slide {
-        height: 100% !important;
+
+    /* Make the images fill the 250px box */
+    .hero,
+    .swiper-slide img,
+    .singleImageWrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        border-radius: 12px;
+    }
+
+    /* Fix Swiper navigation arrows on mobile */
+    .swiper :global(.swiper-button-next),
+    .swiper :global(.swiper-button-prev) {
+        width: 30px;
+        height: 30px;
+        background: transparent;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .swiper :global(.swiper-button-next)::after,
+    .swiper :global(.swiper-button-prev)::after {
+        font-size: 14px;
+        font-weight: bold;
+        color: #fff;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .swiper :global(.swiper-button-prev) {
+        left: 8px;
+    }
+
+    .swiper :global(.swiper-button-next) {
+        right: 8px;
+    }
+
+    .details {
+        min-width: 0;
+        padding: 0;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .details h1 {
+        font-size: 22px;
+        line-height: 1.3;
+        margin: 0 0 8px 0;
+    }
+
+    .topline {
+        margin-bottom: 12px;
+    }
+
+    .price {
+        font-size: 26px;
+        line-height: 1.3;
+        margin-bottom: 6px;
+    }
+
+    .sub {
+        font-size: 15px;
+    }
+
+    .addr {
+        font-size: 15px;
+        margin: 4px 0;
+    }
+
+    .specs {
+        font-size: 14px;
+        margin: 4px 0 8px;
+    }
+
+    .host {
+        margin: 8px 0;
+        gap: 10px;
+    }
+
+    .avatar {
+        width: 50px;
+        height: 50px;
+    }
+
+    .hostNameLink {
+        font-size: 16px;
+    }
+
+    .hostRole {
+        font-size: 12px;
+    }
+
+    .blurb {
+        font-size: 15px;
+        margin: 8px 0;
+    }
+
+    .section {
+        margin-top: 16px;
+    }
+
+    .h2, .h3 {
+        font-size: 16px;
+        margin: 0 0 8px 0;
+    }
+
+    .amenitiesList {
+        gap: 10px 12px;
+    }
+
+    .amenItem {
+        font-size: 14px;
+    }
+
+    .amenIcon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .tagsWrap {
+        gap: 6px;
+    }
+
+    .tagChip {
+        font-size: 13px;
+        padding: 5px 10px;
+    }
+
+    .peopleLink {
+        font-size: 15px;
+        display: inline-block;
+        margin: 4px 8px 4px 0;
+    }
+
+    .starsDisplay {
+        gap: 3px;
+        margin: 8px 0;
+    }
+
+    .starIcon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .review {
+        font-size: 15px;
+        line-height: 1.4;
+        margin-top: 8px;
+    }
+
+    .ratingSection {
+        margin-top: 16px;
+    }
+
+    .ratingTitleRow {
+        margin-bottom: 6px;
     }
 }
-
 .underline {
     text-decoration: underline;
 }
@@ -389,4 +579,22 @@
     width: 100%;
     height: 100%;
     min-height: 500px;   /* reinforce the height */
+}
+
+.desktopOnly { display: block; }
+.mobileOnly  { display: none; }
+
+@media (max-width: 767px) {
+    .desktopOnly { display: none !important; }
+    .mobileOnly  { display: block !important; }
+
+    /* Put the mobile gallery right under the title/rent row */
+    .details { display: flex; flex-direction: column; }
+    .details > h1        { order: 0 !important; }
+    .details .topline    { order: 1 !important; }
+    .details .mobileOnly { order: 2 !important; margin: 12px 0; }
+    .details .host       { order: 3 !important; }
+    .details .blurb      { order: 4 !important; }
+    .details .section    { order: 5 !important; }
+
 }
