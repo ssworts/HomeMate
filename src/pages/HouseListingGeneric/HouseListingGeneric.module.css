@@ -361,3 +361,8 @@
     border-radius: 1rem;
   }
 }
+
+.underline {
+    text-decoration: underline;
+}
+

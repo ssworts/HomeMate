@@ -71,6 +71,15 @@ export default function HouseListingGeneric() {
     const LLrating = listing.llRating
     const LLcomments = listing.comments
     const img_paths = listing.image_paths
+    const creator_name = listing.creator_name ?? listing.creatorName ?? listing.poster_name ?? listing.name ?? null;
+    const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
+
+// if the DB gives a relative path like "/CSE442/…/uploads/xyz.jpg", prepend the host
+    const avatarUrl = rawAvatar
+        ? (rawAvatar.startsWith("http") ? rawAvatar : `${BASE_URL}/backend/${rawAvatar}`)
+        : null;
+
+
 
     const allUtilities = [
     { key: "water", icon: waterUtilities, label: "Water" },
@@ -81,24 +90,74 @@ export default function HouseListingGeneric() {
     { key: "laundry", icon: laundryUtilities, label: "Washer/Drier" },
     ];
 
-    // select checked utils, + defensive guard if utils isn’t defined yet
-    const activeUtilities = allUtilities.filter(u => utils?.includes(u.key));
+    // normalize utils to an array
+    const utilsList = Array.isArray(utils)
+        ? utils
+        : (typeof utils === "string"
+            ? utils.split(",").map(s => s.trim()).filter(Boolean)
+            : []);
 
-    // for rendering tags
-    const tagsArr = tags?.split(",") || [];
+    const activeUtilities = allUtilities.filter(u => utilsList.includes(u.key));
+
+
+    // normalize tags to an array of strings
+    const tagsArr = Array.isArray(tags)
+        ? tags
+        : (typeof tags === "string"
+            ? tags.split(",").map(t => t.trim()).filter(Boolean)
+            : []);
+
 
     // same ^ but for roommates, turn str -> arr
-    const roommatesArr = roommates?.split(",") || [];
+    // Normalize roommates into [{name, id|null}, ...]
+    let roommateItems = [];
 
-    //handling imgs array
-    // Split into an array, trim whitespace, remove empty entries
-    const imgPathsArr = img_paths
-    .split(",")
-    .map(p => p.trim())
-    .filter(p => p !== "");
-    //append base (aptitude) to paths
+    if (Array.isArray(roommates)) {
+        roommateItems = roommates.map((r) => {
+            if (typeof r === "string") {
+                // "Name|ID" or just a name
+                const parts = r.split("|").map(s => s.trim());
+                return { name: parts[0].replace(/^@/, ""), id: parts[1] ?? null };
+            } else if (r && typeof r === "object") {
+                return { name: r.name || r.username || `User #${r.id ?? ""}`.trim(), id: r.id ?? null };
+            }
+            return null;
+        }).filter(Boolean);
+    } else if (typeof roommates === "string" && roommates.trim() !== "") {
+        // Try JSON first (in case DB has a JSON string), else treat as CSV
+        try {
+            const parsed = JSON.parse(roommates);
+            if (Array.isArray(parsed)) {
+                roommateItems = parsed.map((r) =>
+                    (typeof r === "object")
+                        ? { name: r.name || r.username || `User #${r.id ?? ""}`.trim(), id: r.id ?? null }
+                        : { name: String(r).replace(/^@/, "").trim(), id: null }
+                );
+            }
+        } catch {
+            roommateItems = roommates
+                .split(",")
+                .map(s => s.trim())
+                .filter(Boolean)
+                .map(tok => {
+                    const parts = tok.split("|").map(x => x.trim());
+                    return { name: parts[0].replace(/^@/, ""), id: parts[1] ?? null };
+                });
+        }
+    }
+
+
+    // handling imgs array — accept array or CSV
+    const imgPathsArr = Array.isArray(img_paths)
+        ? img_paths.filter(Boolean)
+        : (typeof img_paths === "string"
+            ? img_paths.split(",").map(p => p.trim()).filter(p => p !== "")
+            : []);
+
+// prepend host
     const baseURL = "https://aptitude.cse.buffalo.edu";
     const fullImageURLs = imgPathsArr.map(path => baseURL + path);
+
 
     //for html escaped stuff like apostrophes
     function decodeHtml(html) {
@@ -167,15 +226,20 @@ export default function HouseListingGeneric() {
             {creator && (
             <div className={styles.host}>
                 <div className={styles.avatarWrap}>
-                    <img src={profilePic} alt="Profile" className={styles.avatar} />
+                    <img
+                        src={avatarUrl || profilePic}
+                        alt="Profile"
+                        className={styles.avatar}
+                        onError={(e) => { e.currentTarget.src = profilePic; }}
+                    />
                 </div>
                 <div>
                     {/* clickable name */}
-                    
-                    <Link to="#/profile/matthew" className={styles.hostNameLink}>
-                    {/* TODO: get their username bc this is just creator id - need from backend data */}
-                    User #{creator}
+
+                    <Link to={`/profile/${creator}`} className={`${styles.hostNameLink} ${styles.underline}`}>
+                        {creator_name ? `@${creator_name}` : `@User${creator}`}
                     </Link>
+
                     <div className={styles.hostRole}>Roommate</div>
                 </div>
             </div>)}
@@ -218,24 +282,32 @@ export default function HouseListingGeneric() {
             </div>)}
 
             {/* People */}
-            {/* TODO: has to be their username - fix create form? need fetch from backend data */}
-              {roommates && (
+              {/* Current Roommates */}
+              {roommateItems && roommateItems.length > 0 ? (
                   <div className={styles.section}>
-                      <h3 className={styles.h3}>Current Residents:</h3>
-                      {roommates.length > 0 ? (
-                          roommates.map((r, i) => {
-                              const [name, id] = r.split("|").map((s) => s.trim());
-                              return (
-                                  <Link key={i} to={`/profile/${id}`} className={styles.peopleLink}>
-                                      {name} (id: {id})
+                      <div className={styles.titleRow}>
+                          <h3 className={styles.h3}>Current Residents:</h3>
+                      </div>
+                      {roommateItems.map((p, i) =>
+                              p.id ? (
+                                  <Link
+                                      key={i}
+                                      to={`/profile/${p.id}`}
+                                      className={`${styles.peopleLink} ${styles.underline}`}
+                                  >
+                                      @{p.name}
                                   </Link>
-                              );
-                          })
-                      ) : (
-                          <span className={styles.noTags}>No roommates listed</span>
+                              ) : (
+                                  <span key={i} className={`${styles.peopleLink} ${styles.underline}`}>
+                                      @{p.name}
+                                  </span>
+                              )
                       )}
                   </div>
-              )}
+              ) : null}
+
+
+
 
 
               {/* Landlord rating */}
