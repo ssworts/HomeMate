@@ -1,131 +1,128 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./HomePage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
-import { Link } from 'react-router-dom';
-
-import { useState, useEffect } from 'react';
+import { Link } from "react-router-dom";
 
 export default function HomePage() {
-  // 1. Use useState to create a state variable for your listings
-  //    This is the *correct* way to make a variable "global" within the component
+  // ---- State ----
   const [globalLists, setGlobalLists] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [scope, setScope] = useState("public"); // "public" | "mine"
+  const [query, setQuery] = useState("");       // para búsqueda futura
 
-  const url = 'https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/get_homepage.php';
+  // ---- API endpoint ----
+  // ⬇️ Elige UNA de estas líneas (deja descomentada la que corresponda a tu despliegue):
+  // const API_URL = "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/get_homepage.php"; // sandbox /
+  const API_URL = "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/get_homepage.php";        // despliegue general
 
-  // 2. Wrap the fetch logic in useEffect to run it once when the component mounts
+  // ---- Fetch listings whenever scope (or query) changes ----
   useEffect(() => {
+    let cancelled = false;
+
     async function fetchListings() {
+      setIsLoading(true);
       try {
-        const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
+        const url = `${API_URL}?scope=${scope}`;
+        // console.log("FETCH:", url);
+        const response = await fetch(url /*, { credentials: "include" }*/);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const listings = await response.json();
 
-        // Map the fetched data to your desired format
-        const fetchedListings = listings.map(item => ({
+        // Adaptar la forma de cada item a lo que ya renderizas
+        const fetched = (listings || []).map((item) => ({
           price: item.rent,
           title: item.title,
-          // Use optional chaining just in case image_paths is null/undefined
-          img: item.image_paths?.[0] || "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/uploads/postPhotos/noImage.jpg", //Make sure this actually works
-
+          img:
+            (Array.isArray(item.image_paths) && item.image_paths[0]) ||
+            "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/uploads/postPhotos/noImage.jpg",
           bathrooms: item.bath || "",
-
           bedrooms: item.bed,
-
           address: item.addr,
-
           pageLink: item.post_id,
-          
         }));
 
-        // 3. Assign the value using the state setter function
-        //    This tells React to re-render the component with the new data.
-        setGlobalLists(fetchedListings);
-        console.log("Listings successfully set in state:", fetchedListings);
-        
-      } catch (error) {
-        console.error("Could not fetch or parse listings:", error);
+        if (!cancelled) setGlobalLists(fetched);
+      } catch (err) {
+        console.error("Could not fetch or parse listings:", err);
+        if (!cancelled) setGlobalLists([]);
       } finally {
-        // Stop loading whether successful or not
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
 
     fetchListings();
-  }, []); // The empty array [] ensures this runs only ONCE after the initial render
+    return () => {
+      cancelled = true;
+    };
+  }, [scope, API_URL /*, query*/]);
 
-  // --- Component's render logic ---
+  // ---- Toggle helpers ----
+  const toggleScope = (next) => setScope(next);
 
-  if (isLoading) {
-    return <div>Loading listings...</div>;
-  }  
-
-
-
-  // demo data – swap with real listings later
-  const listings = [
-    {
-      id: 50,
-      price: 635,
-      title: "4 bed– 2 bathroom apartment",
-      subtitle: "138 Main Street, Buffalo NY",
-      img: "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1200&auto=format&fit=crop"
-    },
-    {
-      id: 58,
-      price: 500,
-      title: "2 bedroom apartment",
-      subtitle: "The heights",
-      img: "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1200&auto=format&fit=crop"
-    },
-    {
-      id: 55,
-      price: 800,
-      title: "1 bedroom apartment",
-      subtitle: "Berrymore Apts",
-      img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1200&auto=format&fit=crop"
-    }
-  ];
-
-  function handleListingClick() {
-    //fetch the post data
-    //how to dynamically create page filled out w fetched info from backend based off one page's template
-    //and like generate those links like /houseListing/12345 <- post id
-  }
-
+  // ---- Render ----
   return (
     <div className={styles.page}>
-      {/* Header */}
       <NavBar />
 
-      {/* Search */}
+      {/* Search + Switch */}
       <div className={styles.searchRow}>
         <input
           className={styles.search}
           placeholder="Search (neighborhood, address, price, # of rooms)"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
         />
+
+        {/* Switch — usa clases CSS para que en móvil baje debajo del search */}
+        <div className={styles.switch} role="tablist" aria-label="Listings scope switch">
+          <button
+            role="tab"
+            aria-selected={scope === "public"}
+            className={`${styles.switchBtn} ${scope === "public" ? styles.active : ""}`}
+            onClick={() => toggleScope("public")}
+          >
+            Public Listings
+          </button>
+          <button
+            role="tab"
+            aria-selected={scope === "mine"}
+            className={`${styles.switchBtn} ${scope === "mine" ? styles.active : ""}`}
+            onClick={() => toggleScope("mine")}
+          >
+            My Listings
+          </button>
+        </div>
       </div>
 
       {/* Listings */}
-      <section className={styles.grid}>
-        {globalLists.map((l, i) => (
-          <article key={i} className={styles.card}>
-            <div className={styles.price}>${l.price}/month</div>
-            <div className={styles.imageWrap}>
-              <Link to={`/houseListing/${l.pageLink}`}>
-              <img src={l.img} alt={l.title} />
-              </Link>
-            </div>
-            <div className={styles.meta}>
-              <div className={styles.title}>{l.bedrooms} bed, {l.bathrooms} bath apartment</div>
-              <div className={styles.subtitle}>{l.address}</div>
-            </div>
-          </article>
-        ))}
-      </section>
+      {isLoading ? (
+        <div className="container">Loading listings…</div>
+      ) : globalLists.length === 0 ? (
+        <div className="container" style={{ paddingTop: 12 }}>
+          {scope === "mine"
+            ? "You don't have any listings yet."
+            : "No listings found."}
+        </div>
+      ) : (
+        <section className={styles.grid}>
+          {globalLists.map((l, i) => (
+            <article key={l.pageLink ?? i} className={styles.card}>
+              <div className={styles.price}>${l.price}/month</div>
+              <div className={styles.imageWrap}>
+                <Link to={`/houseListing/${l.pageLink}`}>
+                  <img src={l.img} alt={l.title || "Listing image"} />
+                </Link>
+              </div>
+              <div className={styles.meta}>
+                <div className={styles.title}>
+                  {l.bedrooms} bed, {l.bathrooms} bath apartment
+                </div>
+                <div className={styles.subtitle}>{l.address}</div>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
     </div>
   );
 }
