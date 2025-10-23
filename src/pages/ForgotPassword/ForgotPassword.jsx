@@ -3,8 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import styles from "./ForgotPassword.module.css";
 import logo from "../../assets/house-icon-red.png";
 import bgImg from "../../assets/citystrip.png";
-
-const BASE = "/CSE442/2025-Fall/cse-442d/";
+import { BASE_URL } from "../../App";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -28,7 +27,7 @@ export default function ForgotPassword() {
       setSubmitting(true);
       setMsg({ type: "", text: "" });
 
-      const res = await fetch(`${BASE}/forgot_password/request.php`, {
+      const res = await fetch(`${BASE_URL}/forgot_password/request.php`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),

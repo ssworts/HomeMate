@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from "react";
 import styles from "./HomePage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
+import { BASE_URL } from "../../App";
+
+import { useState, useEffect } from 'react';
 
 export default function HomePage() {
   // ---- State ----
@@ -10,10 +13,7 @@ export default function HomePage() {
   const [scope, setScope] = useState("public"); // "public" | "mine"
   const [query, setQuery] = useState("");       // para búsqueda futura
 
-  // ---- API endpoint ----
-  // ⬇️ Elige UNA de estas líneas (deja descomentada la que corresponda a tu despliegue):
-  // const API_URL = "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/get_homepage.php"; // sandbox /
-  const API_URL = "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/get_homepage.php";        // despliegue general
+  const API_URL = `${BASE_URL}backend/get_homepage.php`;
 
   // ---- Fetch listings whenever scope (or query) changes ----
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function HomePage() {
           title: item.title,
           img:
             (Array.isArray(item.image_paths) && item.image_paths[0]) ||
-            "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/uploads/postPhotos/noImage.jpg",
+            `${BASE_URL}uploads/postPhotos/noImage.jpg`,
           bathrooms: item.bath || "",
           bedrooms: item.bed,
           address: item.addr,
