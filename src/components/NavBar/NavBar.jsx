@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import styles from "./NavBar.module.css";
 import home_icon from "../../assets/navbar-home.png";
 import settings_icon from "../../assets/settings-icon.png";
+import notif_icon from "../../assets/notificationWhite.png"
 
 export default function NavBar() {
     const wrap = {
@@ -72,6 +73,10 @@ export default function NavBar() {
                 {/* Chat icon → Messages */}
                 <Link to="/messages" style={iconBtn}>
                     <img alt="Messages" height="28" width="28" src={message_icon} />
+                </Link>
+
+                 <Link to="/notifications" style={iconBtn}>
+                    <img alt="view notifications" height="28" width="28" src={notif_icon} />
                 </Link>
             </nav>
         </header>
