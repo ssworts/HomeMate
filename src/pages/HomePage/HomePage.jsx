@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./HomePage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
 import { Link } from 'react-router-dom';
+import { BASE_URL } from "../../App";
 
 import { useState, useEffect } from 'react';
 
@@ -11,7 +12,7 @@ export default function HomePage() {
   const [globalLists, setGlobalLists] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const url = 'https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/get_homepage.php';
+  const url = `${BASE_URL}backend/get_homepage.php`;
 
   // 2. Wrap the fetch logic in useEffect to run it once when the component mounts
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function HomePage() {
           price: item.rent,
           title: item.title,
           // Use optional chaining just in case image_paths is null/undefined
-          img: item.image_paths?.[0] || "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/uploads/postPhotos/noImage.jpg", //Make sure this actually works
+          img: item.image_paths?.[0] || `${BASE_URL}uploads/postPhotos/noImage.jpg`, //Make sure this actually works
 
           bathrooms: item.bath || "",
 

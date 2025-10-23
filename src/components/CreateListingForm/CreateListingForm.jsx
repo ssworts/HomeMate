@@ -4,6 +4,10 @@ import TagsInput from "../TagsInput/TagsInput";
 import Rating from "react-rating";
 import styles from "./CreateListingForm.module.css";
 import { useNavigate } from "react-router-dom";
+import { BASE_URL } from "../../App";
+import RoommateSelector from "../RoommateSelector/RoommateSelector";
+
+
 
 
 export default function CreateListingPage() {
@@ -23,33 +27,48 @@ export default function CreateListingPage() {
         formData.append("address", address);
 
         for (const key in data) {
-            if (key === "addressLine1" || key === "addressLine2") {
-                continue;
-            }
+            // skip address subfields, they’re combined separately
+            if (key === "addressLine1" || key === "addressLine2") continue;
+
             if (key === "images") {
-                //photos case, multiple
+                // multiple photos
                 if (data.images && data.images.length > 0) {
                     Array.from(data.images).forEach((file) => {
-                    formData.append("images[]", file);
-                    console.log(`Photo selected: ${file.name}`);
+                        formData.append("images[]", file);
+                        console.log(`Photo selected: ${file.name}`);
                     });
                 }
-            } else if (key === "utilities" || key === "tags" || key === "roommates") {
-                // backend expects arrays, not comma strings
+
+            } else if (key === "roommates") {
+                // serialize [{id,name}, ...] → "Name|ID"
+                if (Array.isArray(data.roommates)) {
+                    data.roommates.forEach((r) => {
+                        if (r && typeof r === "object" && "id" in r) {
+                            formData.append("roommates[]", `${r.name}|${r.id}`);
+                        } else if (typeof r === "string") {
+                            formData.append("roommates[]", r.trim());
+                        }
+                    });
+                }
+
+            } else if (key === "utilities" || key === "tags") {
+                // arrays of simple strings
                 if (Array.isArray(data[key])) {
                     data[key].forEach((val) => {
-                    formData.append(`${key}[]`, val);
+                        formData.append(`${key}[]`, val);
                     });
                 }
+
             } else {
-                // normal fields
+                // normal scalar fields
                 formData.append(key, data[key]);
             }
         }
 
-  console.log("Form data object:", data);
 
-    fetch("https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/create_listing.php", {
+        console.log("Form data object:", data);
+
+    fetch(`${BASE_URL}backend/create_listing.php`, {
             method: "POST",
             body: formData,
         })
@@ -193,7 +212,13 @@ export default function CreateListingPage() {
                 <TagsInput control={control} name="tags" label="Tags (e.g., vegetarian, dog, cat)" />
             </div>
             <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
-                <TagsInput className={styles.inputGroup} control={control} name="roommates" label="Current Roommates" />
+                <Controller
+                    name="roommates"
+                    control={control}
+                    render={({ field }) => (
+                        <RoommateSelector value={field.value || []} onChange={field.onChange} />
+                    )}
+                />
             </div>
             
             <div className={styles.inputGroup}>

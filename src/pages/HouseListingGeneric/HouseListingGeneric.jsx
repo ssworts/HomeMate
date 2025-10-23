@@ -17,6 +17,7 @@ import { Navigation, Keyboard, A11y } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import placeholder from "../../assets/placeholder_img.png";
+import { BASE_URL } from "../../App";
 
 export default function HouseListingGeneric() {
     //ok but how does it know when i click the card get this id and put it in the route - ask aaron?
@@ -33,7 +34,7 @@ export default function HouseListingGeneric() {
             setLoading(true);
             setError(null);
             try {
-                const response = await fetch(`https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/view_listing.php?id=${id}`);
+                const response = await fetch(`${BASE_URL}backend/view_listing.php?id=${id}`);
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
@@ -70,34 +71,93 @@ export default function HouseListingGeneric() {
     const LLrating = listing.llRating
     const LLcomments = listing.comments
     const img_paths = listing.image_paths
+    const creator_name = listing.creator_name ?? listing.creatorName ?? listing.poster_name ?? listing.name ?? null;
+    const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
+
+// if the DB gives a relative path like "/CSE442/…/uploads/xyz.jpg", prepend the host
+    const avatarUrl = rawAvatar
+        ? (rawAvatar.startsWith("http") ? rawAvatar : `${BASE_URL}/backend/${rawAvatar}`)
+        : null;
+
+
 
     const allUtilities = [
-    { key: "water", icon: waterUtilities, label: "Water" },
-    { key: "gas", icon: gasUtilities, label: "Gas" },
-    { key: "trash", icon: trashUtilities, label: "Trash Removal" },
-    { key: "electricity", icon: electricUtilities, label: "Electricity" },
-    { key: "parking", icon: parkingUtilities, label: "Parking" },
-    { key: "laundry", icon: laundryUtilities, label: "Washer/Drier" },
+        { key: "water", icon: waterUtilities, label: "Water" },
+        { key: "gas", icon: gasUtilities, label: "Gas" },
+        { key: "trash", icon: trashUtilities, label: "Trash Removal" },
+        { key: "electricity", icon: electricUtilities, label: "Electricity" },
+        { key: "parking", icon: parkingUtilities, label: "Parking" },
+        { key: "laundry", icon: laundryUtilities, label: "Washer/Drier" },
     ];
 
-    // select checked utils, + defensive guard if utils isn’t defined yet
-    const activeUtilities = allUtilities.filter(u => utils?.includes(u.key));
+    // normalize utils to an array
+    const utilsList = Array.isArray(utils)
+        ? utils
+        : (typeof utils === "string"
+            ? utils.split(",").map(s => s.trim()).filter(Boolean)
+            : []);
 
-    // for rendering tags
-    const tagsArr = tags?.split(",") || [];
+    const activeUtilities = allUtilities.filter(u => utilsList.includes(u.key));
+
+
+    // normalize tags to an array of strings
+    const tagsArr = Array.isArray(tags)
+        ? tags
+        : (typeof tags === "string"
+            ? tags.split(",").map(t => t.trim()).filter(Boolean)
+            : []);
+
 
     // same ^ but for roommates, turn str -> arr
-    const roommatesArr = roommates?.split(",") || [];
+    // Normalize roommates into [{name, id|null}, ...]
+    let roommateItems = [];
 
-    //handling imgs array
-    // Split into an array, trim whitespace, remove empty entries
-    const imgPathsArr = img_paths
-    .split(",")
-    .map(p => p.trim())
-    .filter(p => p !== "");
-    //append base (aptitude) to paths
+    if (Array.isArray(roommates)) {
+        roommateItems = roommates.map((r) => {
+            if (typeof r === "string") {
+                // "Name|ID" or just a name
+                const parts = r.split("|").map(s => s.trim());
+                return { name: parts[0].replace(/^@/, ""), id: parts[1] ?? null };
+            } else if (r && typeof r === "object") {
+                return { name: r.name || r.username || `User #${r.id ?? ""}`.trim(), id: r.id ?? null };
+            }
+            return null;
+        }).filter(Boolean);
+    } else if (typeof roommates === "string" && roommates.trim() !== "") {
+        // Try JSON first (in case DB has a JSON string), else treat as CSV
+        try {
+            const parsed = JSON.parse(roommates);
+            if (Array.isArray(parsed)) {
+                roommateItems = parsed.map((r) =>
+                    (typeof r === "object")
+                        ? { name: r.name || r.username || `User #${r.id ?? ""}`.trim(), id: r.id ?? null }
+                        : { name: String(r).replace(/^@/, "").trim(), id: null }
+                );
+            }
+        } catch {
+            roommateItems = roommates
+                .split(",")
+                .map(s => s.trim())
+                .filter(Boolean)
+                .map(tok => {
+                    const parts = tok.split("|").map(x => x.trim());
+                    return { name: parts[0].replace(/^@/, ""), id: parts[1] ?? null };
+                });
+        }
+    }
+
+
+    // handling imgs array — accept array or CSV
+    const imgPathsArr = Array.isArray(img_paths)
+        ? img_paths.filter(Boolean)
+        : (typeof img_paths === "string"
+            ? img_paths.split(",").map(p => p.trim()).filter(p => p !== "")
+            : []);
+
+// prepend host
     const baseURL = "https://aptitude.cse.buffalo.edu";
     const fullImageURLs = imgPathsArr.map(path => baseURL + path);
+
 
     //for html escaped stuff like apostrophes
     function decodeHtml(html) {
@@ -109,161 +169,229 @@ export default function HouseListingGeneric() {
     //normal, correct state
     return (
         <div className={styles.pageWrap}>
-      {/* 🧭 NavBar at top */}
-      <NavBar />
+            {/* 🧭 NavBar at top */}
+            <NavBar />
 
-      {/* Main listing content */}
-      <main className={styles.page}>
-        {/* Top card */}
-        <section className={styles.card}>
-          {/* Left: big house photo */}
-          <div className={styles.heroWrap}>
-            <div className={styles.carouselWrap}>
-            {fullImageURLs.length > 0 ? (
-            <Swiper
-                modules={[Navigation, Keyboard, A11y]}
-                slidesPerView={1}
-                loop={true}               // correct directional looping
-                navigation                // renders prev/next arrows
-                keyboard={{ enabled: true }}
-                speed={500}
-                a11y={{ enabled: true }}
-                touchStartPreventDefault={false}
-                className={styles.swiper}
-            >
-                {fullImageURLs.map((url, i) => (
-                <SwiperSlide key={i}>
-                    <img
-                    src={url}
-                    alt={`Listing image ${i + 1}`}
-                    className={styles.hero}
-                    onError={(e) => (e.target.src = placeholder)}
-                    />
-                </SwiperSlide>
-                ))}
-            </Swiper>) : (
-                    <img className={styles.hero} src={placeholder} alt="No images available" />
-                )}
-            </div>
-          </div>
+            {/* Main listing content */}
+            <main className={styles.page}>
+                {/* Top card */}
+                <section className={styles.card}>
+                    {/* Left: big house photo */}
+                    {/* Left: big house photo (desktop only) */}
+                    <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
+                    <div className={styles.carouselWrap}>
+                            {fullImageURLs.length > 1 ? (
+                                <Swiper
+                                    modules={[Navigation, Keyboard, A11y]}
+                                    slidesPerView={1}
+                                    loop={true}                      // 2+ only here
+                                    navigation={true}
+                                    keyboard={{ enabled: true }}
+                                    speed={500}
+                                    a11y={{ enabled: true }}
+                                    touchStartPreventDefault={false}
+                                    className={styles.swiper}
+                                >
+                                    {fullImageURLs.map((url, i) => (
+                                        <SwiperSlide key={i}>
+                                            <img
+                                                src={url}
+                                                alt={`Listing image ${i + 1}`}
+                                                className={styles.hero}
+                                                onError={(e) => (e.currentTarget.src = placeholder)}
+                                            />
+                                        </SwiperSlide>
+                                    ))}
+                                </Swiper>
+                            ) : fullImageURLs.length === 1 ? (
+                                <div className={styles.singleImageWrap}>
+                                    <img
+                                        src={fullImageURLs[0]}
+                                        alt="Listing image"
+                                        className={styles.hero}
+                                        onError={(e) => (e.currentTarget.src = placeholder)}
+                                    />
+                                </div>
+                            ) : (
+                                <img className={styles.hero} src={placeholder} alt="No images available" />
+                            )}
 
-          {/* Right: details */}
-          <div className={styles.details}>
-            <h1>{title}</h1>
-            {/* Price / address / specs */}
-            <div className={styles.topline}>
-                {(rent && bed) && ( //to control optional/not existing data ui rendering
-              <h1 className={styles.price}>
-                ${rent}/month <span className={styles.sub}>(${Math.ceil(rent/bed)}/room)</span>
-              </h1>)}
-              {addr && (
-              <p className={styles.addr}>{addr}</p>)}
-              {(bed && bath && size) && (
-              <p className={styles.specs}>{bed} Bedroom • {bath} Bathroom • {size} sqft</p>)}
-            </div>
+                        </div>
+                    </div>
 
-            {/* Host */}
-            {creator && (
-            <div className={styles.host}>
-                <div className={styles.avatarWrap}>
-                    <img src={profilePic} alt="Profile" className={styles.avatar} />
-                </div>
-                <div>
-                    {/* clickable name */}
-                    
-                    <Link to="#/profile/matthew" className={styles.hostNameLink}>
-                    {/* TODO: get their username bc this is just creator id - need from backend data */}
-                    User #{creator}
-                    </Link>
-                    <div className={styles.hostRole}>Roommate</div>
-                </div>
-            </div>)}
+                    {/* Right: details */}
+                    <div className={styles.details}>
+                        <h1>{title}</h1>
+                        {/* Price / address / specs */}
+                        <div className={styles.topline}>
+                            {(rent && bed) && ( //to control optional/not existing data ui rendering
+                                <h1 className={styles.price}>
+                                    ${rent}/month <span className={styles.sub}>(${Math.ceil(rent/bed)}/room)</span>
+                                </h1>)}
+                            {addr && (
+                                <p className={styles.addr}>{addr}</p>)}
+                            {(bed && bath && size) && (
+                                <p className={styles.specs}>{bed} Bedroom • {bath} Bathroom • {size} sqft</p>)}
+                        </div>
 
-            {/* Blurb/Description */}
-            {description && (
-            <p className={styles.blurb}>
-              {decodeHtml(description)}
-            </p>)}
+                        {/* MOBILE: images directly below title/rent */}
+                        <div className={`${styles.heroWrap} ${styles.mobileOnly}`}>
+                            <div className={styles.carouselWrap}>
+                                {fullImageURLs.length > 1 ? (
+                                    <Swiper
+                                        modules={[Navigation, Keyboard, A11y]}
+                                        slidesPerView={1}
+                                        loop={true}
+                                        navigation={true}
+                                        keyboard={{ enabled: true }}
+                                        speed={500}
+                                        a11y={{ enabled: true }}
+                                        touchStartPreventDefault={false}
+                                        className={styles.swiper}
+                                    >
+                                        {fullImageURLs.map((url, i) => (
+                                            <SwiperSlide key={`mob-${i}`}>
+                                                <img
+                                                    src={url}
+                                                    alt={`Listing image ${i + 1}`}
+                                                    className={styles.hero}
+                                                    onError={(e) => (e.currentTarget.src = placeholder)}
+                                                />
+                                            </SwiperSlide>
+                                        ))}
+                                    </Swiper>
+                                ) : fullImageURLs.length === 1 ? (
+                                    <div className={styles.singleImageWrap}>
+                                        <img
+                                            src={fullImageURLs[0]}
+                                            alt="Listing image"
+                                            className={styles.hero}
+                                            onError={(e) => (e.currentTarget.src = placeholder)}
+                                        />
+                                    </div>
+                                ) : (
+                                    <img className={styles.hero} src={placeholder} alt="No images available" />
+                                )}
+                            </div>
+                        </div>
 
-            {/* Amenities - map of what's active from backend */}
-            {utils && (
-            <div className={styles.section}>
-            <h2 className={styles.h2}>Amenities/Utilities included:</h2>
-                <div className={styles.amenitiesList}>
-                {activeUtilities.map(u => (
-                <div key={u.key} className={styles.amenItem}>
-                    <img src={u.icon} alt={u.label} className={styles.amenIcon} />
-                    <span>{u.label}</span>
-                </div>
-                ))}
-            </div>
-            </div>)}
 
-            {/* Tags - display as styled chips for each tag in arr */}
-            {tags && (
-            <div className={styles.section}>
-                <h3 className={styles.h3}>Tags:</h3>
-                <div className={styles.tagsWrap}>
-                    {tagsArr.length > 0 ? (
-                    tagsArr.map((tag, i) => (
-                        <span key={i} className={styles.tagChip}>
+                        {/* Host */}
+                        {creator && (
+                            <div className={styles.host}>
+                                <div className={styles.avatarWrap}>
+                                    <img
+                                        src={avatarUrl || profilePic}
+                                        alt="Profile"
+                                        className={styles.avatar}
+                                        onError={(e) => { e.currentTarget.src = profilePic; }}
+                                    />
+                                </div>
+                                <div>
+                                    {/* clickable name */}
+
+                                    <Link to={`/profile/${creator}`} className={`${styles.hostNameLink} ${styles.underline}`}>
+                                        {creator_name ? `@${creator_name}` : `@User${creator}`}
+                                    </Link>
+
+                                    <div className={styles.hostRole}>Roommate</div>
+                                </div>
+                            </div>)}
+
+                        {/* Blurb/Description */}
+                        {description && (
+                            <p className={styles.blurb}>
+                                {decodeHtml(description)}
+                            </p>)}
+
+                        {/* Amenities - map of what's active from backend */}
+                        {utils && (
+                            <div className={styles.section}>
+                                <h2 className={styles.h2}>Amenities/Utilities included:</h2>
+                                <div className={styles.amenitiesList}>
+                                    {activeUtilities.map(u => (
+                                        <div key={u.key} className={styles.amenItem}>
+                                            <img src={u.icon} alt={u.label} className={styles.amenIcon} />
+                                            <span>{u.label}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>)}
+
+                        {/* Tags - display as styled chips for each tag in arr */}
+                        {tags && (
+                            <div className={styles.section}>
+                                <h3 className={styles.h3}>Tags:</h3>
+                                <div className={styles.tagsWrap}>
+                                    {tagsArr.length > 0 ? (
+                                        tagsArr.map((tag, i) => (
+                                            <span key={i} className={styles.tagChip}>
                         {tag.trim()}
                         </span>
-                    ))
-                    ) : (
-                    <span className={styles.noTags}>No tags available</span>
-                    )}
-                </div>
-            </div>)}
+                                        ))
+                                    ) : (
+                                        <span className={styles.noTags}>No tags available</span>
+                                    )}
+                                </div>
+                            </div>)}
 
-            {/* People */}
-            {/* TODO: has to be their username - fix create form? need fetch from backend data */}
-            {roommates && (
-            <div className={styles.section}>
-                <div className={styles.titleRow}>
-                    <h3 className={styles.h3}>Current Residents:</h3>
-                </div>
+                        {/* People */}
+                        {/* Current Roommates */}
+                        {roommateItems && roommateItems.length > 0 ? (
+                            <div className={styles.section}>
+                                <div className={styles.titleRow}>
+                                    <h3 className={styles.h3}>Current Residents:</h3>
+                                </div>
+                                {roommateItems.map((p, i) =>
+                                    p.id ? (
+                                        <Link
+                                            key={i}
+                                            to={`/profile/${p.id}`}
+                                            className={`${styles.peopleLink} ${styles.underline}`}
+                                        >
+                                            @{p.name}
+                                        </Link>
+                                    ) : (
+                                        <span key={i} className={`${styles.peopleLink} ${styles.underline}`}>
+                                      @{p.name}
+                                  </span>
+                                    )
+                                )}
+                            </div>
+                        ) : null}
 
-                    {roommatesArr.length > 0 ? (
-                    roommatesArr.map((person, i) => (
-                        <Link key={i} to="/profile/placeholder" className={styles.peopleLink}>
-                            @{person.trim()}
-                        </Link>
-                    ))
-                    ) : (
-                    <span className={styles.noTags}>No roommate usernames found</span>
-                    )}
-                
-            </div>)}
 
-            {/* Landlord rating */}
-            <div className={`${styles.section} ${styles.ratingSection}`}>
-                {LLrating && (
-                <div className={styles.ratingTitleRow}>
-                    <h3 className={styles.h3}>Landlord Rating:</h3>
-                </div>)}
-                {/* put static stars display of wtv # comes from backend */}
-                {LLrating && (
-                <div className={styles.starsDisplay}>
-                    {[...Array(5)].map((_, i) => (
-                        <img
-                        key={i}
-                        src={(i < LLrating) ? filledStar : emptyStar}
-                        alt={(i < LLrating) ? "filled star" : "empty star"}
-                        className={styles.starIcon}
-                        />
-                    ))}
-                </div>)}
-                
-                {/* Landlord comments */}
-                {LLcomments && (
-                <p className={styles.review}>
-                    {decodeHtml(LLcomments)}
-                </p>)}
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
+
+
+
+                        {/* Landlord rating */}
+                        <div className={`${styles.section} ${styles.ratingSection}`}>
+                            {LLrating && (
+                                <div className={styles.ratingTitleRow}>
+                                    <h3 className={styles.h3}>Landlord Rating:</h3>
+                                </div>)}
+                            {/* put static stars display of wtv # comes from backend */}
+                            {LLrating && (
+                                <div className={styles.starsDisplay}>
+                                    {[...Array(5)].map((_, i) => (
+                                        <img
+                                            key={i}
+                                            src={(i < LLrating) ? filledStar : emptyStar}
+                                            alt={(i < LLrating) ? "filled star" : "empty star"}
+                                            className={styles.starIcon}
+                                        />
+                                    ))}
+                                </div>)}
+
+                            {/* Landlord comments */}
+                            {LLcomments && (
+                                <p className={styles.review}>
+                                    {decodeHtml(LLcomments)}
+                                </p>)}
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
     )
 }
