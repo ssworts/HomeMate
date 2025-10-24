@@ -38,14 +38,14 @@ $allowed_fields = [
 "title",	
 "rent",	
 "addr",	
-"utils", //	
+"utils",	
 "bed",
 "bath",
 "sqFT",
 "description",	
-"tags",	//
+"tags",
 "roommates", //	
-"llRating", //	
+"llRating",	
 "comments",	
 "image_paths" //
 ];
@@ -60,8 +60,14 @@ foreach ($allowed_fields as $field) {
         //using named placeholders in SQL with :field
         $update_fields[] = "$field = :$field";
 
-        if ($field === "utils") {
+        if ($field === "utils" || $field === "tags") {
             $params[":$field"] = implode(",",$_POST[$field]);
+        } else if ($field === "llRating") {
+            if($_POST[$field] < 0 || $_POST[$field] > 5) {
+                echo json_encode(['message' => 'Invalid Landlord Rating']);
+                exit;
+            } 
+            $params[":$field"] = $_POST[$field];
         } else {
             // text/number input
             //assoc array that holds definitions for the :fields
