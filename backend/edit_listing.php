@@ -46,8 +46,7 @@ $allowed_fields = [
 "tags",
 "roommates",	
 "llRating",	
-"comments",	
-"image_paths" //
+"comments"
 ];
 
 // build field list for query dynamically
@@ -74,6 +73,63 @@ foreach ($allowed_fields as $field) {
             $params[":$field"] = $_POST[$field];
         }  
     }
+}
+
+//image stuff below
+$image_paths = "";
+
+// Only process images if they're included in the request
+if (isset($_FILES['images'])) {
+    $abs_path = "/CSE442/2025-Fall/cse-442d/uploads/postPhotos/";
+    $uploadDirectory = '../uploads/postPhotos/';
+
+    $fileNames = $_FILES['images']['name'];
+    $tmpNames = $_FILES['images']['tmp_name'];
+    $fileErrors = $_FILES['images']['error'];
+    $fileSizes = $_FILES['images']['size'];
+
+    //loop thru all imgs
+    for ($i = 0; $i < count($fileNames); $i++) {
+        $fileName = $fileNames[$i];
+        $tmpName = $tmpNames[$i];
+        $fileError = $fileErrors[$i];
+        $fileSize = $fileSizes[$i];
+
+        if ($fileError === UPLOAD_ERR_OK) {
+
+            $fileInfo = pathinfo($fileName);
+            $fileExt = strtolower($fileInfo['extension']);
+            $uniqueName = uniqid() . mt_rand();
+            $newFileName = $uniqueName . '.' . $fileExt;
+            $destination = $uploadDirectory . $newFileName;
+
+            //basic validation
+            $allowedTypes = ['image/jpeg', 'image/png'];
+            $maxFileSize = 5 * 1024 * 1024; // 5MB
+
+            if (in_array(mime_content_type($tmpName), $allowedTypes) && $fileSize <= $maxFileSize) {
+                if (move_uploaded_file($tmpName, $destination)) {
+                    //append img paths
+                    $image_paths .= ($abs_path . $newFileName . ",");
+                } else {
+                    http_response_code(400);
+                    echo json_encode(['error' => 'Failed to move uploaded file']);
+                    exit;
+                }
+            } else {
+                http_response_code(400);
+                echo json_encode(['error' => 'Invalid file type or size']);
+                exit;
+            }
+        }
+    }
+
+    // Trim trailing comma
+    $image_paths = rtrim($image_paths, ',');
+
+    // Add to params for SQL update
+    $update_fields[] = "image_paths = :image_paths";
+    $params[":image_paths"] = $image_paths;
 }
 
 // validating - if the message is empty or does not contain any info matching our db columns
