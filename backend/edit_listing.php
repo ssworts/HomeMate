@@ -44,7 +44,7 @@ $allowed_fields = [
 "sqFT",
 "description",	
 "tags",
-"roommates", //	
+"roommates",	
 "llRating",	
 "comments",	
 "image_paths" //
@@ -60,7 +60,7 @@ foreach ($allowed_fields as $field) {
         //using named placeholders in SQL with :field
         $update_fields[] = "$field = :$field";
 
-        if ($field === "utils" || $field === "tags") {
+        if (($field === "utils" || $field === "tags") || $field === "roommates") {
             $params[":$field"] = implode(",",$_POST[$field]);
         } else if ($field === "llRating") {
             if($_POST[$field] < 0 || $_POST[$field] > 5) {
