@@ -26,17 +26,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // --- Extract post ID ---
-if (empty($_POST['post_id'])) {
+if (empty($_POST["post_id"])) {
     http_response_code(400);
     echo json_encode(['error' => 'Missing post_id']);
     exit;
 }
-$post_id = $_POST['post_id'];
+$post_id = $_POST["post_id"];
 
 //copied from users table in db - this is the fields whitelist
 $allowed_fields = [
 "title",	
-"creator",	
 "rent",	
 "addr",	
 "utils",	
@@ -57,7 +56,7 @@ $params = [];
 
 // loop thru allowed fields and if any are in the post req and not empty, process them
 foreach ($allowed_fields as $field) {
-    if (isset($_POST[$field]) && $_POST[$field] !== '') {
+    if (isset($_POST[$field]) && $_POST[$field] !== "") {
         //using named placeholders in SQL with :field
         $update_fields[] = "$field = :$field";
         //assoc array that holds definitions for the :fields
@@ -73,10 +72,10 @@ if (empty($update_fields)) {
 }
 
 //add post id for query
-$params[':post_id'] = $post_id;
+$params[":post_id"] = $post_id;
 
 // --- Build and run the query ---
-$sql = "UPDATE listings SET " . implode(", ", $update_fields) . " WHERE id = :post_id";
+$sql = "UPDATE posts SET " . implode(", ", $update_fields) . " WHERE post_id = :post_id";
 
 try {
     $stmt = $pdo->prepare($sql);
@@ -84,6 +83,6 @@ try {
     echo json_encode(['success' => true, 'updated_fields' => array_keys($params)]);
 } catch (PDOException $e) {
     http_response_code(500);
-    echo json_encode(['error' => 'Database update failed']);
+    echo json_encode(['error' => 'Database update failed', 'details' => $e->getMessage()]);
 }
 ?>
