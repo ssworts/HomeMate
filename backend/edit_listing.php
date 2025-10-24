@@ -63,7 +63,8 @@ foreach ($allowed_fields as $field) {
             $params[":$field"] = implode(",",$_POST[$field]);
         } else if ($field === "llRating") {
             if($_POST[$field] < 0 || $_POST[$field] > 5) {
-                echo json_encode(['message' => 'Invalid Landlord Rating']);
+                http_response_code(400);
+                echo json_encode(['error' => 'Invalid Landlord Rating']);
                 exit;
             } 
             $params[":$field"] = $_POST[$field];
