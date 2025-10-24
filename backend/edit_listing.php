@@ -38,16 +38,16 @@ $allowed_fields = [
 "title",	
 "rent",	
 "addr",	
-"utils",	
-"bed",	
-"bath",	
-"sqFT",	
+"utils", //	
+"bed",
+"bath",
+"sqFT",
 "description",	
-"tags",	
-"roommates",	
-"llRating",	
+"tags",	//
+"roommates", //	
+"llRating", //	
 "comments",	
-"image_paths"
+"image_paths" //
 ];
 
 // build field list for query dynamically
@@ -59,8 +59,14 @@ foreach ($allowed_fields as $field) {
     if (isset($_POST[$field]) && $_POST[$field] !== "") {
         //using named placeholders in SQL with :field
         $update_fields[] = "$field = :$field";
-        //assoc array that holds definitions for the :fields
-        $params[":$field"] = $_POST[$field];
+
+        if ($field === "utils") {
+            $params[":$field"] = implode(",",$_POST[$field]);
+        } else {
+            // text/number input
+            //assoc array that holds definitions for the :fields
+            $params[":$field"] = $_POST[$field];
+        }  
     }
 }
 
@@ -80,7 +86,8 @@ $sql = "UPDATE posts SET " . implode(", ", $update_fields) . " WHERE post_id = :
 try {
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
-    echo json_encode(['success' => true, 'updated_fields' => array_keys($params)]);
+    echo json_encode(['success' => true, 
+    'updated_fields' => array_keys(array_diff_key($params, [":post_id" => true]))]); //remove post_id from printout
 } catch (PDOException $e) {
     http_response_code(500);
     echo json_encode(['error' => 'Database update failed', 'details' => $e->getMessage()]);
