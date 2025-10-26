@@ -77,7 +77,35 @@ foreach ($allowed_fields as $field) {
 }
 
 //image stuff below
-$image_paths = "";
+//first, deleting images
+$delete_images = [];
+if (!empty($_POST["delete_images"])) {
+    $delete_images = $_POST["delete_images"];
+    if (!is_array($delete_images)) {
+        $delete_images = explode(',', $delete_images);
+    }
+}
+//get existing imgs in db with query
+$stmt = $pdo->prepare("SELECT image_paths FROM posts WHERE post_id = :post_id");
+$stmt->execute([":post_id" => $post_id]);
+$current = $stmt->fetchColumn();
+$current_images = $current ? explode(',', $current) : [];
+
+//actually delete them
+foreach ($delete_images as $del) {
+    $del = trim($del);
+    if (($key = array_search($del, $current_images)) !== false) {
+        unset($current_images[$key]);
+        // remove the actual file on disk (point to disk not irl, so replace w ../)
+        $file_path = str_replace('/CSE442/2025-Fall/cse-442d/', '../', $del);
+        if (file_exists($file_path)) {
+            unlink($file_path);
+        }
+    }
+}
+
+//now process appending imgs
+$new_image_paths = "";
 
 // Only process images if they're included in the request
 if (isset($_FILES['images'])) {
@@ -111,7 +139,7 @@ if (isset($_FILES['images'])) {
             if (in_array(mime_content_type($tmpName), $allowedTypes) && $fileSize <= $maxFileSize) {
                 if (move_uploaded_file($tmpName, $destination)) {
                     //append img paths
-                    $image_paths .= ($abs_path . $newFileName . ",");
+                    $new_image_paths .= ($abs_path . $newFileName . ",");
                 } else {
                     http_response_code(400);
                     echo json_encode(['error' => 'Failed to move uploaded file']);
@@ -126,11 +154,18 @@ if (isset($_FILES['images'])) {
     }
 
     // Trim trailing comma
-    $image_paths = rtrim($image_paths, ',');
+    $new_image_paths = rtrim($new_image_paths, ',');
 
-    // Add to params for SQL update
+    //combine new with current imgs
+    if (!empty($new_image_paths)) {
+        $new_images = explode(',', $new_image_paths);
+        $current_images = array_merge($current_images, $new_images);
+    }
+
+    // add to params for SQL update
+    $final_paths = implode(',', $current_images);
     $update_fields[] = "image_paths = :image_paths";
-    $params[":image_paths"] = $image_paths;
+    $params[":image_paths"] = $final_paths;
 }
 
 // validating - if the message is empty or does not contain any info matching our db columns

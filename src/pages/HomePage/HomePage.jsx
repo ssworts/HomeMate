@@ -4,8 +4,6 @@ import NavBar from "../../components/NavBar/NavBar";
 import { Link } from 'react-router-dom';
 import { BASE_URL } from "../../App";
 
-import { useState, useEffect } from 'react';
-
 export default function HomePage() {
   // ---- State ----
   const [globalLists, setGlobalLists] = useState([]);
