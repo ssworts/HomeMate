@@ -1,0 +1,164 @@
+:root{
+    --brand: #e24c4c;         /* red header */
+    --ink: #111;              /* text */
+    --muted: #777;            /* secondary text */
+    --bg: #f7f7f7;            /* page bg */
+    --card: #fff;             /* surfaces */
+    --radius: 14px;
+  }
+  
+  .page { background: var(--bg); min-height: 100vh; overflow-x: hidden; }
+
+  .centerInPage 
+  {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .contentHolder
+  {
+    display: flex;
+    justify-content: center;
+    
+  }
+
+  /* General Container Styling */
+.notificationContainer {
+  max-width: 800px; /* Desktop width limit */
+  margin: 40px auto;
+  padding: 20px;
+  background-color: #f7f7f7;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+h1 {
+  color: #333;
+  border-bottom: 2px solid #ddd;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* Notification List Styling */
+.notificationList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.notificationItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.notificationItem:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.notificationContent {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  border-radius: 5px;
+  background-color: rgb(212, 212, 212);
+  border-color: #111;
+  margin: 5px;
+  border-style: solid;
+  border-width: 2px;
+}
+
+.notificationIcon {
+  font-size: 1.2em;
+  margin-right: 15px;
+}
+
+.notificationMessage {
+  margin: 0;
+  font-size: 1em;
+  color: #555;
+  word-break: break-word; /* Ensure long messages wrap */
+  width: 100%;
+  font-size: larger;
+}
+
+/* Type-Specific Colors (Optional) */
+.type-inbox { background-color: #e6f7ff; border-left: 5px solid #1890ff; }
+.type-shipping { background-color: #fffbe6; border-left: 5px solid #faad14; }
+.type-system { background-color: #f9e6ff; border-left: 5px solid #722ed1; }
+.type-reminder { background-color: #f6ffed; border-left: 5px solid #52c41a; }
+
+/* Dismiss Button Styling */
+.dismissButton {
+  background: none;
+  border: none;
+  font-size: 1.5em;
+  color: #aaa;
+  cursor: pointer;
+  padding: 5px;
+  margin-left: 10px;
+  transition: color 0.2s;
+}
+
+.dismissButton:hover {
+  color: #e74c3c;
+}
+
+.noNotifications {
+    text-align: center;
+    padding: 30px;
+    color: #888;
+    font-style: italic;
+    font-size: 1.1em;
+}
+
+/* 📱 Mobile Responsiveness (Screen width up to 600px) */
+@media (max-width: 600px) {
+  .notificationContainer {
+    margin: 0; /* Remove side margin for full screen on mobile */
+    padding: 10px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  h1 {
+    font-size: 1.5em;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+  }
+  
+  /* Make the list items slightly more compact on mobile */
+  .notificationItem {
+    padding: 10px;
+    margin-bottom: 8px;
+    flex-wrap: nowrap; /* Prevent wrapping in this case, focus on message wrapping */
+    background-color: gray;
+    border-radius: 5px;
+    display: flex;
+  }
+
+  .notificationIcon {
+    font-size: 1em;
+    margin-right: 10px;
+    flex-shrink: 0; /* Prevent icon from shrinking */
+  }
+
+  .notificationMessage {
+    font-size: 0.95em;
+    /* Allow the message to take up the remaining space */
+  }
+
+  .dismissButton {
+    font-size: 1.2em;
+    padding: 2px;
+    flex-shrink: 0; /* Prevent button from shrinking */
+  }
+}

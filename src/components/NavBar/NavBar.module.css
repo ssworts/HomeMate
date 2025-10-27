@@ -1,14 +1,49 @@
+/* --- ADDED: Desktop Layout Styles --- */
+.headerWrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    gap: 1rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: -10px;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+/* --- End of Desktop Styles --- */
+
+
 .navShowIcon {
     display: none;
 }
 
+/* --- UPDATED: Media Query --- */
 @media (max-width: 600px) {
     .navText {
         display: none;
     }
-    header {
+
+    /* This is the key fix: */
+    .headerWrap {
+        flex-direction: column; /* Stacks logo and nav vertically */
+        align-items: center;    /* Centers both items horizontally */
         padding: 10px 14px;
+        gap: 10px;              /* Space between logo row and icon row */
     }
+
+    .brand {
+        margin-left: 0; /* Remove negative margin on mobile */
+    }
+
     .navShowIcon {
         display: inline-block;
     }
