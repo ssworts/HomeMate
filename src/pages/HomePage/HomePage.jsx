@@ -14,6 +14,8 @@ export default function HomePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [scope, setScope] = useState("public"); // "public" | "mine"
   const [showFilters, setShowFilters] = useState(false); // 🧩 Added
+  const [query, setQuery] = useState(""); // 🧩 Search text
+
 
   const [filters, setFilters] = useState({ // 🧩 Added
     minPrice: "",
@@ -144,16 +146,37 @@ export default function HomePage() {
         if (!enteredTags.every((t) => listingTags.includes(t))) return false;
       }
 
+      if (q.trim() !== "") {
+    const searchable = [
+    listing.title,
+    listing.address,
+    listing.price?.toString(),
+    listing.sqft?.toString(),
+    listing.bedrooms?.toString(),
+    listing.bathrooms?.toString(),
+    ...(listing.utils || []),
+    ...(listing.tags || []),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  if (!searchable.includes(q)) return false;
+}
+
       return true;
     });
 
     setDisplayLists(results);
   };
 
+  useEffect(() => {
+  applyFiltersAndSearch(query, filters);
+}, [query, filters, globalLists]);
 
   const handleApplyFilters = (newFilters) => {
     setFilters(newFilters);
-    applyFiltersAndSearch("", newFilters);
+    applyFiltersAndSearch(query, newFilters);
   };
 
   const handleClearFilters = () => {
@@ -169,7 +192,7 @@ export default function HomePage() {
       customTag: "",
     };
     setFilters(cleared);
-    applyFiltersAndSearch("", cleared);
+    applyFiltersAndSearch(query, cleared);
   };
 
   const toggleScope = (next) => setScope(next);
@@ -183,8 +206,10 @@ export default function HomePage() {
         <input
           className={styles.search}
           placeholder="Search (neighborhood, address, price, # of rooms)"
-          value=""
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
         />
+
      
         <button className={styles.filterBtn} onClick={() => setShowFilters(true)}>
           Filters
