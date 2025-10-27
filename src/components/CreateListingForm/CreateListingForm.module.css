@@ -13,7 +13,8 @@ label {
     margin: 10px 20px;
 }
 
-.inputGroup input, .inputGroup textarea {
+.inputGroup input,
+.inputGroup textarea {
     width: 100%;
     padding: 0.6rem;
     background-color: #f3e2d7;
@@ -23,90 +24,156 @@ label {
 }
 
 .formActions {
-  display: flex;
-  justify-content: center;
-  margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
 }
 
 .formActions button {
-  width: auto;         /* don’t stretch full grid width */
-  height: auto;
-  align-self: flex-end;
-  line-height: 1.2;
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  font-weight: bold;
-  border: none;
-  border-radius: 6px;
-  background-color: #EC221F;
-  color: white;
-  box-shadow: 0px 3px 6px rgba(0,0,0,0.25);
-  cursor: pointer;
-  transition: background-color 0.2s ease;
+    width: auto;
+    height: auto;
+    align-self: flex-end;
+    line-height: 1.2;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    background-color: #EC221F;
+    color: white;
+    box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
 }
 
 .formActions button:hover {
-  background-color: #c41c19;
+    background-color: #c41c19;
 }
 
 .component {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  max-width: 900px; /* prevent things from getting super wide */
-  margin: 0 auto;   /* center form horizontally */
-  padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem;
 }
 
 .utilitiesGroup div {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 3 per row */
-  gap: 0.75rem 1rem; /* row gap / column gap */
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem 1rem;
 }
 
- .utilitiesGroup div div {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem; /* checkbox and text spacing */
+.utilitiesGroup div div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 /* Reset checkboxes so they’re not stretched */
 .inputGroup input[type="checkbox"] {
-  width: auto;
-  height: auto;
-  margin-right: 0.5rem; /* space before label */
-  transform: scale(1);  /* optional, adjust size */
+    width: auto;
+    height: auto;
+    margin-right: 0.5rem;
+    transform: scale(1);
 }
 
 .inputGroup.fullWidth {
-  grid-column: span 2; /*big ones take up full row*/
+    grid-column: span 2;
 }
 
-.inputGroup p {
-  color: #d93025;   /* Google-red style */
-  font-size: 0.85rem;
-  margin: 0.25rem 0 0;
+/* Per-field error text (kept small) */
+.inputGroup p,
+.fieldError {
+    color: #d93025; /* Google-red style */
+    font-size: 0.85rem;
+    margin: 0.25rem 0 0;
 }
 
+.fileList {
+    list-style: none;
+    padding-left: 0;
+    margin-top: 6px;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+/* Inline alert (same look as Settings/ForgotPassword) */
+.alertSuccess,
+.alertError {
+    margin: 14px auto 30px;
+    max-width: 480px;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.alertSuccess {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.alertError {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+
+/* File input button styling */
 input[type="file"]::file-selector-button {
-  background-color: #EC221F;
-  color: white;
-  border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 5px;
-  cursor: pointer;
+    background-color: #EC221F;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    cursor: pointer;
 }
 
 input[type="file"]::file-selector-button:hover {
-  background-color: #c51c18; /* darker red on hover */
+    background-color: #c51c18;
 }
 
 @media (max-width: 768px) {
-  .component {
-    grid-template-columns: 1fr; /* 1-column layout for mobile*/
-  }
+    .component {
+        grid-template-columns: 1fr;
+    }
+    .inputGroup {
+        margin: 0;
+    }
+}
 
-  .inputGroup {
-    margin: 0;
-  }
+.fileList {
+    list-style: none;
+    padding-left: 0;
+    margin-top: 6px;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.fileItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    background-color: #f3e2d7;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.removeButton {
+    background: #ec221f;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    cursor: pointer;
+}
+
+.removeButton:hover {
+    background: #c51c18;
 }
