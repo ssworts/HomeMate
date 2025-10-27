@@ -27,7 +27,11 @@ export default function NavBar() {
 
     const brand = { display: "flex", alignItems: "center", gap: 5, marginLeft: "-10px"};
     const brandText = { fontWeight: 800, fontSize: 28, letterSpacing: ".3px" };
-    const nav = { display: "flex", alignItems: "center", gap: 10 };
+    const nav = { 
+  display: "flex",
+  alignItems: "center",
+  marginRight: "10px"
+};
     const link = { color: "#fff", textDecoration: "none", fontSize: 18 };
     const iconBtn = {
         background: "none",

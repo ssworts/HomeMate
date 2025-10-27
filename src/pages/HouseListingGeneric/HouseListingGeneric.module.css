@@ -1,600 +1,380 @@
+:root {
+  --card-radius: 18px;
+  --card-border: 3px solid #d0d0d0;
+  --shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* wrap page background + centering */
+.pageWrap {
+  min-height: 100vh;
+  background: #fafafa;
+}
+
+/* centers the card */
 .page {
-    display: flex;
-    justify-content: center;
-    padding: 16px 12px 40px; /* ⬅ increased bottom padding */
-    background: #fafafa;
-    min-height: 100vh;         /* ensures full-screen height */
+  display: flex;
+  justify-content: center;
+  padding: 40px 100px 110px;
+  background: #fafafa;
+  min-height: 100vh;
 }
 
+/* MAIN WHITE CONTAINER - FLEXBOX LAYOUT */
 .card {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 30px;
-    background: white;
-    border: 3px solid #d0d0d0;
-    border-radius: 18px;
-    padding: 24px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 45px;
+  background: white;
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  max-width: 1100px;
+  width: auto;
 }
 
+/* Hide mobile carousel on desktop */
+.mobileOnly { display: none !important; }
+
+/* Show desktop carousel */
+.desktopOnly { display: block; }
+
+/* LEFT: IMAGE SECTION - 50% */
 .heroWrap {
-    flex: 0 0 45%;
-    min-width: 300px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 500px; /* lock consistent height for all */
+  flex: 0 0 calc(50% - 22.5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  height: 550px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+
+.carouselWrap {
+  width: 100%;
+  height: 100%;
+  position: relative;
 }
 
 .hero {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 12px;
-    display: block;
+  width: 100%;
+  max-width: 700px;
+  height: 550px;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: center;
 }
 
+/* RIGHT: DETAILS SECTION - FLEXIBLE */
+.details {
+  flex: 1;
+  padding: 0 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* -------- TOP TEXT AREA (Title, Price, Address, Specs) -------- */
+
 .topline {
-    margin-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+/* Bigger, bolder listing TITLE (assumes the title is an <h1> in .details) */
+.details h1 {
+  font-size: 40px;
+  line-height: 1.2;
+  font-weight: 800;
+  margin: 0 0 6px 0;
 }
 
 .price {
-    font-size: 40px;
-    line-height: 1.5;
-    font-weight: 800;
-    margin: 0 0 4px 0;
+  font-size: 48px;
+  line-height: 1.35;
+  font-weight: 800;
+  margin: 0 0 4px 0;
 }
 
+/* Small sub-note next to price like ($63/room) */
 .sub {
-    font-weight: 700;
-    font-size: 20px;
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1.3;
+  margin-bottom: 4px;
 }
 
 .addr {
-    margin: 0;
-    font-weight: 800;
-    font-size: 20px;
+  margin: 0;
+  font-weight: 800;
+  font-size: 24px;
 }
 
 .specs {
-    margin: 4px 0 10px;
-    color: #5f6368;
-    font-weight: 600;
-    font-size: 17px;
+  margin: 6px 0 6px;        /* tighter to pull username upward */
+  color: #5f6368;
+  font-weight: 600;
+  font-size: 20px;
 }
 
+/* -------- HOST ROW (avatar + username) -------- */
 .host {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: -9px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;                 /* slightly closer */
+  margin: 0 0 4px;           /* moved up, reduced gap under it */
 }
 
 .avatarWrap {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .avatar {
-    width: 60px;              /* adjust size */
-    height: 60px;
-    border-radius: 10%;       /* makes it circular */
-    object-fit: cover;        /* ensures image fills circle */
-    border: 0px solid #ddd;   /* optional border */
+  width: 70px;
+  height: 70px;
+  border-radius: 10%;
+  object-fit: cover;
+  border: 0px solid #ddd;
 }
 
-.hostName {
-    font-weight: 800;
-    font-size: 17px;
-    .host { align-items: flex-start; }     /* puts name/role on same left edge */
-    .hostRole { text-align: left; display: block; line-height: 1.2; }
-}
-
-.hostRole {
-    font-size: 13px;
-    color: #666e7e;
-    margin-top: 2px;
-}
 .hostNameLink {
-    font-weight: 800;
-    font-size: 17px;
-    color: #111316;            /* a nice blue link color */
-    text-decoration: none;
-    transition: color 0.2s ease;
+  font-weight: 800;
+  font-size: 20px;
+  color: #111316;
+  text-decoration: none;
+  transition: color 0.2s ease;
 }
 
 .hostNameLink:hover {
-    text-decoration: underline;
-    color: #101113;            /* slightly darker on hover */
+  text-decoration: underline;
+  color: #101113;
 }
 
+.hostRole {
+  font-size: 16px;
+  color: #666e7e;
+  margin-top: 3px;
+}
 
+/* -------- Body description -------- */
 .blurb {
-    margin: 8px 0 14px;
-    line-height: 1.5;
-    font-size: 17px;
-    margin: -10px 0 6px;
-}
-.amenIconGrid {
-    display: grid;
-    grid-template-columns: repeat(4, 40px); /* 4 per row */
-    gap: 16px 24px;
-    align-items: center;
-    justify-content: start;
-    margin-top: 10px;
+  margin: -2px 0 14px;       /* closer to username, a bit more room below */
+  line-height: 1.55;
+  font-size: 19px;
 }
 
-.amenIcon {
-    width: 40px;
-    height: 30px;
-    object-fit: contain;
-}
+/* -------- Section headings -------- */
+.section { margin-top: 10px; }
 
-.amenItem {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.amenIcon {
-    width: 20px;
-    height: 28px;
-    object-fit: contain;
-}
-
-.section {
-    margin-top: 20px;
-}
 .h2 {
-    text-align: left;
-    text-shadow: none !important;
-    box-shadow: none !important;
-    filter: none !important;
+  font-size: 22px;
+  text-align: left;
+  font-weight: 800;
+  margin: 0 0 12px 0;
 }
+
 .h3 {
-    margin: 5px 0 10px;
-    font-weight: 800;
-    font-size: 18px;
+  font-size: 22px;
+  margin: 0 0 12px;
+  font-weight: 800;
 }
 
-.h2 { font-size: 18px; text-align: left; }
-
-.amenitiesList {            /* your grid that holds amenItem blocks */
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    margin-top: 8px;
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
+
+/* -------- Amenities -------- */
+.amenitiesList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 0px;
+  margin-top: 10px;
+}
+
 .amenItem {
-    display: flex;
-    align-items: center;
-    gap: 6px;                /* space between icon and text */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
 }
+
 .amenIcon {
-    width: 24px;
-    height: 24px;
-    object-fit: contain;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
 }
 
-/* tags spacing tighter */
-.tagsWrap { gap: -20px px; }     /* columns closer */
-.tagsCol { gap: 2px; }           /* bullets closer vertically */
-.tagsCol li { margin: 0; line-height: 1.2; }
-
+/* -------- Tags -------- */
 .tagsWrap {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 0 0px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  margin-bottom: 10px;       /* ensures space before rating block */
 }
 
 .tagsCol {
-    margin: 0;
-    padding-left: 18px;
-    display: grid;
-    gap: 4px;
-    list-style: disc;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
 }
 
-.people {
-    font-weight: 700;
-}
-.titleRow {
-    display: flex;
-    align-items: baseline;   /* keeps the @ aligned with the heading text baseline */
-    gap: 10px;
-}
-
-.peopleLink {
-    font-weight: 600;
-    text-decoration: none;
-    color: #131414;          /* link color */
-    font-size: 16px;
-    margin-right: 8px; /* space between usernames */
-}
-
-.peopleLink:hover {
-    text-decoration: underline;
-}
-
-.peopleLink:last-child {
-    margin-right: 0; /* removes trailing space */
-}
-
-/* pull this section up tighter than others */
-.ratingSection { margin-top: 0px; }     /* was 30px globally via .section */
-
-/* keep title and stars on one line with small gap */
-.ratingTitleRow {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 0;
-}
-
-.ratingStars {
-    width: 200px;          /* tweak to your image */
-    height: auto;
-    object-fit: contain;
-}
-.details {
-    flex: 1;
-    padding: 0 10px 0 0;         /* pull content a bit closer to the left */
-    display: flex;
-    flex-direction: column;
-    gap: 10px;                   /* uniform spacing between all sections */
-    min-width: 300px;
-}
-
-/* sections now rely on the column gap for spacing */
-.section { margin-top: 0; }
-
-/* keep rating extra-tight if you want */
-.ratingSection { margin-top: -6; }
-.ratingTitleRow { margin-top: 0; }
-
-.star {
-    color: #EE3F3C; /* match your navbar red */
-}
-.starEmpty {
-    color: #e1e1e1;
-}
-.ratingStars { width: 110px; height: auto; object-fit: contain; }
-.review {
-    margin: 0px 0 0;
-    color: #333;
-    line-height: 1.45;
-    max-width: 640px;     /* keep it readable */
-}
-.starBtn {
-    background: transparent;
-    border: 0;
-    padding: 0;
-    margin: 0;
-    cursor: pointer;
-    font-size: 22px;
-    line-height: 1;
-}
-.starActive { color: #EE3F3C; }   /* red */
-.starInactive { color: #e1e1e1; } /* gray */
-
-.note {
-    margin: 0;
-    color: #555;
-    line-height: 1.35;
-}
-
-.tagsWrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 8px;
-}
-
+.tagsCol li,
 .tagChip {
-    background-color: #f5d2d2;
-    border-radius: 12px;
-    padding: 6px 12px;
-    font-size: 0.9rem;
-    color: #333;
+  display: inline-block;
+  padding: 8px 16px;
+  background: #ffe3e7;
+  color: #333;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 500;
 }
 
-.noTags {
-    color: #888;
-    font-style: italic;
+/* people links */
+.peopleLink {
+  font-weight: 600;
+  text-decoration: none;
+  color: #131414;
+  font-size: 19px;
+}
+
+.peopleLink:hover { text-decoration: underline; }
+.underline:hover { text-decoration: underline; }
+
+/* -------- Landlord Rating -------- */
+.ratingSection {
+  margin-top: 28px;            /* more spacing from tags/amenities */
+}
+
+.ratingTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 0;
 }
 
 .starsDisplay {
-    display: flex;
-    gap: 4px;
+  display: flex;
+  gap: 4px;
+  margin: 0;
 }
 
-.starIcon {
-    width: 20px;
-    height: 20px;
+.starIcon { width: 28px; height: 28px; }
+.star { color: #EE3F3C; }
+.starEmpty { color: #e1e1e1; }
+
+.starBtn {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font-size: 28px;
+  line-height: 1;
 }
 
-/* ensure Swiper doesn't shrink smaller than single images */
-.swiper {
-    width: 100%;
-    height: 100%;
-    min-height: 500px;
+.starActive { color: #EE3F3C; }
+.starInactive { color: #e1e1e1; }
+
+/* landlord comment under stars */
+.review {
+  margin: 10px 0 28px;        /* extra space at the bottom as requested */
+  color: #333;
+  line-height: 1.5;
+  max-width: 640px;
+  font-size: 18px;
 }
 
-.carouselWrap,
-.singleImageWrap {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    border-radius: 12px;
-    background: #f4f4f4; /* subtle background in case of load delay */
+/* subtle divider if rating follows a section */
+.section + .ratingSection {
+  border-top: 2px solid #f0f0f0;
+  padding-top: 18px;
 }
 
-.swiper-slide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 12px;
-    display: block;       /* <– prevents inline img collapsing */
+/* --- Responsive: keep it usable on phones --- */
+@media (max-width: 900px) {
+  /* 1) Nav bar icons – tighten spacing on phones (covers common class names) */
+  .navRight, .navIcons, .menuIcons, .icons { gap: 10px !important; }
+  .navIcon, .iconBtn, .icon, .navItem { margin: 0 4px !important; }
+
+  /* 2) Reduce outer padding so content (landlord comment) doesn't get cut off */
+  .page { padding: 16px 12px 24px !important; }
+
+  /* 3) Make the right column stack denser */
+  .details { gap: 10px !important; }
+
+  /* 4) Pull username/comment up */
+  .host   { margin: 2px 0 2px !important; gap: 8px !important; }
+  .blurb  { margin: 2px 0 10px !important; line-height: 1.45; }
+
+  /* 5) Tighten tags + rating spacing */
+  .tagsWrap       { margin-top: 6px !important; margin-bottom: 8px !important; }
+  .ratingSection  { margin-top: 10px !important; }
+  .review         { margin: 6px 0 16px !important; }
+
+  /* 6) Slightly smaller top text on phones to fit more above the fold */
+  .details h1 { font-size: 30px !important; }
+  .price      { font-size: 38px !important; margin: 0 0 2px !important; }
+  .sub        { font-size: 28px !important; margin-bottom: 2px !important; }
+  .addr       { font-size: 20px !important; }
+  .specs      { font-size: 18px !important; margin: 2px 0 6px !important; }
+
+  /* 7) Keep amenity list single column + small gaps */
+  .amenitiesList { grid-template-columns: 1fr; row-gap: 8px; }
+.heroWrap {
+  flex: none;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 4 / 3;  /* consistent mobile height */
 }
 
-/* Responsive */
-/* ===== Mobile layout fixes ===== */
-/* ===== Mobile layout fixes ===== */
-@media (max-width: 767px) {
-    .page {
-        padding: 8px;
-        min-height: 100vh;
-    }
-
-    .card {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 16px;
-        padding: 12px;
-        border-radius: 12px;
-        width: 100%;
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-
-    /* Move images below title/rent on mobile */
-    .card > .heroWrap {
-        flex: 0 0 auto;
-        width: 100%;
-        height: auto;
-        min-height: 0;
-        min-width: 0;
-        order: 3; /* move after details */
-        margin-top: 10px;
-    }
-
-    .details {
-        order: 1;
-    }
-
-
-    /* Set one clear height for both single image and swiper */
-    .carouselWrap,
-    .singleImageWrap {
-        width: 100%;
-        height: 250px;
-        min-height: 250px;
-        border-radius: 12px;
-        overflow: visible;
-        background: #f4f4f4;
-        position: relative;
-    }
-
-    /* Swiper itself must not enforce desktop min-height on phones */
-    .swiper {
-        width: 100%;
-        height: 100%;
-        min-height: 0;
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
-    /* Make the images fill the 250px box */
-    .hero,
-    .swiper-slide img,
-    .singleImageWrap img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        border-radius: 12px;
-    }
-
-    /* Fix Swiper navigation arrows on mobile */
-    .swiper :global(.swiper-button-next),
-    .swiper :global(.swiper-button-prev) {
-        width: 30px;
-        height: 30px;
-        background: transparent;
-        top: 50%;
-        transform: translateY(-50%);
-    }
-
-    .swiper :global(.swiper-button-next)::after,
-    .swiper :global(.swiper-button-prev)::after {
-        font-size: 14px;
-        font-weight: bold;
-        color: #fff;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-    }
-
-    .swiper :global(.swiper-button-prev) {
-        left: 8px;
-    }
-
-    .swiper :global(.swiper-button-next) {
-        right: 8px;
-    }
-
-    .details {
-        min-width: 0;
-        padding: 0;
-        gap: 12px;
-        width: 100%;
-    }
-
-    .details h1 {
-        font-size: 22px;
-        line-height: 1.3;
-        margin: 0 0 8px 0;
-    }
-
-    .topline {
-        margin-bottom: 12px;
-    }
-
-    .price {
-        font-size: 26px;
-        line-height: 1.3;
-        margin-bottom: 6px;
-    }
-
-    .sub {
-        font-size: 15px;
-    }
-
-    .addr {
-        font-size: 15px;
-        margin: 4px 0;
-    }
-
-    .specs {
-        font-size: 14px;
-        margin: 4px 0 8px;
-    }
-
-    .host {
-        margin: 8px 0;
-        gap: 10px;
-    }
-
-    .avatar {
-        width: 50px;
-        height: 50px;
-    }
-
-    .hostNameLink {
-        font-size: 16px;
-    }
-
-    .hostRole {
-        font-size: 12px;
-    }
-
-    .blurb {
-        font-size: 15px;
-        margin: 8px 0;
-    }
-
-    .section {
-        margin-top: 16px;
-    }
-
-    .h2, .h3 {
-        font-size: 16px;
-        margin: 0 0 8px 0;
-    }
-
-    .amenitiesList {
-        gap: 10px 12px;
-    }
-
-    .amenItem {
-        font-size: 14px;
-    }
-
-    .amenIcon {
-        width: 20px;
-        height: 20px;
-    }
-
-    .tagsWrap {
-        gap: 6px;
-    }
-
-    .tagChip {
-        font-size: 13px;
-        padding: 5px 10px;
-    }
-
-    .peopleLink {
-        font-size: 15px;
-        display: inline-block;
-        margin: 4px 8px 4px 0;
-    }
-
-    .starsDisplay {
-        gap: 3px;
-        margin: 8px 0;
-    }
-
-    .starIcon {
-        width: 18px;
-        height: 18px;
-    }
-
-    .review {
-        font-size: 15px;
-        line-height: 1.4;
-        margin-top: 8px;
-    }
-
-    .ratingSection {
-        margin-top: 16px;
-    }
-
-    .ratingTitleRow {
-        margin-bottom: 6px;
-    }
-}
-.underline {
-    text-decoration: underline;
+.carouselWrap {
+  width: 100%;
+  height: 100%;
 }
 
-/* Ensures the single-image view matches the carousel size */
-.singleImageWrap {
-    width: 100%;
-    height: 500px;       /* match .carouselWrap/.hero */
-    overflow: hidden;
+.hero {
+  width: 100% !important;
+  height: 100% !important;   /* fill the aspect-ratio box */
+  max-height: none !important;
+  object-fit: cover;
+  object-position: center;
+}
 }
 
-.singleImageWrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 12px;
-    display: block;
-}
+@media (min-width: 901px) {
+  /* Use a bit less vertical room overall */
+  .card { gap: 28px; padding: 22px; }
+  .heroWrap { height: 400px; }            /* was 550px */
 
-/* (Optional) Make sure the Swiper itself never collapses */
-.swiper {
-    width: 100%;
-    height: 100%;
-    min-height: 500px;   /* reinforce the height */
-}
+  /* Compress the right-column stack */
+  .details { gap: 10px; }
 
-.desktopOnly { display: block; }
-.mobileOnly  { display: none; }
+  /* Tighten top text block */
+  .details h1 { margin: 0 0 4px 0; }      /* title */
+  .price { margin: 0 0 2px 0; }
+  .addr  { margin: 0 0 2px 0; }
+  .specs { margin: 2px 0 6px; }
 
-@media (max-width: 767px) {
-    .desktopOnly { display: none !important; }
-    .mobileOnly  { display: block !important; }
+  /* Pull user row + blurb up a touch */
+  .host  { margin: 2px 0 4px; gap: 10px; }
+  .blurb { margin: 0 0 10px; }
 
-    /* Put the mobile gallery right under the title/rent row */
-    .details { display: flex; flex-direction: column; }
-    .details > h1        { order: 0 !important; }
-    .details .topline    { order: 1 !important; }
-    .details .mobileOnly { order: 2 !important; margin: 12px 0; }
-    .details .host       { order: 3 !important; }
-    .details .blurb      { order: 4 !important; }
-    .details .section    { order: 5 !important; }
+  /* Make sections denser */
+  .section { margin-top: 6px; }
+  .amenitiesList { row-gap: 6px; }
+  .tagsWrap { margin: 6px 0; }
 
+  /* Bring rating closer so it’s above the fold */
+  .ratingSection { margin-top: 12px; }    /* was larger */
+  .review { margin: 6px 0 14px; }
 }
