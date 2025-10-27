@@ -26,6 +26,12 @@ export default function NavBar() {
 
     // These are fine as they are
     const brandText = { fontWeight: 800, fontSize: 28, letterSpacing: ".3px" };
+  
+    const nav = { 
+  display: "flex",
+  alignItems: "center",
+  marginRight: "10px"
+};
     const link = { color: "#fff", textDecoration: "none", fontSize: 18 };
     const iconBtn = {
         background: "none",
