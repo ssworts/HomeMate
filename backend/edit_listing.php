@@ -46,7 +46,8 @@ $allowed_fields = [
 "tags",
 "roommates",	
 "llRating",	
-"comments"
+"comments",
+"delete_images"
 ];
 
 // build field list for query dynamically
@@ -55,6 +56,9 @@ $params = [];
 
 // loop thru allowed fields and if any are in the post req and not empty, process them
 foreach ($allowed_fields as $field) {
+    if ($field === "delete_images") {
+        continue; //skip this bc handled in different query
+    }
     if (isset($_POST[$field]) && $_POST[$field] !== "") {
         //using named placeholders in SQL with :field
         $update_fields[] = "$field = :$field";
@@ -89,7 +93,10 @@ if (!empty($_POST["delete_images"])) {
 $stmt = $pdo->prepare("SELECT image_paths FROM posts WHERE post_id = :post_id");
 $stmt->execute([":post_id" => $post_id]);
 $current = $stmt->fetchColumn();
-$current_images = $current ? explode(',', $current) : [];
+$current_images = [];
+if (!empty($current)) {
+    $current_images = array_filter(array_map('trim', explode(',', $current)));
+}
 
 //actually delete them
 foreach ($delete_images as $del) {
@@ -163,6 +170,13 @@ if (isset($_FILES['images'])) {
     }
 
     // add to params for SQL update
+    $final_paths = implode(',', $current_images);
+    $update_fields[] = "image_paths = :image_paths";
+    $params[":image_paths"] = $final_paths;
+}
+
+// if images were deleted but no new ones uploaded, still update image_paths
+if (!empty($delete_images) && empty($_FILES['images'])) {
     $final_paths = implode(',', $current_images);
     $update_fields[] = "image_paths = :image_paths";
     $params[":image_paths"] = $final_paths;
