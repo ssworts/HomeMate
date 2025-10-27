@@ -241,7 +241,5 @@
 }
 
 @media (hover: hover) {
-  .switchBtn:hover {
-    background: rgba(0, 0, 0, 0.06);
-  }
+  .switchBtn:hover { background: rgba(0,0,0,0.06); }
 }

@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 import { BASE_URL } from "../../App";
 
 export default function HomePage() {
-  // ---- State ----
+  // ---- State -----
   const [globalLists, setGlobalLists] = useState([]);
   const [displayLists, setDisplayLists] = useState([]); // 🧩 Added
   const [isLoading, setIsLoading] = useState(true);
