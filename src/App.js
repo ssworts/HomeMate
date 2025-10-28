@@ -12,6 +12,9 @@ import HouseListingPage from './pages/HouseListing/HouseListingPage';
 import HouseListingGeneric from './pages/HouseListingGeneric/HouseListingGeneric';
 import ViewProfilePage from "./pages/ViewProfilePage/ViewProfilePage";
 import DevProfileLauncher from "./pages/DevProfileLaucher";
+import MessagesPage from "./pages/MessagesListPage/MessagesPage";
+import DirectMessagePage from "./pages/DirectMessagesPage/DirectMessages";
+
 
 /*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
 const BASE_URL = "/CSE442/2025-Fall/cse-442d/";
@@ -29,6 +32,8 @@ function App() {
         <Route path="/settings" element={<SettingsPage/>}/>
         <Route path="/houseListing" element={<HouseListingPage />} />
         <Route path="/houseListing/:id" element={<HouseListingGeneric />} />
+        <Route path="/messages" element={<MessagesPage />} />
+        <Route path="/messages/:threadId" element={<DirectMessagePage />} />
         <Route path="*" element={<div style={{padding:16}}>No route matched</div>} />
           <Route path="/profile/:user_id" element={<ViewProfilePage />} />
           <Route path="/dev/profiles" element={<DevProfileLauncher />} />
