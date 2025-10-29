@@ -205,7 +205,7 @@ export default function HomePage() {
       <div className={styles.searchRow}>
         <input
           className={styles.search}
-          placeholder="Search (neighborhood, address, price, # of rooms)"
+          placeholder="Search by address"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
