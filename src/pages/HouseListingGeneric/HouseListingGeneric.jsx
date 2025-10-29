@@ -18,6 +18,8 @@ import "swiper/css";
 import "swiper/css/navigation";
 import placeholder from "../../assets/placeholder_img.png";
 import { BASE_URL } from "../../App";
+import CommentSection from "../../components/CommentSection/CommentSection";
+
 
 export default function HouseListingGeneric() {
     //ok but how does it know when i click the card get this id and put it in the route - ask aaron?
@@ -389,9 +391,15 @@ export default function HouseListingGeneric() {
                                     {decodeHtml(LLcomments)}
                                 </p>)}
                         </div>
+                        {/* Comment Section Below Landlord Rating */}
+<div className={styles.section}>
+  <CommentSection />
+</div>
+
                     </div>
                 </section>
             </main>
         </div>
+        
     )
 }
