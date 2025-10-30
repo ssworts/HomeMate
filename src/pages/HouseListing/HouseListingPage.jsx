@@ -1,3 +1,5 @@
+//NOTE: DO NOT USE THIS this is a static page that was used as a template
+// the one that is used in the site is HouseListingGeneric (generic bc all post info gets filled into it)
 import React, { useState, useEffect } from "react";
 import NavBar from "../../components/NavBar/NavBar";
 import styles from "./HouseListing.module.css";

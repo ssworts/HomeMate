@@ -14,6 +14,7 @@ import ViewProfilePage from "./pages/ViewProfilePage/ViewProfilePage";
 import DevProfileLauncher from "./pages/DevProfileLaucher";
 import MessagesPage from "./pages/MessagesListPage/MessagesPage";
 import DirectMessagePage from "./pages/DirectMessagesPage/DirectMessages";
+import EditListingPage from './pages/EditListing/EditListingPage';
 
 
 /*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
@@ -35,8 +36,9 @@ function App() {
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/messages/:threadId" element={<DirectMessagePage />} />
         <Route path="*" element={<div style={{padding:16}}>No route matched</div>} />
-          <Route path="/profile/:user_id" element={<ViewProfilePage />} />
-          <Route path="/dev/profiles" element={<DevProfileLauncher />} />
+        <Route path="/profile/:user_id" element={<ViewProfilePage />} />
+        <Route path="/dev/profiles" element={<DevProfileLauncher />} />
+        <Route path="/edit-listing" element={<EditListingPage/>}/>
       </Routes>
     </Router>
   );
