@@ -33,6 +33,32 @@ if (empty($_POST["post_id"])) {
 }
 $post_id = $_POST["post_id"];
 
+//now authenticate user - can only edit OWN posts
+//make sure logged in
+if(empty($_SESSION['user_id'])) {
+    $response = ['error' => 'Invalid Session ID, Please Log In Again'];
+	echo json_encode($response);
+	exit;
+}
+//capture session id (current user)
+$userId = $_SESSION['user_id'];
+$stmt = $pdo->prepare("SELECT creator FROM posts WHERE post_id = ?");
+$stmt->execute([$post_id]);
+$post = $stmt->fetch(PDO::FETCH_ASSOC); //it's still an assoc array not scalar
+
+if (!$post) {
+    $response = ['error' => 'Listing does not exist'];
+    echo json_encode($response);
+    exit;
+}
+
+//compare creator agnst logged in user
+if ($post["creator"] != $userId) {
+    $response = ['error' => 'Unauthorized: you do not own this listing'];
+    echo json_encode($response);
+    exit;
+}
+
 //copied from users table in db - this is the fields whitelist
 $allowed_fields = [
 "title",	
