@@ -59,6 +59,62 @@ if ($post["creator"] != $userId) {
     exit;
 }
 
+//rules assoc array since using a loop (validation)
+$rules = [
+    'title' => [
+        'required' => true,
+        'sanitize' => 'string',
+    ],
+    'rent' => [
+        'required' => true,
+        'validate' => 'float',
+        'min' => 1,
+    ],
+    'addr' => [
+        'required' => true,
+        'sanitize' => 'string',
+        'min' => 1,
+    ],
+    'utils' => [
+        'validate' => 'arr',
+    ],
+    'bed' => [
+        'required' => true,
+        'validate' => 'int',
+        'min' => 1,
+    ],
+    'bath' => [
+        'required' => true,
+        'validate' => 'int',
+        'min' => 1,
+    ],
+    'sqFT' => [
+        'required' => true,
+        'validate' => 'float',
+        'min' => 1,
+    ],
+    'description' => [
+        'required' => true,
+        'sanitize' => 'string',
+        'min' => 1,
+    ],
+    'tags' => [
+        'validate' => 'arr',
+    ],
+    'roommates' => [
+        'validate' => 'arr',
+    ],
+    'llRating' => [
+        'validate' => 'int',
+        'min' => 0,
+        'max' => 5,
+    ],
+    'comments' => [
+        'sanitize' => 'string',
+        'min' => 1,
+    ],
+];
+
 //copied from users table in db - this is the fields whitelist
 $allowed_fields = [
 "title",	
@@ -86,23 +142,67 @@ foreach ($allowed_fields as $field) {
         continue; //skip this bc handled in different query
     }
     if (isset($_POST[$field]) && $_POST[$field] !== "") {
+        //callback to rules validation assoc array above
+        if (isset($rules[$field])) {
+            $rule = $rules[$field];
+            $value = $_POST[$field];
+
+            // required
+            if (!empty($rule['required']) && trim($value) === '') {
+                http_response_code(400);
+                echo json_encode(['error' => "$field is required"]);
+                exit;
+            }
+
+            // validate integer
+            if (isset($rule['validate']) && $rule['validate'] === 'int') {
+                $value = filter_var($value, FILTER_VALIDATE_INT);
+                if ($value === false) {
+                    http_response_code(400);
+                    echo json_encode(['error' => "$field must be an integer"]);
+                    exit;
+                }
+            }
+
+            // validate float
+            if (isset($rule['validate']) && $rule['validate'] === 'float') {
+                $value = filter_var($value, FILTER_VALIDATE_FLOAT);
+                if ($value === false) {
+                    http_response_code(400);
+                    echo json_encode(['error' => "$field must be a float"]);
+                    exit;
+                }
+            }
+
+            // min/max
+            if (isset($rule['min']) && $value < $rule['min']) {
+                http_response_code(400);
+                echo json_encode(['error' => "$field cannot be less than {$rule['min']}"]);
+                exit;
+            }
+
+            if (isset($rule['max']) && $value > $rule['max']) {
+                http_response_code(400);
+                echo json_encode(['error' => "$field cannot be greater than {$rule['max']}"]);
+                exit;
+            }
+
+            // sanitize
+            if (isset($rule['sanitize']) && $rule['sanitize'] === 'string') {
+                $value = strip_tags(trim($value));
+            }
+
+            //handling arrays (roommates, tags, utils)
+            if (isset($rule['validate']) && $rule['validate'] === 'arr') {
+                $value = implode(",",$_POST[$field]);
+            }
+        }
+
         //using named placeholders in SQL with :field
         $update_fields[] = "$field = :$field";
 
-        if (($field === "utils" || $field === "tags") || $field === "roommates") {
-            $params[":$field"] = implode(",",$_POST[$field]);
-        } else if ($field === "llRating") {
-            if($_POST[$field] < 0 || $_POST[$field] > 5) {
-                http_response_code(400);
-                echo json_encode(['error' => 'Invalid Landlord Rating']);
-                exit;
-            } 
-            $params[":$field"] = $_POST[$field];
-        } else {
-            // text/number input
-            //assoc array that holds definitions for the :fields
-            $params[":$field"] = $_POST[$field];
-        }  
+        //add value to params arr for query
+        $params[":$field"] = $_POST[$value];
     }
 }
 
