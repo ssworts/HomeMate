@@ -25,6 +25,14 @@ import EditListingButton from "../../components/EditListingButton/EditListingBut
 export default function HouseListingGeneric() {
     const { id } = useParams(); //takes out from dynamic route
 
+    //tiny fetch - get current user id
+    const [userId, setUserId] = useState(null);
+    useEffect(() => {
+        fetch(`${BASE_URL}backend/whoami.php`)
+            .then(res => res.json())
+            .then(data => setUserId(data.user_id));
+    }, []);
+
     const [listing, setListing] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -220,8 +228,9 @@ export default function HouseListingGeneric() {
                         </div>
                     </div>
 
-                    {/* edit listing button - for now on ALL but must render conditionally */}
-                    <EditListingButton postId={post_id}/>
+                    {/* edit listing button - render conditionally only if own post */}
+                    {userId == creator && (
+                    <EditListingButton postId={post_id}/>)}
 
                     {/* Right: details */}
                     <div className={styles.details}>
