@@ -23,3 +23,17 @@
   .name{font-size:18px;}
   .preview{font-size:15px;}
 }
+
+.read {
+    background: #ffffff;
+}
+
+.unread {
+    background: #f3f3f3;
+}
+
+.row:hover {
+    background: #fafafa;
+    cursor: pointer;
+}
+
