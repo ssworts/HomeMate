@@ -63,7 +63,17 @@ export default function DirectMessagePage() {
         setOtherUser(data.other_user);
         setMessages(data.messages || []);
         seed(data.messages || []);
+        // notify backend that this conversation was opened
+        fetch(`${BASE_URL}/backend/messages/mark_read.php`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ conversation_id: Number(threadId) }),
+        });
+
     };
+
+
 
     useEffect(() => {
         let alive = true;
