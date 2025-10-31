@@ -188,6 +188,7 @@ export default function HouseListingGeneric() {
                     {/* Left: big house photo */}
                     {/* Left: big house photo (desktop only) */}
                     <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
+                    <div className={styles.imgPlusEdit}>
                     <div className={styles.carouselWrap}>
                             {fullImageURLs.length > 1 ? (
                                 <Swiper
@@ -225,12 +226,14 @@ export default function HouseListingGeneric() {
                                 <img className={styles.hero} src={placeholder} alt="No images available" />
                             )}
 
-                        </div>
+                        </div>  
                     </div>
-
+                    </div>
                     {/* edit listing button - render conditionally only if own post */}
-                    {userId == creator && (
-                    <EditListingButton postId={post_id}/>)}
+                        {userId == creator && (
+                        <div className={styles.editButton}>
+                            <EditListingButton postId={post_id}/>
+                        </div>)}
 
                     {/* Right: details */}
                     <div className={styles.details}>

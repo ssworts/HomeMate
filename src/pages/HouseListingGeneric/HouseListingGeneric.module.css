@@ -32,6 +32,7 @@
   box-shadow: var(--shadow);
   max-width: 1100px;
   width: auto;
+  position: relative;
 }
 
 /* Hide mobile carousel on desktop */
@@ -57,6 +58,21 @@
   width: 100%;
   height: 100%;
   position: relative;
+}
+
+.imgPlusEdit {
+  position: relative; /* reference for absolute positioning */
+  display: inline-block; /* shrink-wrap to carousel size */
+   /* add padding-bottom to leave room for button */
+  padding-bottom: 50px; /* same height as button */
+}
+
+.editButton {
+  position: absolute; /*absolute to imgPlusEdit wrap*/
+  bottom: 25%;   /* vertical quarter from bottom */
+  left: 25%;     /* horizontal quarter from left */
+  transform: translate(-50%, 50%); /* shift it back by half its size */
+  z-index: 1000;
 }
 
 .hero {
