@@ -15,10 +15,37 @@ export default function EditListingPage() {
         control,
         clearErrors,
         formState: { errors, submitCount },
+        reset,
     } = useForm({
-        defaultValues: { landlord_rating: 0 },
+        defaultValues: { llRating: 0 },
         mode: "onSubmit",
     });
+
+    //local state to set initial listing data var for form prefill
+    const [listing, setListing] = useState(null);
+
+    //the moment we have the fetched data, the form will update (also clean data)
+    useEffect(() => {
+        if (listing) { //fill form
+            console.log("RESETTING WITH LISTING:", listing);
+            reset({
+                title: listing.title ?? "",
+                rent: listing.rent ?? "",
+                addressLine1: listing.addr ?? "",
+                addressLine2: "",
+                utils: Array.isArray(listing.utils) ? listing.utils : [],
+                bed: listing.bed ?? "",
+                bath: listing.bath ?? "",
+                sqFT: listing.sqFT ?? "",
+                description: listing.description ?? "",
+                tags: Array.isArray(listing.tags) ? listing.tags : listing.tags?.split(",") ?? [],
+                roommates: Array.isArray(listing.roommates) ? listing.roommates : [],
+                llRating: listing.llRating ?? 1,
+                comments: listing.comments ?? "",
+                image_paths: listing.image_paths?.filter(Boolean) ?? [],
+            });
+        }
+    }, [listing, reset]);
 
     useEffect(() => {
         if (Object.keys(errors).length > 0) {
@@ -32,7 +59,6 @@ export default function EditListingPage() {
     //fetch post data to prefill form
     const { id } = useParams(); // get post id from previous page via dynamic routing (it's in the url)
 
-    const [listing, setListing] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
@@ -48,7 +74,7 @@ export default function EditListingPage() {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
                 const data = await response.json();
-                setListing(data); //populate the listing data
+                setListing(data); //populate initial data obj for prefill
             } catch(error) {
                 setError(error);
             } finally {
@@ -295,7 +321,7 @@ export default function EditListingPage() {
                 <label>Utilities/Amenities Included</label>
                 <div>
                     <div>
-                        <input type="checkbox" id="water" value="water" {...register("utilities")} />
+                        <input type="checkbox" id="water" value="water" {...register("utils")} />
                         <label htmlFor="water" className={styles.checkboxLabel}>
                             Water
                         </label>
@@ -306,7 +332,7 @@ export default function EditListingPage() {
                             type="checkbox"
                             id="parking"
                             value="parking"
-                            {...register("utilities")}
+                            {...register("utils")}
                         />
                         <label htmlFor="parking" className={styles.checkboxLabel}>
                             Parking
@@ -318,7 +344,7 @@ export default function EditListingPage() {
                             type="checkbox"
                             id="electricity"
                             value="electricity"
-                            {...register("utilities")}
+                            {...register("utils")}
                         />
                         <label htmlFor="electricity" className={styles.checkboxLabel}>
                             Electricity
@@ -326,7 +352,7 @@ export default function EditListingPage() {
                     </div>
 
                     <div>
-                        <input type="checkbox" id="gas" value="gas" {...register("utilities")} />
+                        <input type="checkbox" id="gas" value="gas" {...register("utils")} />
                         <label htmlFor="gas" className={styles.checkboxLabel}>
                             Gas
                         </label>
@@ -337,7 +363,7 @@ export default function EditListingPage() {
                             type="checkbox"
                             id="laundry"
                             value="laundry"
-                            {...register("utilities")}
+                            {...register("utils")}
                         />
                         <label htmlFor="laundry" className={styles.checkboxLabel}>
                             Laundry
@@ -345,7 +371,7 @@ export default function EditListingPage() {
                     </div>
 
                     <div>
-                        <input type="checkbox" id="trash" value="trash" {...register("utilities")} />
+                        <input type="checkbox" id="trash" value="trash" {...register("utils")} />
                         <label htmlFor="trash" className={styles.checkboxLabel}>
                             Trash Collection
                         </label>
@@ -358,7 +384,7 @@ export default function EditListingPage() {
                 <input
                     type="number"
                     id="bedrooms"
-                    {...register("bedrooms", {
+                    {...register("bed", {
                         required: "# Bedrooms is required",
                         min: { value: 1, message: "# Bedrooms must be at least 1" },
                         ...nonNegativeRule,
@@ -381,7 +407,7 @@ export default function EditListingPage() {
                 <input
                     type="number"
                     id="bathrooms"
-                    {...register("bathrooms", {
+                    {...register("bath", {
                         required: "# Bathrooms is required",
                         min: { value: 1, message: "# Bathrooms must be at least 1" },
                         ...nonNegativeRule,
@@ -403,7 +429,7 @@ export default function EditListingPage() {
                 <input
                     type="number"
                     id="square_foot"
-                    {...register("square_foot", {
+                    {...register("sqFT", {
                         required: "Size is required",
                         min: { value: 1, message: "Size must be at least 1 sqft" },
                         ...nonNegativeRule,
@@ -452,7 +478,7 @@ export default function EditListingPage() {
 
             <div className={styles.inputGroup}>
                 <Controller
-                    name="landlord_rating"
+                    name="llRating"
                     control={control}
                     rules={{
                         required: "Landlord rating is required",
@@ -465,11 +491,12 @@ export default function EditListingPage() {
                             <Rating
                                 emptySymbol={<span style={{ fontSize: "2rem", color: "#ccc" }}>☆</span>}
                                 fullSymbol={<span style={{ fontSize: "2rem", color: "#EC221F" }}>★</span>}
-                                initialRating={field.value}
+                                value={field.value ?? 0}
+                                onChange={(rate) => field.onChange(rate)}
                                 onClick={(rate) => field.onChange(rate)}
                             />
-                            {errors.landlord_rating && (
-                                <p className={styles.fieldError}>{errors.landlord_rating.message}</p>
+                            {errors.llRating && (
+                                <p className={styles.fieldError}>{errors.llRating.message}</p>
                             )}
                         </div>
                     )}
