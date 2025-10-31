@@ -21,6 +21,14 @@ export default function EditListingPage() {
         mode: "onSubmit",
     });
 
+    //tiny fetch - get current user id
+    const [userId, setUserId] = useState(null);
+    useEffect(() => {
+        fetch(`${BASE_URL}backend/whoami.php`)
+            .then(res => res.json())
+            .then(data => setUserId(data.user_id));
+    }, []);
+
     //local state to set initial listing data var for form prefill
     const [listing, setListing] = useState(null);
 
