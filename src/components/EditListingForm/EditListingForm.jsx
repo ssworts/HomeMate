@@ -60,24 +60,6 @@ export default function EditListingPage() {
         }
     }, [id]); //rerun effect when id chngs
 
-    //get all info from listing data into variables
-    const post_id = listing.post_id
-    const title = listing.title
-    const creator = listing.creator
-    const rent = listing.rent
-    const addr = listing.addr
-    const utils = listing.utils
-    const bed = listing.bed
-    const bath = listing.bath
-    const sqFT = listing.sqFT
-    const description = listing.description
-    const tags = listing.tags
-    const roommates = listing.roommates
-    const llrating = listing.llRating
-    const comments = listing.comments
-    const image_paths = listing.image_paths
-    const creator_name = listing.creator_name ?? listing.creatorName ?? listing.poster_name ?? listing.name ?? null;
-    const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
 
     const navigate = useNavigate();
 
@@ -93,12 +75,10 @@ export default function EditListingPage() {
         e.target.value = "";
     };
 
-
     const nonNegativeRule = {
         validate: (value) =>
             Number(value) >= 0 || "Numerical inputs cannot be negative",
     };
-
 
     // 🔔 Same pattern as SettingsPage: flash banner (success/error)
     const [flash, setFlash] = useState({ type: "", text: "" });
@@ -116,77 +96,99 @@ export default function EditListingPage() {
     };
 
 
-    async function onSubmit(data) {
-        const formData = new FormData();
-        // Require at least one uploaded photo
-        if (selectedImages.length === 0) {
-            showFlash("Please upload at least one photo before submitting.", "error");
-            return;
-        }
-        const address =
-            data.addressLine1 + (data.addressLine2 ? " " + data.addressLine2 : "");
-        formData.append("address", address);
+//     async function onSubmit(data) {
+//         const formData = new FormData();
+//         // Require at least one uploaded photo
+//         if (selectedImages.length === 0) {
+//             showFlash("Please upload at least one photo before submitting.", "error");
+//             return;
+//         }
+//         const address =
+//             data.addressLine1 + (data.addressLine2 ? " " + data.addressLine2 : "");
+//         formData.append("address", address);
 
-        for (const key in data) {
-            if (key === "addressLine1" || key === "addressLine2" || key === "images") continue;
+//         for (const key in data) {
+//             if (key === "addressLine1" || key === "addressLine2" || key === "images") continue;
 
-            if (key === "roommates") {
-                if (Array.isArray(data.roommates)) {
-                    data.roommates.forEach((r) => {
-                        if (r && typeof r === "object" && "id" in r) {
-                            formData.append("roommates[]", `${r.name}|${r.id}`);
-                        } else if (typeof r === "string") {
-                            formData.append("roommates[]", r.trim());
-                        }
-                    });
-                }
-            } else if (key === "utilities" || key === "tags") {
-                if (Array.isArray(data[key])) {
-                    data[key].forEach((val) => {
-                        formData.append(`${key}[]`, val);
-                    });
-                }
-            } else {
-                formData.append(key, data[key]);
-            }
-        }
+//             if (key === "roommates") {
+//                 if (Array.isArray(data.roommates)) {
+//                     data.roommates.forEach((r) => {
+//                         if (r && typeof r === "object" && "id" in r) {
+//                             formData.append("roommates[]", `${r.name}|${r.id}`);
+//                         } else if (typeof r === "string") {
+//                             formData.append("roommates[]", r.trim());
+//                         }
+//                     });
+//                 }
+//             } else if (key === "utilities" || key === "tags") {
+//                 if (Array.isArray(data[key])) {
+//                     data[key].forEach((val) => {
+//                         formData.append(`${key}[]`, val);
+//                     });
+//                 }
+//             } else {
+//                 formData.append(key, data[key]);
+//             }
+//         }
 
-// ✅ Append files after collecting the rest of the data
-        selectedImages.forEach((file) => {
-            formData.append("images[]", file);
-        });
+// // ✅ Append files after collecting the rest of the data
+//         selectedImages.forEach((file) => {
+//             formData.append("images[]", file);
+//         });
 
 
-        try {
-            const res = await fetch(`${BASE_URL}backend/edit_listing.php`, {
-                method: "POST",
-                body: formData,
-            });
+//         try {
+//             const res = await fetch(`${BASE_URL}backend/edit_listing.php`, {
+//                 method: "POST",
+//                 body: formData,
+//             });
 
-            // Try JSON first, fall back to raw text
-            const ct = res.headers.get("content-type") || "";
-            const payload = ct.includes("application/json")
-                ? await res.json()
-                : { raw: await res.text() };
+//             // Try JSON first, fall back to raw text
+//             const ct = res.headers.get("content-type") || "";
+//             const payload = ct.includes("application/json")
+//                 ? await res.json()
+//                 : { raw: await res.text() };
 
-            if (res.ok && (payload?.success ?? true)) {
-                setFlash({ type: "success", text: "Listing created successfully!" });
-                // small delay so users can see the banner (optional)
-                setTimeout(() => navigate("/home"), 400);
-            } else {
-                showFlash(
-                    `Error: ${payload?.error || payload?.message || payload?.raw || "Could not create listing."}`,
-                    "error"
-                );
-            }
-        } catch (e) {
-            showFlash("Network error. Please try again.", "error");
-        }
+//             if (res.ok && (payload?.success ?? true)) {
+//                 setFlash({ type: "success", text: "Listing created successfully!" });
+//                 // small delay so users can see the banner (optional)
+//                 setTimeout(() => navigate("/home"), 400);
+//             } else {
+//                 showFlash(
+//                     `Error: ${payload?.error || payload?.message || payload?.raw || "Could not create listing."}`,
+//                     "error"
+//                 );
+//             }
+//         } catch (e) {
+//             showFlash("Network error. Please try again.", "error");
+//         }
+//     }
+    function onSubmit() {
+        console.log("submitted");
     }
 
     if (loading) return <div><NavBar /> Loading...</div>;
     if (error) return <div><NavBar /> Error: {error.message}</div>;
     if (!listing) return <div><NavBar /> No listing found</div>;
+
+    //get all info from listing data into variables - needs to be after early returns ^
+    const post_id = listing.post_id
+    const title = listing.title
+    const creator = listing.creator
+    const rent = listing.rent
+    const addr = listing.addr
+    const utils = listing.utils
+    const bed = listing.bed
+    const bath = listing.bath
+    const sqFT = listing.sqFT
+    const description = listing.description
+    const tags = listing.tags
+    const roommates = listing.roommates
+    const llrating = listing.llRating
+    const comments = listing.comments
+    const image_paths = listing.image_paths
+    const creator_name = listing.creator_name ?? listing.creatorName ?? listing.poster_name ?? listing.name ?? null;
+    const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
 
     return (
         <form
