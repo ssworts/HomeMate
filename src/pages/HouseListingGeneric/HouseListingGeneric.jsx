@@ -19,11 +19,10 @@ import "swiper/css/navigation";
 import placeholder from "../../assets/placeholder_img.png";
 import { BASE_URL } from "../../App";
 import CommentSection from "../../components/CommentSection/CommentSection";
+import EditListingButton from "../../components/EditListingButton/EditListingButton";
 
 
 export default function HouseListingGeneric() {
-    //ok but how does it know when i click the card get this id and put it in the route - ask aaron?
-    //maybe has to do with homepage on click?
     const { id } = useParams(); //takes out from dynamic route
 
     const [listing, setListing] = useState(null);
@@ -220,6 +219,9 @@ export default function HouseListingGeneric() {
 
                         </div>
                     </div>
+
+                    {/* edit listing button - for now on ALL but must render conditionally */}
+                    <EditListingButton postId={post_id}/>
 
                     {/* Right: details */}
                     <div className={styles.details}>

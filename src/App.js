@@ -38,7 +38,7 @@ function App() {
         <Route path="*" element={<div style={{padding:16}}>No route matched</div>} />
         <Route path="/profile/:user_id" element={<ViewProfilePage />} />
         <Route path="/dev/profiles" element={<DevProfileLauncher />} />
-        <Route path="/edit-listing" element={<EditListingPage/>}/>
+        <Route path="/edit-listing/:id" element={<EditListingPage />} />
       </Routes>
     </Router>
   );

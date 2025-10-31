@@ -3,9 +3,10 @@ import { useForm, Controller } from "react-hook-form";
 import TagsInput from "../TagsInput/TagsInput";
 import Rating from "react-rating";
 import styles from "./EditListingForm.module.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { BASE_URL } from "../../App";
 import RoommateSelector from "../RoommateSelector/RoommateSelector";
+import NavBar from "../../components/NavBar/NavBar";
 
 export default function EditListingPage() {
     const {
@@ -28,6 +29,55 @@ export default function EditListingPage() {
         }
     }, [submitCount, errors]);
 
+    //fetch post data to prefill form
+    const { id } = useParams(); // get post id from previous page via dynamic routing (it's in the url)
+
+    const [listing, setListing] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    //fetch data for post with that id from backend w useEffect
+    useEffect(() => {
+        const fetchPost = async () => {
+            setLoading(true);
+            setError(null);
+            //view listing php is correct for this use case (not edit YET just fetch info)
+            try {
+                const response = await fetch(`${BASE_URL}backend/view_listing.php?id=${id}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                setListing(data); //populate the listing data
+            } catch(error) {
+                setError(error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        if (id) { // Only fetch if an ID is present
+            fetchPost();
+        }
+    }, [id]); //rerun effect when id chngs
+
+    //get all info from listing data into variables
+    const post_id = listing.post_id
+    const title = listing.title
+    const creator = listing.creator
+    const rent = listing.rent
+    const addr = listing.addr
+    const utils = listing.utils
+    const bed = listing.bed
+    const bath = listing.bath
+    const sqFT = listing.sqFT
+    const description = listing.description
+    const tags = listing.tags
+    const roommates = listing.roommates
+    const llrating = listing.llRating
+    const comments = listing.comments
+    const image_paths = listing.image_paths
+    const creator_name = listing.creator_name ?? listing.creatorName ?? listing.poster_name ?? listing.name ?? null;
+    const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
 
     const navigate = useNavigate();
 
@@ -133,6 +183,10 @@ export default function EditListingPage() {
             showFlash("Network error. Please try again.", "error");
         }
     }
+
+    if (loading) return <div><NavBar /> Loading...</div>;
+    if (error) return <div><NavBar /> Error: {error.message}</div>;
+    if (!listing) return <div><NavBar /> No listing found</div>;
 
     return (
         <form
