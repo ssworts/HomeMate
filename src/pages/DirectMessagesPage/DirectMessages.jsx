@@ -5,7 +5,6 @@ import styles from "./DirectMessages.module.css";
 import returnIcon from "../../assets/returnIcon.png";
 import { BASE_URL } from "../../App";
 
-/** Dedupe helpers — prevent duplicates by id */
 function useDedupe() {
     const lastIdRef = useRef(0);
     const seenIdsRef = useRef(new Set());
@@ -47,8 +46,7 @@ export default function DirectMessagePage() {
     const bottomRef = useRef(null);
     const { seed, mergeById, getSinceQS } = useDedupe();
 
-    const scrollToBottom = () =>
-        bottomRef.current?.scrollIntoView({ behavior: "auto" });
+    const scrollToBottom = () => bottomRef.current?.scrollIntoView({ behavior: "auto" });
 
     const loadConversation = async () => {
         const res = await fetch(
@@ -63,6 +61,7 @@ export default function DirectMessagePage() {
         setOtherUser(data.other_user);
         setMessages(data.messages || []);
         seed(data.messages || []);
+
         // notify backend that this conversation was opened
         fetch(`${BASE_URL}/backend/messages/mark_read.php`, {
             method: "POST",
@@ -70,10 +69,23 @@ export default function DirectMessagePage() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ conversation_id: Number(threadId) }),
         });
-
     };
 
+    const [flash, setFlash] = useState({ type: "", text: "" });
+    const flashTimerRef = useRef(null);
 
+    function showFlash(text, type = "error", ms = 4000) {
+        setFlash({ type, text });
+        if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+        flashTimerRef.current = setTimeout(() => setFlash({ type: "", text: "" }), ms);
+    }
+
+    // Clean up any flash timer on unmount
+    useEffect(() => {
+        return () => {
+            if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+        };
+    }, []);
 
     useEffect(() => {
         let alive = true;
@@ -95,16 +107,13 @@ export default function DirectMessagePage() {
     useLayoutEffect(scrollToBottom, [messages]);
 
     /**
-     * Visibility-aware polling:
-     * - Completely SUSPENDS when the tab is hidden (no timers, no fetch).
-     * - Aborts any in-flight fetch on hide.
-     * - On show, performs ONE immediate fetch, then resumes 700ms cadence.
+     * Visibility-aware polling
      */
     useEffect(() => {
         let alive = true;
-        let controller = null;       // AbortController for the current fetch
-        let timerId = null;          // next poll timeout id
-        let running = false;         // guard against overlapping polls
+        let controller = null;
+        let timerId = null;
+        let running = false;
         let visible = document.visibilityState === "visible";
 
         const clearPending = () => {
@@ -148,35 +157,36 @@ export default function DirectMessagePage() {
             } finally {
                 running = false;
                 controller = null;
-                // only schedule next tick if still visible
                 if (alive && visible) schedule(700);
             }
         };
 
         const onVisibility = () => {
             const nowVisible = document.visibilityState === "visible";
-            if (nowVisible === visible) return; // no change
+            if (nowVisible === visible) return;
             visible = nowVisible;
-
             if (!visible) {
-                // tab became hidden: stop ALL activity
                 clearPending();
             } else {
-                // tab became visible: do an immediate single fetch, then resume cadence
                 clearPending();
                 pollOnce();
             }
         };
 
-        // Initial kick: only start if visible
         if (visible) {
-            pollOnce(); // immediate
+            pollOnce();
         }
 
         document.addEventListener("visibilitychange", onVisibility);
-        // Mobile Safari lifecycle quirks: also stop on pagehide/freeze, resume on pageshow
-        const stopAll = () => { visible = false; clearPending(); };
-        const resumeAll = () => { visible = true; clearPending(); pollOnce(); };
+        const stopAll = () => {
+            visible = false;
+            clearPending();
+        };
+        const resumeAll = () => {
+            visible = true;
+            clearPending();
+            pollOnce();
+        };
         window.addEventListener("pagehide", stopAll);
         window.addEventListener("pageshow", resumeAll);
 
@@ -188,12 +198,17 @@ export default function DirectMessagePage() {
             window.removeEventListener("pageshow", resumeAll);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [threadId, BASE_URL]); // restart loop when switching threads
+    }, [threadId, BASE_URL]);
 
     const send = async () => {
         const text = draft.trim();
         if (!text) return;
-        setDraft("");
+
+        if (text.length > 200) {
+            showFlash("Message too long (max 200 characters).", "error");
+            return;
+        }
+
         try {
             const res = await fetch(`${BASE_URL}/backend/messages/send_message.php`, {
                 method: "POST",
@@ -205,13 +220,17 @@ export default function DirectMessagePage() {
                 }),
             });
             const data = await res.json();
-            if (!res.ok || data.error) throw new Error(data.error || "Send failed.");
-            // Route the just-sent message through the deduper
+
+            if (!res.ok || data.error) {
+                showFlash(data.error || "Send failed.", "error");
+                return;
+            }
+
+            setDraft("");
             mergeById(setMessages, [data.message]);
-            // Scroll down on send
             bottomRef.current?.scrollIntoView({ behavior: "smooth" });
         } catch (e) {
-            setErr(e.message);
+            showFlash(e.message || "Network error. Please try again.", "error");
         }
     };
 
@@ -224,8 +243,12 @@ export default function DirectMessagePage() {
 
     return (
         <div className={styles.pageWrap}>
-            <NavBar />
+            {/* Sticky NavBar */}
+            <div className={styles.navBarWrap}>
+                <NavBar />
+            </div>
 
+            {/* Sticky conversation header */}
             <div className={styles.threadBar}>
                 <button
                     className={styles.backBtn}
@@ -234,14 +257,34 @@ export default function DirectMessagePage() {
                 >
                     <img className={styles.backIcon} src={returnIcon} alt="" />
                 </button>
+
+                {/* Conversation name + subtitle inside threadBar */}
                 <div className={styles.threadInfo}>
-                    <div className={styles.threadName}>
+                    <div
+                        className={styles.threadName}
+                        onClick={() => {
+                            if (otherUser?.id) navigate(`/profile/${otherUser.id}`);
+                        }}
+                        title="View Profile"
+                    >
                         {otherUser?.name || "Direct Message"}
                     </div>
                     <div className={styles.threadSub}>{otherUser?.subtitle || ""}</div>
                 </div>
             </div>
 
+            {/* Flash message display */}
+            {flash.text && (
+                <div
+                    className={
+                        flash.type === "error" ? styles.alertError : styles.alertSuccess
+                    }
+                >
+                    {flash.text}
+                </div>
+            )}
+
+            {/* Scrollable chat area */}
             <div className={styles.chatWrap}>
                 <div className={styles.scroller}>
                     {loading && <div>Loading…</div>}

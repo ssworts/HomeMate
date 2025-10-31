@@ -5,6 +5,21 @@ $input = json_decode(file_get_contents('php://input'), true) ?? [];
 $conversationId = isset($input['conversation_id']) ? (int)$input['conversation_id'] : 0;
 $body = isset($input['body']) ? trim((string)$input['body']) : '';
 
+$body = isset($input['body']) ? trim((string)$input['body']) : '';
+
+if ($conversationId <= 0 || $body === '') fail(400, "conversation_id and body required");
+
+// ✅ new size check
+if (mb_strlen($body) > 200) {
+    http_response_code(400);
+    echo json_encode([
+        "success" => false,
+        "error"   => "Message too long (max 200 characters)."
+    ]);
+    exit;
+}
+
+
 if ($conversationId <= 0 || $body === '') fail(400, "conversation_id and body required");
 
 // Verify membership
