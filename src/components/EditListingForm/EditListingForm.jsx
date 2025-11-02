@@ -17,7 +17,7 @@ export default function EditListingPage() {
         formState: { errors, submitCount },
         reset,
     } = useForm({
-        defaultValues: { llRating: 0 },
+        defaultValues: { llRating: 1 },
         mode: "onSubmit",
     });
 
@@ -122,75 +122,76 @@ export default function EditListingPage() {
     };
 
 
-//     async function onSubmit(data) {
-//         const formData = new FormData();
-//         // Require at least one uploaded photo
-//         if (selectedImages.length === 0) {
-//             showFlash("Please upload at least one photo before submitting.", "error");
-//             return;
-//         }
-//         const address =
-//             data.addressLine1 + (data.addressLine2 ? " " + data.addressLine2 : "");
-//         formData.append("address", address);
+    async function onSubmit(data) {
+        const formData = new FormData();
+        // Require at least one uploaded photo (unless there are existing ones alr)
+        if (!(image_paths.length === 0) && (selectedImages.length === 0)) {
+            showFlash("Please upload at least one photo before submitting.", "error");
+            return;
+        }
+        const address =
+            data.addressLine1 + (data.addressLine2 ? " " + data.addressLine2 : "");
+        formData.append("address", address);
 
-//         for (const key in data) {
-//             if (key === "addressLine1" || key === "addressLine2" || key === "images") continue;
+        for (const key in data) {
+            if (key === "addressLine1" || key === "addressLine2" || key === "images") continue;
 
-//             if (key === "roommates") {
-//                 if (Array.isArray(data.roommates)) {
-//                     data.roommates.forEach((r) => {
-//                         if (r && typeof r === "object" && "id" in r) {
-//                             formData.append("roommates[]", `${r.name}|${r.id}`);
-//                         } else if (typeof r === "string") {
-//                             formData.append("roommates[]", r.trim());
-//                         }
-//                     });
-//                 }
-//             } else if (key === "utilities" || key === "tags") {
-//                 if (Array.isArray(data[key])) {
-//                     data[key].forEach((val) => {
-//                         formData.append(`${key}[]`, val);
-//                     });
-//                 }
-//             } else {
-//                 formData.append(key, data[key]);
-//             }
-//         }
+            if (key === "roommates") {
+                if (Array.isArray(data.roommates)) {
+                    data.roommates.forEach((r) => {
+                        if (r && typeof r === "object" && "id" in r) {
+                            formData.append("roommates[]", `${r.name}|${r.id}`);
+                        } else if (typeof r === "string") {
+                            formData.append("roommates[]", r.trim());
+                        }
+                    });
+                }
+            } else if (key === "utils" || key === "tags") {
+                if (Array.isArray(data[key])) {
+                    data[key].forEach((val) => {
+                        formData.append(`${key}[]`, val);
+                    });
+                }
+            } else {
+                formData.append(key, data[key]);
+            }
+        }
 
-// // ✅ Append files after collecting the rest of the data
-//         selectedImages.forEach((file) => {
-//             formData.append("images[]", file);
-//         });
+        // ✅ Append files after collecting the rest of the data
+        selectedImages.forEach((file) => {
+            formData.append("images[]", file);
+        });
 
+        //append post_id! backend needs it
+        formData.append("post_id", id);
 
-//         try {
-//             const res = await fetch(`${BASE_URL}backend/edit_listing.php`, {
-//                 method: "POST",
-//                 body: formData,
-//             });
+        //do the fetch to backend
+        try {
+            const res = await fetch(`${BASE_URL}backend/edit_listing.php`, {
+                method: "POST",
+                body: formData,
+                credentials: "include", //important for session verification
+            });
 
-//             // Try JSON first, fall back to raw text
-//             const ct = res.headers.get("content-type") || "";
-//             const payload = ct.includes("application/json")
-//                 ? await res.json()
-//                 : { raw: await res.text() };
+            // Try JSON first, fall back to raw text
+            const ct = res.headers.get("content-type") || "";
+            const payload = ct.includes("application/json")
+                ? await res.json()
+                : { raw: await res.text() };
 
-//             if (res.ok && (payload?.success ?? true)) {
-//                 setFlash({ type: "success", text: "Listing created successfully!" });
-//                 // small delay so users can see the banner (optional)
-//                 setTimeout(() => navigate("/home"), 400);
-//             } else {
-//                 showFlash(
-//                     `Error: ${payload?.error || payload?.message || payload?.raw || "Could not create listing."}`,
-//                     "error"
-//                 );
-//             }
-//         } catch (e) {
-//             showFlash("Network error. Please try again.", "error");
-//         }
-//     }
-    function onSubmit() {
-        console.log("submitted");
+            if (res.ok && (payload?.success ?? true)) {
+                setFlash({ type: "success", text: "Listing updated successfully!" });
+                // small delay so users can see the banner (optional)
+                setTimeout(() => navigate("/home"), 400);
+            } else {
+                showFlash(
+                    `Error: ${payload?.error || payload?.message || payload?.raw || "Could not create listing."}`,
+                    "error"
+                );
+            }
+        } catch (e) {
+            showFlash("Network error. Please try again.", "error");
+        }
     }
 
     if (loading) return <div><NavBar /> Loading...</div>;
@@ -476,7 +477,7 @@ export default function EditListingPage() {
                 />
             </div>
 
-            <div className={styles.inputGroup}>
+            {/* <div className={styles.inputGroup}>
                 <Controller
                     name="llRating"
                     control={control}
@@ -491,12 +492,36 @@ export default function EditListingPage() {
                             <Rating
                                 emptySymbol={<span style={{ fontSize: "2rem", color: "#ccc" }}>☆</span>}
                                 fullSymbol={<span style={{ fontSize: "2rem", color: "#EC221F" }}>★</span>}
-                                value={field.value ?? 0}
+                                value={field.value ?? 1}
                                 onChange={(rate) => field.onChange(rate)}
-                                onClick={(rate) => field.onChange(rate)}
+                                // onClick={(rate) => field.onChange(rate)}
                             />
                             {errors.llRating && (
                                 <p className={styles.fieldError}>{errors.llRating.message}</p>
+                            )}
+                        </div>
+                    )}
+                /> */}
+                <div className={styles.inputGroup}>
+                <Controller
+                    name="llRating"
+                    control={control}
+                    rules={{
+                        required: "Landlord rating is required",
+                        validate: (v) => v > 0 || "Landlord rating is required",
+                    }}
+                    render={({ field }) => (
+                        <div>
+                            <label>Landlord Rating</label>
+                            <br />
+                            <Rating
+                                emptySymbol={<span style={{ fontSize: "2rem", color: "#ccc" }}>☆</span>}
+                                fullSymbol={<span style={{ fontSize: "2rem", color: "#EC221F" }}>★</span>}
+                                initialRating={field.value}
+                                onClick={(rate) => field.onChange(rate)}
+                            />
+                            {errors.landlord_rating && (
+                                <p className={styles.fieldError}>{errors.landlord_rating.message}</p>
                             )}
                         </div>
                     )}
