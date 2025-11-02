@@ -40,23 +40,22 @@
 /* Show desktop carousel */
 .desktopOnly { display: block; }
 
-/* LEFT: IMAGE SECTION - 50% */
+/* LEFT: IMAGE + MAP - 50% wrapped by heroWrap */
 .heroWrap {
   flex: 0 0 calc(50% - 22.5px);
   display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  height: 550px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #f0f0f0;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: stretch; /* <- this is key */
 }
 
 .carouselWrap {
   width: 100%;
-  height: 100%;
+  height: 550px; /* moved from heroWrap */
   position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f0f0f0;
 }
 
 .hero {
