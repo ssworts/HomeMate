@@ -63,7 +63,8 @@ export default function MapViewListing({address}) {
             minHeight: "200px",
             width: "100%",
             borderRadius: "8px",
-            flex: "4"
+            flex: "4",
+            zIndex: "1"
             }}
         />
     )
