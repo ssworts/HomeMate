@@ -135,7 +135,7 @@ export default function SettingsPage() {
 
     async function handleLogout() {
   try {
-    const res = await fetch(`${BASE_URL}/backend/logout.php`, {
+    const res = await fetch(`${BASE_URL}backend/logout.php`, {
       method: "POST",
       credentials: "include",
     });
