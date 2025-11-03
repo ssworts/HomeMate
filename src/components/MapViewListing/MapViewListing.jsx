@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import iconUrl from 'leaflet/dist/images/marker-icon.png';
+import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
 
 export default function MapViewListing({address}) {
     const mapRef = useRef(null);
@@ -8,6 +10,15 @@ export default function MapViewListing({address}) {
     useEffect(() => {
         if (!containerRef.current) return;
         if (!address) return;
+
+        // Fix marker
+        const defaultIcon = L.icon({
+            iconUrl,
+            shadowUrl,
+            iconSize: [25, 41],
+            iconAnchor: [12, 41]
+        });
+        L.Marker.prototype.options.icon = defaultIcon;
 
         async function init() {
             // Basic geocoding using Nominatim API
@@ -40,9 +51,9 @@ export default function MapViewListing({address}) {
         init();
 
         //invalidate after layout
-        requestAnimationFrame(() => {
+        setTimeout(() => {
             mapRef.current?.invalidateSize();
-        });
+        }, 50);
 
         // Cleanup
         return () => {
@@ -59,7 +70,7 @@ export default function MapViewListing({address}) {
             minHeight: "200px",
             width: "100%",
             borderRadius: "8px",
-            // overflow: "hidden", - can readd later
+            flex: "4"
             }}
         />
     )
