@@ -14,7 +14,6 @@ import ViewProfilePage from "./pages/ViewProfilePage/ViewProfilePage";
 import DevProfileLauncher from "./pages/DevProfileLaucher";
 import MessagesPage from "./pages/MessagesListPage/MessagesPage";
 import DirectMessagePage from "./pages/DirectMessagesPage/DirectMessages";
-import "leaflet/dist/leaflet.css";
 
 
 /*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import "leaflet/dist/leaflet.css";
 
 export default function MapViewListing({address}) {
     const mapRef = useRef(null);
@@ -12,15 +11,19 @@ export default function MapViewListing({address}) {
 
         async function init() {
             // Basic geocoding using Nominatim API
-            const res = await fetch(
-                `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-                address
-                )}&format=json&limit=1`
-            );
-            const data = await res.json();
-            if (!data.length) return;
+            // const res = await fetch(
+            //     `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+            //     address
+            //     )}&format=json&limit=1`
+            // );
+            // const data = await res.json();
+            // if (!data.length) return;
 
-            const { lat, lon } = data[0];
+            // const { lat, lon } = data[0];
+
+            //no fetch bc not working ^, hard code FOR NOW
+            const lat = 42.8864;
+            const lon = -78.8784;
 
             //create map
             mapRef.current = L.map(containerRef.current).setView([lat, lon], 15);
