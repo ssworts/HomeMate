@@ -21,20 +21,13 @@ export default function MapViewListing({address}) {
         L.Marker.prototype.options.icon = defaultIcon;
 
         async function init() {
-            // Basic geocoding using Nominatim API
-            // const res = await fetch(
-            //     `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-            //     address
-            //     )}&format=json&limit=1`
-            // );
-            // const data = await res.json();
-            // if (!data.length) return;
-
-            // const { lat, lon } = data[0];
-
-            //no fetch bc not working ^, hard code FOR NOW
-            const lat = 42.8864;
-            const lon = -78.8784;
+            // Basic geocoding using locationiq API
+            const res = await fetch(
+            `https://us1.locationiq.com/v1/search?key=${process.env.REACT_APP_LIQ_KEY}&q=${encodeURIComponent(address)}&format=json`
+            );
+            const data = await res.json();
+            if (!data.length) return;
+            const { lat, lon } = data[0];
 
             //create map
             mapRef.current = L.map(containerRef.current).setView([lat, lon], 15);
