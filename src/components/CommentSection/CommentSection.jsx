@@ -1,146 +1,355 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect, useCallback } from "react"; 
+import { Link, useParams } from "react-router-dom"; 
 import styles from "./CommentSection.module.css";
-import profilePic from "../../assets/profile.png";
+import profilePic from "../../assets/profile.png"; 
 
-/* Renders one comment and its replies recursively */
-function CommentItem({ comment, depth, onAddReply }) {
-  const [showReplyBox, setShowReplyBox] = useState(false);
-  const [replyText, setReplyText] = useState("");
+// Define your backend API URL (MUST BE UPDATED to your server's actual address)
+const API_BASE_URL = "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/"; 
 
-  const marginLeft =
-    depth === 0 ? "0px" : depth === 1 ? "25px" : "45px"; // capped indentation
 
-  return (
-    <div
-      className={styles.replyBlock}
-      data-depth={depth}
-      style={{
-        marginLeft,
-        borderLeft: depth > 0 ? "2px solid #e5e5e5" : "none",
-        paddingLeft: "12px",
-      }}
-    >
-      <div className={styles.commentCard}>
-        <Link to={`/profile/${comment.user.id}`}>
-          <img src={profilePic} alt="Profile" className={styles.avatar} />
-        </Link>
-        <div className={styles.commentContent}>
-          <div className={styles.commentUser}>@{comment.user.name}</div>
-          <div className={styles.commentText}>{comment.text}</div>
-          <button
-            className={styles.replyBtn}
-            onClick={() => setShowReplyBox(!showReplyBox)}
-          >
-            Reply
-          </button>
+// =======================================================
+// ✨ UTILITY FUNCTIONS
+// =======================================================
 
-          {showReplyBox && (
-            <div className={styles.replyInputRow}>
-              <input
-                type="text"
-                placeholder="Write a reply..."
-                value={replyText}
-                onChange={(e) => setReplyText(e.target.value)}
-                className={styles.replyInput}
-              />
-              <button
-                className={styles.postBtn}
-                onClick={() => {
-                  if (!replyText.trim()) return;
-                  onAddReply(comment.id, replyText);
-                  setReplyText("");
-                  setShowReplyBox(false);
-                }}
-              >
-                Post
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+// Regex to find the backend format: [USER_ID:123]
+// Captures the numeric ID in group 1.
+const USER_ID_TAG_REGEX = /\[USER_ID:(\d+)\]/g;
 
-      {comment.replies.map((reply) => (
-        <CommentItem
-          key={reply.id}
-          comment={reply}
-          depth={depth + 1}
-          onAddReply={onAddReply}
-        />
-      ))}
-    </div>
-  );
-}
+/**
+ * Parses comment text, converts [USER_ID:ID] tags into clickable profile links,
+ * using the provided userMap to display the username.
+ * @param {string} text The raw comment text that may contain [USER_ID:ID] tags.
+ * @param {Object} userMap A map of {ID: Name} used for displaying the name.
+ * @returns {Array<JSX.Element|string>} An array of React elements (text nodes and links).
+ */
+const parseCommentText = (text, userMap) => {
+    if (!text) return [];
 
-/* Main Comments section */
-export default function CommentSection() {
-  const [comments, setComments] = useState([]);
-  const [newComment, setNewComment] = useState("");
+    let parts = [];
+    let lastIndex = 0;
+    let keyIndex = 0; 
 
-  const handleAddComment = () => {
-    if (!newComment.trim()) return;
-    const comment = {
-      id: Date.now(),
-      user: { id: 1, name: "You" },
-      text: newComment,
-      replies: [],
-    };
-    setComments([...comments, comment]);
-    setNewComment("");
-  };
+    // Use replace function to iterate over all matches and capture text in between
+    text.replace(USER_ID_TAG_REGEX, (match, userId, offset) => {
+        
+        // 1. Capture the preceding text (plain text before the link)
+        if (offset > lastIndex) {
+            parts.push(text.substring(lastIndex, offset));
+        }
 
-  // Recursive reply adder
-  const addReplyRecursive = (items, parentId, replyText) =>
-    items.map((item) => {
-      if (item.id === parentId) {
-        const reply = {
-          id: Date.now(),
-          user: { id: 1, name: "You" },
-          text: replyText,
-          replies: [],
-        };
-        return { ...item, replies: [...item.replies, reply] };
-      } else if (item.replies.length > 0) {
-        return {
-          ...item,
-          replies: addReplyRecursive(item.replies, parentId, replyText),
-        };
-      }
-      return item;
+        // 2. Determine display name: Use the mapped name or fallback to the generic ID placeholder.
+        const displayName = userMap[userId] || `User #${userId}`;
+        const profileLink = `/profile/${userId}`; 
+        
+        parts.push(
+            <Link 
+                key={keyIndex++} 
+                to={profileLink} 
+                className={styles.commentProfileLink || "comment-profile-link"}
+            >
+                {/* Display the determined name/placeholder */}
+                @{displayName}
+            </Link>
+        );
+
+        // 3. Update the starting index for the next search
+        lastIndex = offset + match.length;
+        return match;
     });
 
-  const handleAddReply = (parentId, replyText) => {
-    if (!replyText.trim()) return;
-    setComments(addReplyRecursive(comments, parentId, replyText));
-  };
+    // 4. Capture any remaining text after the last link
+    if (lastIndex < text.length) {
+        parts.push(text.substring(lastIndex));
+    }
 
-  return (
-    <div className={styles.commentSection}>
-      <h3 className={styles.heading}>Comments</h3>
+    return parts;
+};
 
-      <div className={styles.newCommentRow}>
-        <input
-          type="text"
-          placeholder="Add a comment..."
-          value={newComment}
-          onChange={(e) => setNewComment(e.target.value)}
-          className={styles.inputBox}
-        />
-        <button className={styles.postBtn} onClick={handleAddComment}>
-          Post
-        </button>
-      </div>
 
-      <div className={styles.commentList}>
-        {comments.map((comment) => (
-          <CommentItem
-            key={comment.id}
-            comment={comment}
-            depth={0}
-            onAddReply={handleAddReply}
-          />
-        ))}
-      </div>
-    </div>
-  );
+// -------------------------------------------------------------------------
+// Helper function to recursively find all unique IDs tagged in comments
+// -------------------------------------------------------------------------
+const extractTaggedUserIds = (commentList) => {
+    const ids = new Set();
+    
+    const traverse = (items) => {
+        items.forEach(item => {
+            // Check current comment
+            if (item.text) {
+                const matches = [...item.text.matchAll(USER_ID_TAG_REGEX)];
+                matches.forEach(match => ids.add(match[1])); 
+            }
+            // Check replies recursively
+            if (item.replies && item.replies.length > 0) {
+                traverse(item.replies);
+            }
+        });
+    };
+    
+    traverse(commentList);
+    // Convert Set of strings (IDs) to an Array of strings
+    return Array.from(ids); 
+};
+
+
+// =======================================================
+// CommentItem COMPONENT 
+// =======================================================
+
+/* Renders one comment and its replies recursively */
+function CommentItem({ comment, depth, onAddReply, userMap }) {
+    const [showReplyBox, setShowReplyBox] = useState(false);
+    const [replyText, setReplyText] = useState("");
+
+    const marginLeft =
+        depth === 0 ? "0px" : depth === 1 ? "25px" : "45px"; 
+
+    const profileSrc = comment.user.avatarPath 
+        ? comment.user.avatarPath 
+        : profilePic;
+
+    // Process the comment text for links using the parser and userMap
+    const parsedCommentText = parseCommentText(comment.text, userMap);
+
+    return (
+        <div
+            className={styles.replyBlock}
+            data-depth={depth}
+            style={{
+                marginLeft,
+                borderLeft: depth > 0 ? "2px solid #e5e5e5" : "none",
+                paddingLeft: "12px",
+            }}
+        >
+            <div className={styles.commentCard}>
+                <Link to={`/profile/${comment.user.id}`}>
+                    <img src={profileSrc} alt="Profile" className={styles.avatar} />
+                </Link>
+                <div className={styles.commentContent}>
+                    <div className={styles.commentUser}>@{comment.user.name}</div>
+                    
+                    {/* RENDER THE PARSED TEXT/LINKS */}
+                    <div className={styles.commentText}>{parsedCommentText}</div> 
+                    
+                    <button
+                        className={styles.replyBtn}
+                        onClick={() => setShowReplyBox(!showReplyBox)}
+                    >
+                        Reply
+                    </button>
+
+                    {showReplyBox && (
+                        <div className={styles.replyInputRow}>
+                            <input
+                                type="text"
+                                placeholder="Write a reply..."
+                                value={replyText}
+                                onChange={(e) => setReplyText(e.target.value)}
+                                className={styles.replyInput}
+                            />
+                            <button
+                                className={styles.postBtn}
+                                onClick={() => {
+                                    if (!replyText.trim()) return;
+                                    onAddReply(comment.id, replyText); 
+                                    setReplyText("");
+                                    setShowReplyBox(false);
+                                }}
+                            >
+                                Post
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {comment.replies.map((reply) => (
+                <CommentItem
+                    key={reply.id}
+                    comment={reply}
+                    depth={depth + 1}
+                    onAddReply={onAddReply}
+                    userMap={userMap} 
+                />
+            ))}
+        </div>
+    );
+}
+
+// =======================================================
+// Main Comments section
+// =======================================================
+export default function CommentSection() {
+    const [comments, setComments] = useState([]);
+    const [newComment, setNewComment] = useState("");
+    const [userMap, setUserMap] = useState({}); 
+    
+    // State for the currently logged-in user details 
+    const [currentUserId, setCurrentUserId] = useState(0); 
+    const [currentUserName, setCurrentUserName] = useState('Guest');
+    const [currentUserAvatarPath, setCurrentUserAvatarPath] = useState(null); 
+    
+    const { id } = useParams(); 
+    const POST_ID = id; 
+    
+    // ------------------------------------------------------------------
+    // 🔑 Function to handle fetching comments, wrapped in useCallback
+    // ------------------------------------------------------------------
+    const fetchComments = useCallback(() => {
+        if (!POST_ID) return; 
+        fetch(`${API_BASE_URL}get_comments.php?post_id=${POST_ID}`)
+            .then((res) => {
+                if (!res.ok) throw new Error("Failed to fetch comments");
+                return res.json();
+            })
+            .then((data) => {
+                setComments(data);
+            })
+            .catch((error) => console.error("Comment Fetch Error:", error));
+    }, [POST_ID]);
+
+
+    // --- 1. useEffect to fetch initial data (User Info and Comments) ---
+    useEffect(() => {
+        // Fetch current user info
+        fetch(`${API_BASE_URL}get_user_info.php`)
+            .then(res => res.json())
+            .then(data => {
+                setCurrentUserId(data.user_id);
+                setCurrentUserName(data.user_name);
+                setCurrentUserAvatarPath(data.avatar_path); 
+            })
+            .catch(error => console.error("User Fetch Error:", error));
+        
+        // Initial comment fetch
+        fetchComments();
+    }, [fetchComments]); 
+
+
+    // --- 2. useEffect to fetch Usernames for all tagged IDs ---
+    useEffect(() => {
+        if (comments.length === 0) return;
+
+        const taggedIds = extractTaggedUserIds(comments);
+        
+        if (taggedIds.length > 0) {
+            fetch(`${API_BASE_URL}get_usernames_by_id.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_ids: taggedIds }),
+            })
+            .then(res => {
+                if (!res.ok) throw new Error("Failed to fetch usernames.");
+                return res.json();
+            })
+            .then(data => {
+                const newMap = {};
+                data.forEach(user => {
+                    newMap[String(user.id)] = user.name; 
+                });
+                setUserMap(newMap);
+            })
+            .catch(error => console.error("Tagged User Fetch Error:", error));
+        }
+    }, [comments]); 
+    
+    
+    // --- Recursive Reply Adder Helper (No Change) ---
+    const addReplyRecursive = (items, parentId, newReply) =>
+        items.map((item) => {
+            if (item.id === parentId) {
+                return { ...item, replies: [...item.replies, newReply] };
+            } else if (item.replies.length > 0) {
+                return {
+                    ...item,
+                    replies: addReplyRecursive(item.replies, parentId, newReply),
+                };
+            }
+            return item;
+        });
+        
+    // --- Core POST Logic (Updated to force re-fetch) ---
+    const postCommentToBackend = (parentId, text) => {
+        if (!text.trim() || !POST_ID || currentUserId === 0) {
+            if(currentUserId === 0) alert("You must be logged in to post a comment.");
+            return; 
+        } 
+
+        const commentData = {
+            post_id: POST_ID, 
+            user_id: currentUserId, 
+            content: text,
+            parent_id: parentId,
+        };
+
+        fetch(`${API_BASE_URL}post_comment.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(commentData),
+        })
+        .then(res => res.json())
+        .then(response => {
+            if (response.error || !response.id) {
+                console.error("Backend Error:", response.error || "Missing ID in response.");
+                return;
+            }
+
+            // 🔑 CORE CHANGE: Re-fetch all comments to get the database-saved 
+            // version which contains the [USER_ID:ID] tag.
+            fetchComments(); 
+        })
+        .catch(error => console.error("Post Error:", error));
+    };
+    
+    // --- Frontend Handlers (No Change) ---
+    const handleAddComment = () => {
+        if (!newComment.trim()) return;
+        postCommentToBackend(0, newComment); 
+        setNewComment("");
+    };
+
+    const handleAddReply = (parentId, replyText) => {
+        postCommentToBackend(parentId, replyText);
+    };
+    
+    // --- JSX Render (No Change) ---
+
+    return (
+        <div className={styles.commentSection}>
+            <h3 className={styles.heading}>Comments</h3>
+            <p className={styles.userStatus}>
+                Posting as: <strong>{currentUserName}</strong> (ID: {currentUserId})
+            </p>
+
+            <div className={styles.newCommentRow}>
+                <input
+                    type="text"
+                    placeholder={currentUserId === 0 ? "Log in to add a comment..." : "Add a comment..."}
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    className={styles.inputBox}
+                    disabled={currentUserId === 0} 
+                />
+                <button 
+                    className={styles.postBtn} 
+                    onClick={handleAddComment}
+                    disabled={currentUserId === 0 || !newComment.trim()}
+                >
+                    Post
+                </button>
+            </div>
+
+            <div className={styles.commentList}>
+                {comments.map((comment) => (
+                    <CommentItem
+                        key={comment.id}
+                        comment={comment}
+                        depth={0}
+                        onAddReply={handleAddReply}
+                        userMap={userMap} 
+                    />
+                ))}
+            </div>
+        </div>
+    );
 }

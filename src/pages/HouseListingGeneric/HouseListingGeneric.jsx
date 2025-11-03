@@ -19,6 +19,7 @@ import "swiper/css/navigation";
 import placeholder from "../../assets/placeholder_img.png";
 import { BASE_URL } from "../../App";
 import CommentSection from "../../components/CommentSection/CommentSection";
+import MapViewListing from "../../components/MapViewListing/MapViewListing";
 
 
 export default function HouseListingGeneric() {
@@ -181,45 +182,50 @@ export default function HouseListingGeneric() {
                     {/* Left: big house photo */}
                     {/* Left: big house photo (desktop only) */}
                     <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
-                    <div className={styles.carouselWrap}>
-                            {fullImageURLs.length > 1 ? (
-                                <Swiper
-                                    modules={[Navigation, Keyboard, A11y]}
-                                    slidesPerView={1}
-                                    loop={true}                      // 2+ only here
-                                    navigation={true}
-                                    keyboard={{ enabled: true }}
-                                    speed={500}
-                                    a11y={{ enabled: true }}
-                                    touchStartPreventDefault={false}
-                                    className={styles.swiper}
-                                >
-                                    {fullImageURLs.map((url, i) => (
-                                        <SwiperSlide key={i}>
+                        {/* hero wrap is around both imgs and map (left column) */}
+                            <div className={styles.carouselWrap}>
+                                    {fullImageURLs.length > 1 ? (
+                                        <Swiper
+                                            modules={[Navigation, Keyboard, A11y]}
+                                            slidesPerView={1}
+                                            loop={true}                      // 2+ only here
+                                            navigation={true}
+                                            keyboard={{ enabled: true }}
+                                            speed={500}
+                                            a11y={{ enabled: true }}
+                                            touchStartPreventDefault={false}
+                                            className={styles.swiper}
+                                        >
+                                            {fullImageURLs.map((url, i) => (
+                                                <SwiperSlide key={i}>
+                                                    <img
+                                                        src={url}
+                                                        alt={`Listing image ${i + 1}`}
+                                                        className={styles.hero}
+                                                        onError={(e) => (e.currentTarget.src = placeholder)}
+                                                    />
+                                                </SwiperSlide>
+                                            ))}
+                                        </Swiper>
+                                    ) : fullImageURLs.length === 1 ? (
+                                        <div className={styles.singleImageWrap}>
                                             <img
-                                                src={url}
-                                                alt={`Listing image ${i + 1}`}
+                                                src={fullImageURLs[0]}
+                                                alt="Listing image"
                                                 className={styles.hero}
                                                 onError={(e) => (e.currentTarget.src = placeholder)}
                                             />
-                                        </SwiperSlide>
-                                    ))}
-                                </Swiper>
-                            ) : fullImageURLs.length === 1 ? (
-                                <div className={styles.singleImageWrap}>
-                                    <img
-                                        src={fullImageURLs[0]}
-                                        alt="Listing image"
-                                        className={styles.hero}
-                                        onError={(e) => (e.currentTarget.src = placeholder)}
-                                    />
-                                </div>
-                            ) : (
-                                <img className={styles.hero} src={placeholder} alt="No images available" />
-                            )}
+                                        </div>
+                                    ) : (
+                                        <img className={styles.hero} src={placeholder} alt="No images available" />
+                                    )}
 
-                        </div>
+                            </div>
+                        
+                        {/* component for the leaflet map */}
+                        <MapViewListing address={listing.addr} />
                     </div>
+                    
 
                     {/* Right: details */}
                     <div className={styles.details}>
