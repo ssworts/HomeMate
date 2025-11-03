@@ -1,0 +1,16 @@
+.wrapper { position: relative; }
+.label { display:block; font-weight:600; margin-bottom:4px; }
+.inputBox {
+    display:flex; flex-wrap:wrap; gap:6px; border:1px solid #ccc;
+    border-radius:8px; padding:6px;
+}
+.chip {
+    background:#eee; border-radius:999px; padding:3px 7px; font-size:14px;
+}
+.chip button { background:none; border:none; margin-left:4px; cursor:pointer; }
+.dropdown {
+    position:absolute; top:100%; left:0; right:0; background:white; border:1px solid #ddd;
+    border-radius:8px; margin-top:4px; max-height:200px; overflow:auto; z-index:10;
+}
+.dropdown li { padding:6px 8px; cursor:pointer; }
+.dropdown li:hover { background:#f5f5f5; }

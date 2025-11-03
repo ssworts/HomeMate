@@ -1,135 +1,245 @@
-:root{
-    --brand: #e24c4c;         /* red header */
-    --ink: #111;              /* text */
-    --muted: #777;            /* secondary text */
-    --bg: #f7f7f7;            /* page bg */
-    --card: #fff;             /* surfaces */
-    --radius: 14px;
-  }
-  
-  .page { background: var(--bg); min-height: 100vh; overflow-x: hidden; }
+:root {
+  --brand: #e24c4c;         /* red header */
+  --ink: #111;              /* text */
+  --muted: #777;            /* secondary text */
+  --bg: #f7f7f7;            /* page bg */
+  --card: #fff;             /* surfaces */
+  --radius: 14px;
+}
 
-  .link:hover{ text-decoration: underline; }
-  
-  .iconBtn{
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    border: 1px solid rgba(255,255,255,.85);
-    background: transparent;
-    color: #fff;
-    font-size: 16px;
-    line-height: 1;
-    cursor: pointer;
-  }
-  
-  /* Search */
-  .searchRow{ max-width: 1100px; margin: 18px auto 10px; padding: 0 16px; }
-  .search{
-    width: 100%;
-    height: 44px;
-    border-radius: 24px;
-    border: 1.5px solid #bdbdbd;
-    padding: 0 16px;
-    font-size: 16px;
-    outline: none;
-    background: #fff;
-  }
-  
-  /* Toolbar (right-aligned) */
-  .toolbar{
-    max-width: 1100px;
-    margin: 6px auto 0;
-    padding: 0 16px;
-    display: flex;
-    justify-content: flex-end;
-  }
-  .postLink{
-    background: transparent;
-    border: none;
-    color: var(--ink);
-    font-weight: 600;
-    cursor: pointer;
-  }
-  
-  /* Cards grid */
-  .grid{
-    max-width: 1100px;
-    margin: 10px auto 40px;
-    padding: 0 16px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-  }
-  @media (max-width: 960px){
-    .grid{ grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  }
-  @media (max-width: 640px){
-    .grid{ grid-template-columns: 1fr; }
-  }
-  
-  .card{
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,.06);
-  }
-  
-  .price{
-    font-weight: 900;
-    font-size: 18px;
-    text-decoration: underline;
-    margin: 4px 2px 8px;
-  }
-  
-  .imageWrap{
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border-radius: 10px;
-  }
-  .imageWrap img{
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  
-  .meta{ padding: 8px 2px 2px; }
-  .title{ font-weight: 700; margin-bottom: 2px; }
-  .subtitle{ color: var(--muted); }
-  
+/* ---------- BASE LAYOUT ---------- */
+.page {
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
 
-  /* Mobile adjustments */
+.link:hover {
+  text-decoration: underline;
+}
+
+.iconBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: transparent;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---------- SEARCH + FILTER + SWITCH ROW ---------- */
+.searchRow {
+  max-width: 1100px;
+  margin: 18px auto 10px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap; /* responsive for mobile */
+}
+
+.search {
+  flex: 1;
+  height: 44px;
+  border-radius: 24px;
+  border: 1.5px solid #bdbdbd;
+  padding: 0 16px;
+  font-size: 16px;
+  outline: none;
+  background: #fff;
+}
+
+/* ---------- FILTER BUTTON ---------- */
+.filterBtn {
+  height: 44px;
+  padding: 0 20px;
+  background: var(--brand);
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.filterBtn:hover {
+  background: #c63f3f;
+}
+
+/* ---------- PUBLIC / MY LISTINGS SWITCH ---------- */
+.switch {
+  display: inline-flex;
+  background: #f0f0f0;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid #ccc;
+  flex-shrink: 0;
+}
+
+.switchBtn {
+  border: none;
+  padding: 8px 14px;
+  font-weight: 700;
+  color: #333;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.switchBtn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Active (red) state */
+.active,
+.active:hover,
+.active:focus,
+.active:active {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* ---------- TOOLBAR (RIGHT-ALIGNED BUTTONS) ---------- */
+.toolbar {
+  max-width: 1100px;
+  margin: 6px auto 0;
+  padding: 0 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.postLink {
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- LISTINGS GRID ---------- */
+.grid {
+  max-width: 1100px;
+  margin: 10px auto 40px;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.price {
+  font-weight: 900;
+  font-size: 18px;
+  text-decoration: underline;
+  margin: 4px 2px 8px;
+}
+
+.imageWrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.imageWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.meta {
+  padding: 8px 2px 2px;
+}
+
+.title {
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.subtitle {
+  color: var(--muted);
+}
+
+/* ---------- MOBILE RESPONSIVE TWEAKS ---------- */
+@media (max-width: 720px) {
+  .searchRow {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .search {
+    flex: 1 1 100%;
+  }
+
+  .filterBtn {
+    flex: 1 1 100%;
+    border-radius: 22px;
+  }
+
+  .switch {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .switchBtn {
+    flex: 1 1 50%;
+    text-align: center;
+    padding: 10px 12px; /* larger tap target */
+  }
+
+  .grid {
+    gap: 14px;
+    margin-top: 6px;
+  }
+}
+
+/* ---------- MOBILE HEADER NAV FIXES ---------- */
 @media (max-width: 600px) {
   .header {
-    flex-wrap: wrap;         /* allow items to wrap to next line */
+    flex-wrap: wrap;
     padding: 12px 12px;
-    row-gap: 8px;            /* vertical spacing when wrapped */
+    row-gap: 8px;
   }
 
   .brand {
-    flex: 1 1 100%;          /* full width so it sits on its own line */
-    justify-content: center; /* center the logo + text */
+    flex: 1 1 100%;
+    justify-content: center;
   }
 
   .nav {
     flex: 1 1 100%;
-    justify-content: center; /* center the links and icons below */
-    gap: 12px;               /* tighten spacing between links/icons */
+    justify-content: center;
+    gap: 12px;
   }
 
   .nav a,
   .iconBtn {
-    font-size: 14px;         /* slightly smaller text/icons */
+    font-size: 14px;
   }
+}
 
-
-  /* Will make logo smaller on mobile */
-  /* .brand img {
-    width: 24px;
-    height: 24px;
-  
-  .brandText {
-    font-size: 20px;
-  }   */
+@media (hover: hover) {
+  .switchBtn:hover { background: rgba(0,0,0,0.06); }
 }
