@@ -3,8 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import styles from "./ResetPassword.module.css";
 import logo from "../../assets/house-icon-red.png";
 import bgImg from "../../assets/citystrip.png";
-
-const BASE = "/CSE442/2025-Fall/cse-442d/";
+import { BASE_URL } from "../../App";
 
 function useQuery() {
   const { search } = useLocation();
@@ -48,7 +47,7 @@ export default function ResetPassword() {
       setMsg({ type: "", text: "" });
 
       // IMPORTANT: this only calls reset.php (no new email is requested)
-      const res = await fetch(`${BASE}/forgot_password/reset.php`, {
+      const res = await fetch(`${BASE_URL}/forgot_password/reset.php`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, otp, new_password: pw }),

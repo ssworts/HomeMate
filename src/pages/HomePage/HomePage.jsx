@@ -1,131 +1,279 @@
-import React from "react";
+
+
+import React, { useEffect, useState } from "react";
 import styles from "./HomePage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
-import { Link } from 'react-router-dom';
-
-import { useState, useEffect } from 'react';
+import FilterSheet from "../../components/FilterSheet/FilterSheet"; // 🧩 Added
+import { Link } from "react-router-dom";
+import { BASE_URL } from "../../App";
 
 export default function HomePage() {
-  // 1. Use useState to create a state variable for your listings
-  //    This is the *correct* way to make a variable "global" within the component
+  // ---- State -----
   const [globalLists, setGlobalLists] = useState([]);
+  const [displayLists, setDisplayLists] = useState([]); // 🧩 Added
   const [isLoading, setIsLoading] = useState(true);
+  const [scope, setScope] = useState("public"); // "public" | "mine"
+  const [showFilters, setShowFilters] = useState(false); // 🧩 Added
+  const [query, setQuery] = useState(""); // 🧩 Search text
 
-  const url = 'https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/get_homepage.php';
 
-  // 2. Wrap the fetch logic in useEffect to run it once when the component mounts
+  const [filters, setFilters] = useState({ // 🧩 Added
+    minPrice: "",
+    maxPrice: "",
+    bedrooms: "",
+    bathrooms: "",
+    minSqft: "",
+    maxSqft: "",
+    tags: [],
+    utils: [],
+    customTag: "",
+  });
+
+
+  const API_URL = `${BASE_URL}backend/get_homepage.php`;
+
+  // ---- Fetch listings whenever scope changes ----
   useEffect(() => {
+    let cancelled = false;
+
     async function fetchListings() {
+      setIsLoading(true);
       try {
+        const url = `${API_URL}?scope=${scope}&_=${Date.now()}`;
         const response = await fetch(url);
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        console.log("➡️  Fetching from:", url);
         const listings = await response.json();
+        console.log("Raw listings response:", listings);
 
-        // Map the fetched data to your desired format
-        const fetchedListings = listings.map(item => ({
-          price: item.rent,
+        const fetched = (listings || []).map((item) => ({
+          price: parseFloat(item.rent) || 0,
           title: item.title,
-          // Use optional chaining just in case image_paths is null/undefined
-          img: item.image_paths?.[0] || "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/uploads/postPhotos/noImage.jpg", //Make sure this actually works
-
-          bathrooms: item.bath || "",
-
-          bedrooms: item.bed,
-
+          img:
+            (Array.isArray(item.image_paths) && item.image_paths[0]) ||
+            `${BASE_URL}uploads/postPhotos/noImage.jpg`,
+          bathrooms: parseInt(item.bath) || 0,
+          bedrooms: parseInt(item.bed) || 0,
+          sqft: Number(item.sqFT) || 0,
+          utils: Array.isArray(item.utils)
+            ? item.utils.map((u) => u.toLowerCase())
+            : String(item.utils || "")
+                .split(",")
+                .map((u) => u.trim().toLowerCase())
+                .filter((u) => u.length > 0),
+          tags: Array.isArray(item.tags)
+            ? item.tags.map((t) => t.toLowerCase())
+            : String(item.tags || "")
+                .split(",")
+                .map((t) => t.trim().toLowerCase())
+                .filter((t) => t.length > 0),
           address: item.addr,
-
           pageLink: item.post_id,
-          
         }));
 
-        // 3. Assign the value using the state setter function
-        //    This tells React to re-render the component with the new data.
-        setGlobalLists(fetchedListings);
-        console.log("Listings successfully set in state:", fetchedListings);
-        
-      } catch (error) {
-        console.error("Could not fetch or parse listings:", error);
+        if (!cancelled) {
+          setGlobalLists(fetched);
+          console.log("✅ Listings fetched:", fetched.map(l => ({ title: l.title, sqft: l.sqft, type: typeof l.sqft })));
+          setDisplayLists(fetched); // 🧩 Added
+        }
+      } catch (err) {
+        console.error("Could not fetch or parse listings:", err);
+        if (!cancelled) {
+          setGlobalLists([]);
+          setDisplayLists([]); // 🧩 Added
+        }
       } finally {
-        // Stop loading whether successful or not
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
 
     fetchListings();
-  }, []); // The empty array [] ensures this runs only ONCE after the initial render
+    return () => {
+      cancelled = true;
+    };
+  }, [scope, API_URL]);
 
-  // --- Component's render logic ---
+  // ---- 🧩 Filter + search logic ----
+  const applyFiltersAndSearch = (searchQuery, appliedFilters) => {
+    const q = searchQuery.toLowerCase();
+    const {
+      minPrice,
+      maxPrice,
+      bedrooms,
+      bathrooms,
+      minSqft,
+      maxSqft,
+      tags,
+      utils,
+      customTag,
+    } = appliedFilters;
 
-  if (isLoading) {
-    return <div>Loading listings...</div>;
-  }  
+    const normalize = (text) =>
+      text.toLowerCase().replace(/\s+/g, "").replace("trashcollection", "trash");
 
+    const results = globalLists.filter((listing) => {
+      const price = parseFloat(listing.price) || 0;
+      const beds = parseInt(listing.bedrooms) || 0;
+      const baths = parseInt(listing.bathrooms) || 0;
+      const sqft = parseFloat(listing.sqft) || 0;
 
+      if (minPrice && price < parseFloat(minPrice)) return false;
+      if (maxPrice && price > parseFloat(maxPrice)) return false;
+      if (bedrooms && beds !== parseInt(bedrooms)) return false;
+      if (bathrooms && baths !== parseInt(bathrooms)) return false;
+      if (minSqft && sqft < parseFloat(minSqft)) return false;
+      if (maxSqft && sqft > parseFloat(maxSqft)) return false;
 
-  // demo data – swap with real listings later
-  const listings = [
-    {
-      id: 50,
-      price: 635,
-      title: "4 bed– 2 bathroom apartment",
-      subtitle: "138 Main Street, Buffalo NY",
-      img: "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?q=80&w=1200&auto=format&fit=crop"
-    },
-    {
-      id: 58,
-      price: 500,
-      title: "2 bedroom apartment",
-      subtitle: "The heights",
-      img: "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1200&auto=format&fit=crop"
-    },
-    {
-      id: 55,
-      price: 800,
-      title: "1 bedroom apartment",
-      subtitle: "Berrymore Apts",
-      img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1200&auto=format&fit=crop"
-    }
-  ];
+      if (utils.length > 0) {
+        const selectedUtils = utils.map((u) => normalize(u));
+        const listingUtils = (listing.utils || []).map((u) => normalize(u));
+        if (!selectedUtils.every((u) => listingUtils.includes(u))) return false;
+      }
 
-  function handleListingClick() {
-    //fetch the post data
-    //how to dynamically create page filled out w fetched info from backend based off one page's template
-    //and like generate those links like /houseListing/12345 <- post id
-  }
+      if (tags.length > 0) {
+        const selectedTags = tags.map((t) => t.toLowerCase());
+        const listingTags = (listing.tags || []).map((t) => t.toLowerCase());
+        if (!selectedTags.every((t) => listingTags.includes(t))) return false;
+      }
 
+      if (customTag) {
+        const enteredTags = customTag
+          .toLowerCase()
+          .split(",")
+          .map((t) => t.trim())
+          .filter((t) => t.length > 0);
+        const listingTags = (listing.tags || []).map((t) => t.toLowerCase());
+        if (!enteredTags.every((t) => listingTags.includes(t))) return false;
+      }
+
+      if (q.trim() !== "") {
+    const searchable = [
+    listing.title,
+    listing.address,
+    listing.price?.toString(),
+    listing.sqft?.toString(),
+    listing.bedrooms?.toString(),
+    listing.bathrooms?.toString(),
+    ...(listing.utils || []),
+    ...(listing.tags || []),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  if (!searchable.includes(q)) return false;
+}
+
+      return true;
+    });
+
+    setDisplayLists(results);
+  };
+
+  useEffect(() => {
+  applyFiltersAndSearch(query, filters);
+}, [query, filters, globalLists]);
+
+  const handleApplyFilters = (newFilters) => {
+    setFilters(newFilters);
+    applyFiltersAndSearch(query, newFilters);
+  };
+
+  const handleClearFilters = () => {
+    const cleared = {
+      minPrice: "",
+      maxPrice: "",
+      bedrooms: "",
+      bathrooms: "",
+      minSqft: "",
+      maxSqft: "",
+      tags: [],
+      utils: [],
+      customTag: "",
+    };
+    setFilters(cleared);
+    applyFiltersAndSearch(query, cleared);
+  };
+
+  const toggleScope = (next) => setScope(next);
+
+  // ---- Render ----
   return (
     <div className={styles.page}>
-      {/* Header */}
       <NavBar />
-
-      {/* Search */}
+         {/* Search + Switch */}
       <div className={styles.searchRow}>
         <input
           className={styles.search}
-          placeholder="Search (neighborhood, address, price, # of rooms)"
+          placeholder="Search by address"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
         />
-      </div>
+
+     
+        <button className={styles.filterBtn} onClick={() => setShowFilters(true)}>
+          Filters
+        </button>
+
+        <div className={styles.switch} role="tablist" aria-label="Listings scope switch">
+          <button
+            role="tab"
+            aria-selected={scope === "public"}
+            className={`${styles.switchBtn} ${scope === "public" ? styles.active : ""}`}
+            onClick={() => toggleScope("public")}
+          >
+            Public Listings
+          </button>
+          <button
+            role="tab"
+            aria-selected={scope === "mine"}
+            className={`${styles.switchBtn} ${scope === "mine" ? styles.active : ""}`}
+            onClick={() => toggleScope("mine")}
+          >
+            My Listings
+          </button>
+        </div>
+        </div>
+
+      {/* 🧩 Filter Modal */}
+      {showFilters && (
+        <FilterSheet
+          filters={filters}
+          onClose={() => setShowFilters(false)}
+          onApply={handleApplyFilters}
+          onClear={handleClearFilters}
+        />
+      )}
 
       {/* Listings */}
-      <section className={styles.grid}>
-        {globalLists.map((l, i) => (
-          <article key={i} className={styles.card}>
-            <div className={styles.price}>${l.price}/month</div>
-            <div className={styles.imageWrap}>
-              <Link to={`/houseListing/${l.pageLink}`}>
-              <img src={l.img} alt={l.title} />
-              </Link>
-            </div>
-            <div className={styles.meta}>
-              <div className={styles.title}>{l.bedrooms} bed, {l.bathrooms} bath apartment</div>
-              <div className={styles.subtitle}>{l.address}</div>
-            </div>
-          </article>
-        ))}
-      </section>
+      {isLoading ? (
+        <div className="container">Loading listings…</div>
+      ) : displayLists.length === 0 ? (
+        <div className="container" style={{ paddingTop: 12 }}>
+          {scope === "mine"
+            ? "You don't have any listings yet."
+            : "No listings found."}
+        </div>
+      ) : (
+        <section className={styles.grid}>
+          {displayLists.map((l, i) => (
+            <article key={l.pageLink ?? i} className={styles.card}>
+              <div className={styles.price}>${l.price}/month</div>
+              <div className={styles.imageWrap}>
+                <Link to={`/houseListing/${l.pageLink}`}>
+                  <img src={l.img} alt={l.title || "Listing image"} />
+                </Link>
+              </div>
+              <div className={styles.meta}>
+                <div className={styles.title}>
+                  {l.bedrooms} bed, {l.bathrooms} bath apartment
+                </div>
+                <div className={styles.subtitle}>{l.address}</div>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
     </div>
   );
 }
