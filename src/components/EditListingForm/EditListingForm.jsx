@@ -171,6 +171,7 @@ export default function EditListingPage() {
                 method: "POST",
                 body: formData,
                 credentials: "include", //important for session verification
+                mode: "cors"
             });
 
             // Try JSON first, fall back to raw text
