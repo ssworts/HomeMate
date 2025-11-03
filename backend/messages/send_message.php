@@ -1,63 +1,40 @@
 <?php
-require_once __DIR__ . '/_bootstrap.php';
+declare(strict_types=1);
+header('Content-Type: application/json');
+session_start();
+if (!isset($_SESSION['user_id'])) { http_response_code(401); echo json_encode(['error'=>'Not authenticated']); exit; }
+$senderId = (int)$_SESSION['user_id'];
 
-$input = json_decode(file_get_contents('php://input'), true) ?? [];
-$conversationId = isset($input['conversation_id']) ? (int)$input['conversation_id'] : 0;
-$body = isset($input['body']) ? trim((string)$input['body']) : '';
+$in = json_decode(file_get_contents('php://input'), true);
+$cid  = isset($in['conversation_id']) ? (int)$in['conversation_id'] : 0;
+$body = trim((string)($in['body'] ?? ''));
+if ($cid <= 0 || $body === '') { http_response_code(400); echo json_encode(['error'=>'conversation_id and body required']); exit; }
+if (mb_strlen($body) > 200) { http_response_code(400); echo json_encode(['error'=>'Message too long (max 200 chars).']); exit; }
 
-$body = isset($input['body']) ? trim((string)$input['body']) : '';
+require_once __DIR__ . '/../_db.php';
 
-if ($conversationId <= 0 || $body === '') fail(400, "conversation_id and body required");
-
-// ✅ new size check
-if (mb_strlen($body) > 200) {
-    http_response_code(400);
-    echo json_encode([
-        "success" => false,
-        "error"   => "Message too long (max 200 characters)."
-    ]);
-    exit;
-}
-
-
-if ($conversationId <= 0 || $body === '') fail(400, "conversation_id and body required");
-
-// Verify membership
-$st = $pdo->prepare("SELECT user_low_id, user_high_id FROM conversations WHERE id = ? LIMIT 1");
-$st->execute([$conversationId]);
-$c = $st->fetch();
-if (!$c) fail(404, "Conversation not found");
-if ($userId !== (int)$c['user_low_id'] && $userId !== (int)$c['user_high_id']) fail(403, "Not authorized");
+/* membership */
+$chk = $pdo->prepare("SELECT 1 FROM conversations WHERE id=? AND (user_low_id=? OR user_high_id=?)");
+$chk->execute([$cid, $senderId, $senderId]);
+if (!$chk->fetchColumn()) { http_response_code(403); echo json_encode(['error'=>'Forbidden']); exit; }
 
 try {
-    $pdo->beginTransaction();
+  $pdo->beginTransaction();
 
-    // Insert message
-    $ins = $pdo->prepare("INSERT INTO messages (conversation_id, sender_id, body) VALUES (?, ?, ?)");
-    $ins->execute([$conversationId, $userId, $body]);
-    $mid = (int)$pdo->lastInsertId();
+  $ins = $pdo->prepare("INSERT INTO messages (conversation_id, sender_id, body, created_at) VALUES (:cid,:sid,:body,NOW())");
+  $ins->execute([':cid'=>$cid, ':sid'=>$senderId, ':body'=>$body]);
+  $id = (int)$pdo->lastInsertId();
 
-    // Update conversation preview + updated_at (UTC)
-    $upd = $pdo->prepare("UPDATE conversations SET last_message_text = ?, last_sender_id = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?");
-    $upd->execute([$body, $userId, $conversationId]);
+  $upd = $pdo->prepare("UPDATE conversations SET last_message_text=:body, last_sender_id=:sid, updated_at=NOW() WHERE id=:cid");
+  $upd->execute([':body'=>$body, ':sid'=>$senderId, ':cid'=>$cid]);
 
-    // Fetch timestamp of new message
-    $sel = $pdo->prepare("SELECT created_at FROM messages WHERE id = ?");
-    $sel->execute([$mid]);
-    $row = $sel->fetch();
+  $pdo->commit();
 
-    $pdo->commit();
-
-    echo json_encode([
-        "success" => true,
-        "message" => [
-            "id"         => $mid,
-            "body"       => $body,
-            "created_at" => $row['created_at'],
-            "is_me"      => true
-        ]
-    ]);
-} catch (Throwable $t) {
-    if ($pdo->inTransaction()) $pdo->rollBack();
-    fail(500, "Send failed");
+  echo json_encode(['ok'=>true,'message'=>[
+    'id'=>$id,'conversation_id'=>$cid,'sender_id'=>$senderId,'body'=>$body,'created_at'=>date('c'),'is_me'=>true
+  ]]);
+} catch (Throwable $e) {
+  if ($pdo->inTransaction()) $pdo->rollBack();
+  http_response_code(500);
+  echo json_encode(['error'=>'Server error: '.$e->getMessage()]);
 }

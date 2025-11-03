@@ -131,17 +131,32 @@ export default function ViewProfilePage() {
                             </div>
 
                             {/* Preferences Section */}
-                            <div className={styles.section}>
-                                <h2 className={styles.sectionTitle}>Preferences</h2>
-                                <div className={styles.preferences}>
-                                    <div className={styles.prefBox}>
-                                        Pet Friendly: {fmtYesNo(profile?.pet_friendly)}
-                                    </div>
-                                    <div className={styles.prefBox}>
-                                        No Smoking: {fmtYesNo(profile?.no_smoking)}
-                                    </div>
-                                </div>
-                            </div>
+                            {/* Preferences */}
+{/* Preferences */}
+<div className={styles.section}>
+  <h2 className={styles.sectionTitle}>Preferences</h2>
+
+  {(() => {
+    const toBool = v => v === true || v === 1 || v === "1";
+    const isPet = toBool(profile?.pet_friendly);
+    const isNoSmoking = toBool(profile?.no_smoking);
+
+    return (
+      <div className={styles.preferences}>
+        <div className={`${styles.prefBox} ${!isPet ? styles.prefBoxOff : ""}`}>
+          {isPet ? "Pet Friendly" : "Not Pet-Friendly"}
+        </div>
+
+        <div className={`${styles.prefBox} ${!isNoSmoking ? styles.prefBoxOff : ""}`}>
+          {isNoSmoking ? "No Smoking" : "Not Smoke-Friendly"}
+        </div>
+      </div>
+    );
+  })()}
+</div>
+
+
+
 
                             <div className={styles.buttons}>
                                 <button
