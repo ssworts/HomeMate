@@ -1,81 +1,69 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import styles from "./MessagesPage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
+import styles from "./MessagesPage.module.css";
 import { BASE_URL } from "../../App";
 
 export default function MessagesPage() {
-    const navigate = useNavigate();
-    const [threads, setThreads] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [err, setErr] = useState("");
+  const [items, setItems] = useState([]);
+  const [err, setErr] = useState("");
+  const navigate = useNavigate();
 
-    useEffect(() => {
-        let alive = true;
-        (async () => {
-            try {
-                // NOTE: added leading slash after BASE_URL
-                const res = await fetch(`${BASE_URL}/backend/messages/list_conversations.php`, {
-                    credentials: "include",
-                });
-                const data = await res.json();
-                if (!alive) return;
-                if (!res.ok || data.error) throw new Error(data.error || "Failed to load.");
-                setThreads(data.conversations || []);
-            } catch (e) {
-                setErr(e.message);
-            } finally {
-                if (alive) setLoading(false);
-            }
-        })();
-        return () => { alive = false; };
-    }, []);
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/backend/messages/list_conversations.php`, { credentials: "include" });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || "Failed to load");
+        setItems((data.conversations || []).map(c => ({ ...c, is_unread: !!Number(c.is_unread) })));
+      } catch (e) { setErr(e.message); }
+    })();
+  }, []);
 
-    return (
-        <div className={styles.pageWrap}>
-            <NavBar />
-            <main className={styles.page}>
-                <section className={styles.card}>
-                    <h1 className={styles.title}>Messages</h1>
+  const fmt = (ts) => {
+  if (!ts) return "";
+  // force to local timezone and readable format
+  const d = new Date(ts + "Z"); // append Z → treat as UTC
+  return d.toLocaleString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+    month: "short",
+    day: "numeric"
+  });
+};
 
-                    {loading && <div className={styles.loading}>Loading…</div>}
-                    {err && <div className={styles.loading} style={{color:"#c33"}}>{err}</div>}
 
-                    {!loading && !err && (
-                        <ul className={styles.list}>
-                            {threads.map((t) => {
-                                const time = t.last_message_time
-                                    ? new Date(t.last_message_time).toLocaleString()
-                                    : "";
-                                return (
-                                    <li
-                                        key={t.conversation_id}
-                                        className={`${styles.row} ${t.is_unread ? styles.unread : styles.read}`}
-                                        onClick={() => navigate(`/messages/${t.conversation_id}`)}
-                                    >
-                                        {t.is_unread && <span className={styles.unreadDot} />}
-                                        <div className={styles.rowMain}>
-                                            <div className={styles.nameTime}>
-                                                <span className={styles.name}>{t.other_user?.name || "User"}</span>
-                                                <span className={styles.time}>
-                                                {new Date(t.last_message_time).toLocaleString()}
-                                              </span>
-                                            </div>
-                                            <div className={styles.preview}>
-                                                {t.last_message_text || "(no messages yet)"}
-                                            </div>
-                                        </div>
-                                    </li>
-                                );
-                            })}
+  return (
+    <div className={styles.page}>
+      <NavBar />
+      <div className={styles.container}>
+        <div className={styles.card}>
+          <div className={styles.header}>Messages</div>
+          {err && <div className={styles.error}>{err}</div>}
+          <div className={styles.list}>
+            {items.map(c => (
+              <button
+                key={c.conversation_id}
+                className={`${styles.item} ${c.is_unread ? styles.unread : ""}`}
+                onClick={() => navigate(`/messages/${c.conversation_id}`)}
+              >
+                {/* Top row: dot + name (left) | timestamp (right) */}
+                <div className={styles.topRow}>
+                  <div className={styles.leftTop}>
+                    {c.is_unread && <span className={styles.dot} />}
+                    <span className={styles.name}>{c.other_user?.name || "User"}</span>
+                  </div>
+                  <time className={styles.time}>{fmt(c.last_message_time)}</time>
+                </div>
 
-                            {threads.length === 0 && (
-                                <li className={styles.empty}>No conversations yet.</li>
-                            )}
-                        </ul>
-                    )}
-                </section>
-            </main>
+                {/* Bottom row: preview */}
+                <div className={styles.preview}>{c.last_message_text || ""}</div>
+              </button>
+            ))}
+          </div>
         </div>
-    );
+      </div>
+    </div>
+  );
 }

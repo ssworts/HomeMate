@@ -206,5 +206,30 @@
     color: #991b1b;
     border: 1px solid #fecaca;
 }
+/* scroller: prevent horizontal scroll from long words */
+.scroller {
+  overflow-y: auto;
+  overflow-x: hidden;            /* ⟵ add */
+  padding: 22px 8px 12px;
+}
+
+/* bubble: force wrap for very long strings */
+.bubble {
+  background: #d9d9d9;
+  border-radius: 16px;
+  padding: 12px 14px;
+  max-width: min(680px, 85%);    /* optional: slightly narrower cap */
+  line-height: 1.35;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.12);
+  border: 1px solid rgba(0,0,0,0.08);
+  font-size: 18px;
+  color: #1a1a1a;
+
+  /* NEW: wrapping rules for single mega-words */
+  white-space: pre-wrap;         /* keep manual line breaks */
+  overflow-wrap: anywhere;       /* modern, breaks anywhere if needed */
+  word-break: break-word;        /* fallback for older engines */
+  hyphens: auto;                 /* optional: nicer hyphenation */
+}
 
 
