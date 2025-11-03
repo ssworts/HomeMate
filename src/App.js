@@ -14,6 +14,7 @@ import ViewProfilePage from "./pages/ViewProfilePage/ViewProfilePage";
 import DevProfileLauncher from "./pages/DevProfileLaucher";
 import MessagesPage from "./pages/MessagesListPage/MessagesPage";
 import DirectMessagePage from "./pages/DirectMessagesPage/DirectMessages";
+import TempConvoLauncher from "./pages/TempConvoLauncher";
 
 
 /*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
@@ -37,6 +38,7 @@ function App() {
         <Route path="*" element={<div style={{padding:16}}>No route matched</div>} />
           <Route path="/profile/:user_id" element={<ViewProfilePage />} />
           <Route path="/dev/profiles" element={<DevProfileLauncher />} />
+          <Route path="/dev/tempDM" element={<TempConvoLauncher />} />
       </Routes>
     </Router>
   );
