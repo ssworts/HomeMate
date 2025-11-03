@@ -12,7 +12,7 @@ export default function MessagesPage() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch(`${BASE_URL}/backend/messages/list_conversations.php`, { credentials: "include" });
+        const res = await fetch(`${BASE_URL}backend/messages/list_conversations.php`, { credentials: "include" });
         const data = await res.json();
         if (!res.ok || data.error) throw new Error(data.error || "Failed to load");
         setItems((data.conversations || []).map(c => ({ ...c, is_unread: !!Number(c.is_unread) })));

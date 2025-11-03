@@ -27,7 +27,7 @@ export default function ForgotPassword() {
       setSubmitting(true);
       setMsg({ type: "", text: "" });
 
-      const res = await fetch(`${BASE_URL}/backend/forgot_password/request.php`, {
+      const res = await fetch(`${BASE_URL}backend/forgot_password/request.php`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
