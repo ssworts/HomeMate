@@ -229,11 +229,6 @@ export default function HouseListingGeneric() {
                         </div>  
                     </div>
                     </div>
-                    {/* edit listing button - render conditionally only if own post */}
-                        {userId == creator && (
-                        <div className={styles.editButton}>
-                            <EditListingButton postId={post_id}/>
-                        </div>)}
 
                     {/* Right: details */}
                     <div className={styles.details}>
@@ -412,6 +407,11 @@ export default function HouseListingGeneric() {
 
                     </div>
                 </section>
+                {/* edit listing button (outside card) - render conditionally only if own post */}
+                        {userId == creator && (
+                        <div className={styles.editButton}>
+                            <EditListingButton postId={post_id}/>
+                        </div>)}
             </main>
         </div>
         

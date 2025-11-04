@@ -13,8 +13,10 @@
 /* centers the card */
 .page {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 40px 100px 110px;
+  padding: 40px 100px;
   background: #fafafa;
   min-height: 100vh;
 }
@@ -61,18 +63,14 @@
 }
 
 .imgPlusEdit {
-  position: relative; /* reference for absolute positioning */
   display: inline-block; /* shrink-wrap to carousel size */
    /* add padding-bottom to leave room for button */
   padding-bottom: 50px; /* same height as button */
 }
 
 .editButton {
-  position: absolute; /*absolute to imgPlusEdit wrap*/
-  bottom: 25%;   /* vertical quarter from bottom */
-  left: 25%;     /* horizontal quarter from left */
-  transform: translate(-50%, 50%); /* shift it back by half its size */
-  z-index: 1000;
+  display: block;
+  margin: 18px auto 0; /* top spacing + auto center */
 }
 
 .hero {
