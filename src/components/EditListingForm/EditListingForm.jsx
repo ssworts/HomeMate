@@ -477,32 +477,7 @@ export default function EditListingPage() {
                     )}
                 />
             </div>
-
-            {/* <div className={styles.inputGroup}>
-                <Controller
-                    name="llRating"
-                    control={control}
-                    rules={{
-                        required: "Landlord rating is required",
-                        validate: (v) => v > 0 || "Landlord rating is required",
-                    }}
-                    render={({ field }) => (
-                        <div>
-                            <label>Landlord Rating</label>
-                            <br />
-                            <Rating
-                                emptySymbol={<span style={{ fontSize: "2rem", color: "#ccc" }}>☆</span>}
-                                fullSymbol={<span style={{ fontSize: "2rem", color: "#EC221F" }}>★</span>}
-                                value={field.value ?? 1}
-                                onChange={(rate) => field.onChange(rate)}
-                                // onClick={(rate) => field.onChange(rate)}
-                            />
-                            {errors.llRating && (
-                                <p className={styles.fieldError}>{errors.llRating.message}</p>
-                            )}
-                        </div>
-                    )}
-                /> */}
+            
                 <div className={styles.inputGroup}>
                 <Controller
                     name="llRating"
@@ -544,10 +519,6 @@ export default function EditListingPage() {
                 </div>
             </div>
 
-            <div className={styles.formActions}>
-                <button type="submit">Submit</button>
-            </div>
-
             {flash.text && (
                 <div
                     className={flash.type === "success" ? styles.alertSuccess : styles.alertError}
@@ -557,6 +528,10 @@ export default function EditListingPage() {
                     {flash.text}
                 </div>
             )}
+
+            <div className={styles.formActions}>
+                <button type="submit">Submit</button>
+            </div>
 
         </form>
     );
