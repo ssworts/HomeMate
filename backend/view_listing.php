@@ -1,5 +1,5 @@
 <?php
-//logging into the database
+// --- Database credentials ---
 $host = "localhost";
 $db   = "**REMOVED_DB**";
 $user = **REMOVED_USER**;
@@ -8,35 +8,53 @@ $pass = **REMOVED_PASS**;
 try {
     $dsn = "mysql:host=$host;dbname=$db;charset=utf8mb4";
     $pdo = new PDO($dsn, $user, $pass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, // throw errors
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, // nice array format
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
-    // If we get here, connection succeeded
 } catch (PDOException $e) {
-    // If something fails (like wrong password/db doesn’t exist)
-    die("DB connection failed: " . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(["error" => "DB connection failed"]);
+    exit;
 }
 
-//get the post id from url query params in get request
-// ex http://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/view_listing.php?id=1234
-if (!isset($_GET['id'])) { //no id passed in
+// --- Validate GET param ---
+if (!isset($_GET['id'])) {
     http_response_code(400);
     echo json_encode(["error" => "Missing id parameter"]);
     exit;
 }
 
-$post_id = $_GET['id'];
+$post_id = (int) $_GET['id'];
 
-//query the db safely using prepared statement
-$stmt = $pdo->prepare("SELECT * FROM posts WHERE post_id = ?");
+// --- Fetch post with creator's name included ---
+$stmt = $pdo->prepare("
+    SELECT p.*, u.name AS creator_name, u.avatar_path AS creator_avatar
+    FROM posts p
+    JOIN users u ON u.id = p.creator
+    WHERE p.post_id = ?
+    LIMIT 1
+");
 $stmt->execute([$post_id]);
 $postRow = $stmt->fetch();
 
-//handle case where post row not found in db
 if (!$postRow) {
     http_response_code(404);
     echo json_encode(["error" => "Post not found"]);
     exit;
+}
+
+// --- Decode list-type columns for convenience (optional) ---
+if (!empty($postRow['image_paths'])) {
+    $postRow['image_paths'] = explode(',', $postRow['image_paths']);
+}
+if (!empty($postRow['utils'])) {
+    $postRow['utils'] = explode(',', $postRow['utils']);
+}
+if (!empty($postRow['tags'])) {
+    $postRow['tags'] = explode(',', $postRow['tags']);
+}
+if (!empty($postRow['roommates'])) {
+    $postRow['roommates'] = explode(',', $postRow['roommates']);
 }
 
 header('Content-Type: application/json');

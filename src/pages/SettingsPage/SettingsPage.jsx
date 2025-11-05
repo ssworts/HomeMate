@@ -135,7 +135,7 @@ export default function SettingsPage() {
 
     async function handleLogout() {
   try {
-    const res = await fetch(`${BASE_URL}/logout.php`, {
+    const res = await fetch(`${BASE_URL}backend/logout.php`, {
       method: "POST",
       credentials: "include",
     });
@@ -238,7 +238,7 @@ export default function SettingsPage() {
 
                     <label htmlFor="noSmoking" className={styles.checkField}>
                         <input id="noSmoking" name="noSmoking" type="checkbox" />
-                        <span>No Smoking</span>
+                        <span>No smoking</span>
                     </label>
                 </div>
 
