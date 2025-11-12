@@ -302,7 +302,7 @@ export default function HomePage() {
 /* ---------- Inline components (no external libs needed) ---------- */
 
 function AnalyticsPanel({ listing, onClose }) {
-  // Build last 12 month labels like ["Dec", "Jan", ...]
+  // Build last 12 month labels (Jan, Feb, etc.)
   const lastNMonths = (n) => {
     const fmt = new Intl.DateTimeFormat(undefined, { month: "short" });
     const arr = [];
@@ -315,7 +315,7 @@ function AnalyticsPanel({ listing, onClose }) {
   };
   const labels = lastNMonths(12);
 
-  // Temporary fake monthly data (12 bars). Replace with fetched series when ready.
+  // Temporary random monthly data (replace later with real backend data)
   const randomMonthSeries = (base, jitter = 0.3) =>
     Array.from({ length: 12 }, () => {
       const delta = base * jitter * (Math.random() * 2 - 1);
@@ -325,7 +325,6 @@ function AnalyticsPanel({ listing, onClose }) {
   const clicks = randomMonthSeries(40);
   const comments = randomMonthSeries(6);
   const visits = randomMonthSeries(25);
-  const messages = randomMonthSeries(4);
 
   const sum = (arr) => arr.reduce((a, b) => a + b, 0);
 
@@ -349,15 +348,35 @@ function AnalyticsPanel({ listing, onClose }) {
             {priceText && listing.address ? " · " : ""}
             {listing.address || ""}
           </h2>
-          <button className={styles.closeBtn} onClick={onClose} aria-label="Close">✕</button>
+          <button
+            className={styles.closeBtn}
+            onClick={onClose}
+            aria-label="Close"
+          >
+            ✕
+          </button>
         </div>
 
         <div className={styles.sheetBody}>
           <div className={styles.graphContainer}>
-            <StatCard title="Listing Clicks" value={sum(clicks)} labels={labels} data={clicks} />
-            <StatCard title="Comments" value={sum(comments)} labels={labels} data={comments} />
-            <StatCard title="Profile Visits" value={sum(visits)} labels={labels} data={visits} />
-            <StatCard title="Messages Started" value={sum(messages)} labels={labels} data={messages} />
+            <StatCard
+              title="Listing Clicks"
+              value={sum(clicks)}
+              labels={labels}
+              data={clicks}
+            />
+            <StatCard
+              title="Comments"
+              value={sum(comments)}
+              labels={labels}
+              data={comments}
+            />
+            <StatCard
+              title="Profile Visits"
+              value={sum(visits)}
+              labels={labels}
+              data={visits}
+            />
           </div>
         </div>
       </div>
@@ -366,10 +385,12 @@ function AnalyticsPanel({ listing, onClose }) {
 }
 
 function StatCard({ title, value, labels, data }) {
-  const [selected, setSelected] = useState(null); // index
+  const [selected, setSelected] = useState(null);
 
   const current =
-    selected != null ? `${labels[selected]}: ${data[selected]}` : "Tap a bar to see the month";
+    selected != null
+      ? `${labels[selected]}: ${data[selected]}`
+      : "Tap a bar to see monthly data";
 
   return (
     <div className={styles.graphBox}>
@@ -389,7 +410,9 @@ function StatCard({ title, value, labels, data }) {
 }
 
 function BarChart({ data, labels, onSelect, selectedIndex }) {
-  const W = 300, H = 120, pad = 14;
+  const W = 300,
+    H = 120,
+    pad = 14;
   const n = data.length;
   const max = Math.max(...data, 1);
   const gap = 6;
@@ -403,7 +426,14 @@ function BarChart({ data, labels, onSelect, selectedIndex }) {
           <stop offset="100%" stopColor="#ffbcbc" />
         </linearGradient>
       </defs>
-      <line x1={pad} y1={H - pad} x2={W - pad} y2={H - pad} stroke="#eee" strokeWidth="2" />
+      <line
+        x1={pad}
+        y1={H - pad}
+        x2={W - pad}
+        y2={H - pad}
+        stroke="#eee"
+        strokeWidth="2"
+      />
       {data.map((v, i) => {
         const h = Math.round(((H - pad * 2) * v) / max);
         const x = pad + i * (barW + gap);
@@ -411,26 +441,26 @@ function BarChart({ data, labels, onSelect, selectedIndex }) {
         const isSel = i === selectedIndex;
 
         return (
-          <g key={i}>
-            <rect
-              x={x}
-              y={y}
-              width={barW}
-              height={h}
-              rx="6"
-              className={styles.barRect}
-              fill="url(#barGrad)"
-              opacity={isSel ? 1 : 0.95}
-              stroke={isSel ? "#e24c4c" : "transparent"}
-              strokeWidth={isSel ? 2 : 0}
-              role="button"
-              tabIndex={0}
-              aria-label={`${labels[i]}: ${v}`}
-              onClick={() => onSelect(i)}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect(i)}
-            />
-            {/* optional month label under tiny charts: hide to keep clean */}
-          </g>
+          <rect
+            key={i}
+            x={x}
+            y={y}
+            width={barW}
+            height={h}
+            rx="6"
+            className={styles.barRect}
+            fill="url(#barGrad)"
+            opacity={isSel ? 1 : 0.95}
+            stroke={isSel ? "#e24c4c" : "transparent"}
+            strokeWidth={isSel ? 2 : 0}
+            role="button"
+            tabIndex={0}
+            aria-label={`${labels[i]}: ${v}`}
+            onClick={() => onSelect(i)}
+            onKeyDown={(e) =>
+              (e.key === "Enter" || e.key === " ") && onSelect(i)
+            }
+          />
         );
       })}
     </svg>
