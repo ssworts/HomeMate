@@ -66,27 +66,10 @@ export default function ViewProfilePage() {
         return Number(v) === 1 ? "Yes" : "No";
     };
 
-    const onMessageMe = async () => {
-        setFlash({ type: "", msg: "" });
-        setSending(true);
-        try {
-            const res = await fetch(`${BASE_URL}/backend/messages/ensure_conversation.php`, {
-                method: "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ other_user_id: Number(user_id) }),
-                cache: "no-store",
-            });
-            const data = await res.json();
-            if (!res.ok || data.error || !data.conversation_id) {
-                throw new Error(data?.error || "Failed to start conversation");
-            }
-            navigate(`/messages/${data.conversation_id}`);
-        } catch (e) {
-            setFlash({ type: "error", msg: e.message || "Failed to start conversation" });
-        } finally {
-            setSending(false);
-        }
+    const onMessageMe = () => {
+        // Go to "new message" view for this user.
+        // You'll add a route like /messages/new/:userId that uses DirectMessagePage.
+        navigate(`/messages/new/${user_id}`);
     };
 
     return (

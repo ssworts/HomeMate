@@ -35,7 +35,10 @@ function useDedupe() {
 }
 
 export default function DirectMessagePage() {
-    const { threadId } = useParams();
+    // ✅ Support both /messages/:threadId and /messages/new/:userId
+    const { threadId, userId } = useParams();
+    const isNew = !threadId && !!userId;
+
     const navigate = useNavigate();
     const [otherUser, setOtherUser] = useState(null);
     const [messages, setMessages] = useState([]);
@@ -48,7 +51,46 @@ export default function DirectMessagePage() {
 
     const scrollToBottom = () => bottomRef.current?.scrollIntoView({ behavior: "auto" });
 
+    const [flash, setFlash] = useState({ type: "", text: "" });
+    const flashTimerRef = useRef(null);
+
+    function showFlash(text, type = "error", ms = 4000) {
+        setFlash({ type, text });
+        if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+        flashTimerRef.current = setTimeout(() => setFlash({ type: "", text: "" }), ms);
+    }
+
+    // Clean up any flash timer on unmount
+    useEffect(() => {
+        return () => {
+            if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+        };
+    }, []);
+
+    // ✅ Load either an existing conversation OR just the other user's profile in "new" mode
     const loadConversation = async () => {
+        if (isNew) {
+            // "new DM" mode – no conversation yet.
+            const res = await fetch(
+                `${BASE_URL}/backend/display_profile.php?user_id=${encodeURIComponent(
+                    userId
+                )}`
+            );
+            const data = await res.json();
+            if (!res.ok || !data.success || !data.profile) {
+                throw new Error(data.error || "Failed to load user.");
+            }
+            setOtherUser({
+                id: data.profile.user_id,
+                name: data.profile.name,
+                avatar_path: data.profile.avatar_path,
+            });
+            setMessages([]);
+            seed([]);
+            return;
+        }
+
+        // Existing conversation mode – what you already had
         const res = await fetch(
             `${BASE_URL}/backend/messages/get_conversation.php?conversation_id=${encodeURIComponent(
                 threadId
@@ -71,22 +113,6 @@ export default function DirectMessagePage() {
         });
     };
 
-    const [flash, setFlash] = useState({ type: "", text: "" });
-    const flashTimerRef = useRef(null);
-
-    function showFlash(text, type = "error", ms = 4000) {
-        setFlash({ type, text });
-        if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
-        flashTimerRef.current = setTimeout(() => setFlash({ type: "", text: "" }), ms);
-    }
-
-    // Clean up any flash timer on unmount
-    useEffect(() => {
-        return () => {
-            if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
-        };
-    }, []);
-
     useEffect(() => {
         let alive = true;
         (async () => {
@@ -102,7 +128,7 @@ export default function DirectMessagePage() {
             alive = false;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [threadId]);
+    }, [threadId, userId]);
 
     useLayoutEffect(scrollToBottom, [messages]);
 
@@ -110,6 +136,9 @@ export default function DirectMessagePage() {
      * Visibility-aware polling
      */
     useEffect(() => {
+        // ✅ No polling when there is no conversation yet
+        if (!threadId) return;
+
         let alive = true;
         let controller = null;
         let timerId = null;
@@ -209,15 +238,23 @@ export default function DirectMessagePage() {
             return;
         }
 
+        // ✅ Use other_user_id in "new" mode; conversation_id otherwise
+        const payload = isNew
+            ? {
+                body: text,
+                other_user_id: Number(userId),
+            }
+            : {
+                body: text,
+                conversation_id: Number(threadId),
+            };
+
         try {
             const res = await fetch(`${BASE_URL}/backend/messages/send_message.php`, {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    conversation_id: Number(threadId),
-                    body: text,
-                }),
+                body: JSON.stringify(payload),
             });
             const data = await res.json();
 
@@ -229,6 +266,11 @@ export default function DirectMessagePage() {
             setDraft("");
             mergeById(setMessages, [data.message]);
             bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+
+            // ✅ After the first message in "new" mode, jump to the real conversation route
+            if (isNew && data.conversation_id) {
+                navigate(`/messages/${data.conversation_id}`);
+            }
         } catch (e) {
             showFlash(e.message || "Network error. Please try again.", "error");
         }
@@ -304,14 +346,14 @@ export default function DirectMessagePage() {
                 </div>
 
                 <div className={styles.inputBar}>
-          <textarea
-              className={styles.input}
-              placeholder="Type your message here"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={onKeyDown}
-              rows={1}
-          />
+                    <textarea
+                        className={styles.input}
+                        placeholder="Type your message here"
+                        value={draft}
+                        onChange={(e) => setDraft(e.target.value)}
+                        onKeyDown={onKeyDown}
+                        rows={1}
+                    />
                     <button className={styles.sendBtn} onClick={send}>
                         Send
                     </button>
