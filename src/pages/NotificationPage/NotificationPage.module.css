@@ -180,6 +180,12 @@
     font-size: 1.1em;
 }
 
+.notificationLink {
+    text-decoration: none; /* Removes the default underline */
+    color: inherit;      /* Inherits the text color from the parent (e.g., black or current color) */
+    display: block;      /* Ensures the link block covers the entire notification item */
+}
+
 
 /* --- MOBILE RESPONSIVENESS (From MessagesPage.module.css) --- */
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react"; 
-import { Link, useParams } from "react-router-dom"; 
+// ADDED: useNavigate for programmatically clearing the URL query string
+import { Link, useParams, useLocation, useNavigate } from "react-router-dom"; 
 import styles from "./CommentSection.module.css";
 import profilePic from "../../assets/profile.png"; 
 
@@ -97,7 +98,7 @@ const extractTaggedUserIds = (commentList) => {
 // =======================================================
 
 /* Renders one comment and its replies recursively */
-function CommentItem({ comment, depth, onAddReply, userMap }) {
+function CommentItem({ comment, depth, onAddReply, userMap, highlightedCommentId }) {
     const [showReplyBox, setShowReplyBox] = useState(false);
     const [replyText, setReplyText] = useState("");
 
@@ -110,6 +111,11 @@ function CommentItem({ comment, depth, onAddReply, userMap }) {
 
     // Process the comment text for links using the parser and userMap
     const parsedCommentText = parseCommentText(comment.text, userMap);
+    
+    // Determine if this comment should be highlighted
+    const isHighlighted = String(comment.id) === highlightedCommentId;
+    const cardClasses = `${styles.commentCard} ${isHighlighted ? styles.highlighted : ""}`;
+
 
     return (
         <div
@@ -121,7 +127,8 @@ function CommentItem({ comment, depth, onAddReply, userMap }) {
                 paddingLeft: "12px",
             }}
         >
-            <div className={styles.commentCard}>
+            {/* APPLY THE HIGHLIGHT CLASS HERE */}
+            <div className={cardClasses}>
                 <Link to={`/profile/${comment.user.id}`}>
                     <img src={profileSrc} alt="Profile" className={styles.avatar} />
                 </Link>
@@ -170,6 +177,7 @@ function CommentItem({ comment, depth, onAddReply, userMap }) {
                     depth={depth + 1}
                     onAddReply={onAddReply}
                     userMap={userMap} 
+                    highlightedCommentId={highlightedCommentId} // Pass ID down
                 />
             ))}
         </div>
@@ -189,11 +197,22 @@ export default function CommentSection() {
     const [currentUserName, setCurrentUserName] = useState('Guest');
     const [currentUserAvatarPath, setCurrentUserAvatarPath] = useState(null); 
     
+    // Get post ID from path
     const { id } = useParams(); 
     const POST_ID = id; 
     
+    // Get location object to read query parameters
+    const location = useLocation();
+    // 🔑 NEW: Get navigate function to change the URL
+    const navigate = useNavigate(); 
+    
+    // Extract the commentId from the query string (?commentId=123)
+    const queryParams = new URLSearchParams(location.search);
+    const highlightedCommentId = queryParams.get('commentId'); 
+    
+    
     // ------------------------------------------------------------------
-    // 🔑 Function to handle fetching comments, wrapped in useCallback
+    // Function to handle fetching comments, wrapped in useCallback
     // ------------------------------------------------------------------
     const fetchComments = useCallback(() => {
         if (!POST_ID) return; 
@@ -268,7 +287,7 @@ export default function CommentSection() {
             return item;
         });
         
-    // --- Core POST Logic (Updated to force re-fetch) ---
+    // --- Core POST Logic (Updated to clear highlight) ---
     const postCommentToBackend = (parentId, text) => {
         if (!text.trim() || !POST_ID || currentUserId === 0) {
             if(currentUserId === 0) alert("You must be logged in to post a comment.");
@@ -294,9 +313,15 @@ export default function CommentSection() {
                 return;
             }
 
-            // 🔑 CORE CHANGE: Re-fetch all comments to get the database-saved 
-            // version which contains the [USER_ID:ID] tag.
+            // Re-fetch all comments to get the database-saved version 
             fetchComments(); 
+            
+            // 🔑 NEW LOGIC: Clear the query parameter if one exists
+            if (location.search) {
+                // Navigate to the current path without the query parameters
+                // Using { replace: true } prevents adding a redundant entry to history.
+                navigate(location.pathname, { replace: true });
+            }
         })
         .catch(error => console.error("Post Error:", error));
     };
@@ -347,6 +372,7 @@ export default function CommentSection() {
                         depth={0}
                         onAddReply={handleAddReply}
                         userMap={userMap} 
+                        highlightedCommentId={highlightedCommentId} 
                     />
                 ))}
             </div>
