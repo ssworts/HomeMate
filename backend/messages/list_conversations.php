@@ -59,8 +59,8 @@ if ($rows) {
             'last_message_time' => $r['last_message_time'],
             // Unread if there is no read record or last_opened < updated_at AND the last message came from the other user.
             // If you want unread to ONLY mean "latest from other user", uncomment below line and remove the simpler cast:
-            // 'is_unread'         => ((bool)$r['is_unread'] && (int)$r['last_sender_id'] !== $userId),
-            'is_unread'         => (bool)$r['is_unread'],
+            'is_unread'         => ((bool)$r['is_unread'] && (int)$r['last_sender_id'] !== $userId),
+//             'is_unread'         => (bool)$r['is_unread'],
         ];
     }
 }
