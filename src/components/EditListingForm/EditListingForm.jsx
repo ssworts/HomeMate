@@ -146,6 +146,11 @@ export default function EditListingPage() {
             showFlash("You must have at least one photo before submitting.", "error");
             return;
         }
+        // check if user logged in, if not don't allow
+        if (!isLoggedIn) {
+            showFlash("You must log in to submit form.", "error");
+            return;
+        }
         const address =
             data.addressLine1 + (data.addressLine2 ? " " + data.addressLine2 : "");
         formData.append("address", address);
