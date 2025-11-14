@@ -102,8 +102,34 @@ function CommentItem({ comment, depth, onAddReply, userMap, highlightedCommentId
     const [showReplyBox, setShowReplyBox] = useState(false);
     const [replyText, setReplyText] = useState("");
 
-    const marginLeft =
-        depth === 0 ? "0px" : depth === 1 ? "25px" : "45px"; 
+    const MAX_THREAD_DEPTH = 5;
+    const INDENT_PER_LEVEL = 25;
+
+// layout values for this comment's wrapper
+    let marginLeft = "0px";
+    let paddingLeft = "12px";
+    let borderLeft = "none";
+
+    if (depth > 0) {
+        // how far the thread is visually indented in total
+        const currentDepth = Math.min(depth, MAX_THREAD_DEPTH);
+        const parentDepth = Math.min(depth - 1, MAX_THREAD_DEPTH);
+
+        // how much extra indent this level adds *relative to its parent*
+        const extraLevels = currentDepth - parentDepth; // 1 until max depth, then 0
+        marginLeft = `${INDENT_PER_LEVEL * extraLevels}px`;
+
+        if (depth <= MAX_THREAD_DEPTH) {
+            // normal nested levels: show a new vertical line
+            borderLeft = "2px solid #e5e5e5";
+            paddingLeft = "12px";
+        } else {
+            // beyond max depth: don't create new line, don't push further right
+            borderLeft = "none";
+            paddingLeft = "0px";
+            marginLeft = "0px"; // align with the parent’s content
+        }
+    }
 
     const profileSrc = comment.user.avatarPath 
         ? comment.user.avatarPath 
@@ -123,11 +149,11 @@ function CommentItem({ comment, depth, onAddReply, userMap, highlightedCommentId
             data-depth={depth}
             style={{
                 marginLeft,
-                borderLeft: depth > 0 ? "2px solid #e5e5e5" : "none",
-                paddingLeft: "12px",
+                paddingLeft,
+                borderLeft,
             }}
         >
-            {/* APPLY THE HIGHLIGHT CLASS HERE */}
+        {/* APPLY THE HIGHLIGHT CLASS HERE */}
             <div className={cardClasses}>
                 <Link to={`/profile/${comment.user.id}`}>
                     <img src={profileSrc} alt="Profile" className={styles.avatar} />
