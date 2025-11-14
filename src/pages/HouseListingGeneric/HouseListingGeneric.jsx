@@ -60,6 +60,13 @@ export default function HouseListingGeneric() {
         }
     }, [id]); //rerun effect when id chngs
 
+    //for swiper mounting
+    const [ready, setReady] = useState(false);
+
+    useEffect(() => {
+        setReady(true);
+    }, []);
+
     if (loading) return <div><NavBar /> Loading...</div>;
     if (error) return <div><NavBar /> Error: {error.message}</div>;
     if (!listing) return <div><NavBar /> No listing found</div>;
@@ -190,8 +197,13 @@ export default function HouseListingGeneric() {
                     <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
                     <div className={styles.imgPlusEdit}>
                     <div className={styles.carouselWrap}>
-                            {fullImageURLs.length > 1 ? (
+                            {(fullImageURLs.length > 1 && ready) ? (
                                 <Swiper
+                                    onInit={(swiper) => swiper.update()} //recalc on update
+                                    onResize={(swiper) => swiper.update()}
+                                    observer={true}
+                                    observeParents={true}
+                                    observeSlideChildren={true}
                                     modules={[Navigation, Keyboard, A11y]}
                                     slidesPerView={1}
                                     loop={true}                      // 2+ only here

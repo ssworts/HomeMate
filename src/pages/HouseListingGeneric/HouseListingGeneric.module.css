@@ -54,9 +54,9 @@
   border-radius: 12px;
   overflow: hidden;
   background: #f0f0f0;
-  aspect-ratio: 16 / 9;
   width: 100%;
   max-width: 550px;
+  min-width: 0;
 }
 
 .carouselWrap {
@@ -69,6 +69,8 @@
 
 .imgPlusEdit {
   display: inline-block; /* shrink-wrap to carousel size */
+  min-width: 0;   /* allows the child to shrink properly */
+  width: 100%;    /* fill the heroWrap normally */
 }
 
 .editButton {
