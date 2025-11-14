@@ -115,6 +115,11 @@
     border: 1px solid rgba(0, 0, 0, 0.08);
     font-size: 18px;
     color: #1a1a1a;
+
+    /* 👇 add these 👇 */
+    white-space: pre-wrap;        /* keep line breaks, allow wrapping */
+    overflow-wrap: break-word;    /* break long words */
+    word-break: break-word;       /* extra safety for super-long strings */
 }
 
 /* ⬇️ Keep the input visible without position:sticky (scroller handles the scroll) */
