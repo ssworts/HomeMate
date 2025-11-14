@@ -405,3 +405,23 @@
   border-radius: 999px;
   margin: 6px auto 2px;
 }
+/* Sheet layout pieces used already in earlier versions */
+.sheetHeader { position: sticky; top: 0; z-index: 1; background:#fff; padding:16px 52px 10px 18px; border-top-left-radius:20px; border-top-right-radius:20px; box-shadow:0 1px 0 rgba(0,0,0,.06); }
+.sheetBody { padding:14px; }
+.cardGrid3 { display:grid; grid-template-columns:1fr; gap:12px; }
+@media (min-width:720px){ .cardGrid3{ grid-template-columns:repeat(3,1fr); } }
+
+/* Mini stat cards */
+.miniStat{
+  background:#fafafa;
+  border-radius:14px;
+  padding:14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow:0 1px 6px rgba(0,0,0,.06);
+}
+.miniLeft{ display:flex; align-items:center; gap:10px; }
+.miniIcon{ width:24px; height:24px; object-fit:contain; }
+.miniLabel{ font-weight:800; color:#444; }
+.miniValue{ font-weight:900; font-size:18px; color:var(--brand); }

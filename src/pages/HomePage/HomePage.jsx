@@ -5,8 +5,11 @@ import FilterSheet from "../../components/FilterSheet/FilterSheet";
 import { Link } from "react-router-dom";
 import { BASE_URL } from "../../App";
 
-// ✅ Import the icon from src/assets to avoid 404s
+// icons
 import analyticsIcon from "../../assets/analytics.png";
+import viewsIcon from "../../assets/views.png";
+import commentsIcon from "../../assets/comments.png";
+import clickIcon from "../../assets/click.png";
 
 export default function HomePage() {
   // ---- State -----
@@ -258,7 +261,17 @@ export default function HomePage() {
               <div className={styles.price}>${l.price}/month</div>
 
               <div className={styles.imageWrap}>
-                <Link to={`/houseListing/${l.pageLink}`}>
+                <Link
+                  to={`/houseListing/${l.pageLink}`}
+                  onClick={() => {
+                    // optional: track click
+                    fetch(`${BASE_URL}backend/analytics/track_event.php`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ event_type: "listing_click", post_id: l.pageLink })
+                    }).catch(()=>{});
+                  }}
+                >
                   <img src={l.img} alt={l.title || "Listing image"} />
                 </Link>
               </div>
@@ -268,7 +281,6 @@ export default function HomePage() {
                   {l.bedrooms} bed, {l.bathrooms} bath apartment
                 </div>
 
-                {/* Address + analytics icon (only on "My Listings") */}
                 <div className={styles.subtitleRow}>
                   <span className={styles.subtitle}>{l.address}</span>
 
@@ -288,7 +300,7 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Centered Analytics Sheet */}
+      {/* Analytics Sheet (cards only, no graphs) */}
       {selectedListing && (
         <AnalyticsPanel
           listing={selectedListing}
@@ -299,34 +311,20 @@ export default function HomePage() {
   );
 }
 
-/* ---------- Inline components (no external libs needed) ---------- */
+/* ---------- Analytics Panel (cards only) ---------- */
 
 function AnalyticsPanel({ listing, onClose }) {
-  // Build last 12 month labels (Jan, Feb, etc.)
-  const lastNMonths = (n) => {
-    const fmt = new Intl.DateTimeFormat(undefined, { month: "short" });
-    const arr = [];
-    const d = new Date();
-    for (let i = n - 1; i >= 0; i--) {
-      const t = new Date(d.getFullYear(), d.getMonth() - i, 1);
-      arr.push(fmt.format(t));
-    }
-    return arr;
-  };
-  const labels = lastNMonths(12);
-
-  // Temporary random monthly data (replace later with real backend data)
+  // fake monthly arrays -> totals (replace with backend later)
   const randomMonthSeries = (base, jitter = 0.3) =>
     Array.from({ length: 12 }, () => {
       const delta = base * jitter * (Math.random() * 2 - 1);
       return Math.max(0, Math.round(base + delta));
     });
-
-  const clicks = randomMonthSeries(40);
-  const comments = randomMonthSeries(6);
-  const visits = randomMonthSeries(25);
-
   const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+
+  const clicksTotal = sum(randomMonthSeries(40));
+  const commentsTotal = sum(randomMonthSeries(6));
+  const profileViewsTotal = sum(randomMonthSeries(25));
 
   const priceText =
     typeof listing.price === "number" && !Number.isNaN(listing.price)
@@ -348,34 +346,27 @@ function AnalyticsPanel({ listing, onClose }) {
             {priceText && listing.address ? " · " : ""}
             {listing.address || ""}
           </h2>
-          <button
-            className={styles.closeBtn}
-            onClick={onClose}
-            aria-label="Close"
-          >
+          <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
             ✕
           </button>
         </div>
 
         <div className={styles.sheetBody}>
-          <div className={styles.graphContainer}>
-            <StatCard
-              title="Listing Clicks"
-              value={sum(clicks)}
-              labels={labels}
-              data={clicks}
+          <div className={styles.cardGrid3}>
+            <MiniStat
+              icon={clickIcon}
+              label="Listing Clicks"
+              value={clicksTotal}
             />
-            <StatCard
-              title="Comments"
-              value={sum(comments)}
-              labels={labels}
-              data={comments}
+            <MiniStat
+              icon={commentsIcon}
+              label="Comments"
+              value={commentsTotal}
             />
-            <StatCard
-              title="Profile Visits"
-              value={sum(visits)}
-              labels={labels}
-              data={visits}
+            <MiniStat
+              icon={viewsIcon}
+              label="Profile Views"
+              value={profileViewsTotal}
             />
           </div>
         </div>
@@ -384,86 +375,14 @@ function AnalyticsPanel({ listing, onClose }) {
   );
 }
 
-function StatCard({ title, value, labels, data }) {
-  const [selected, setSelected] = useState(null);
-
-  const current =
-    selected != null
-      ? `${labels[selected]}: ${data[selected]}`
-      : "Tap a bar to see monthly data";
-
+function MiniStat({ icon, label, value }) {
   return (
-    <div className={styles.graphBox}>
-      <div className={styles.statHeader}>
-        <h4>{title}</h4>
-        <span className={styles.statValue}>{value}</span>
+    <div className={styles.miniStat}>
+      <div className={styles.miniLeft}>
+        <img src={icon} alt="" className={styles.miniIcon} />
+        <div className={styles.miniLabel}>{label}</div>
       </div>
-      <BarChart
-        data={data}
-        labels={labels}
-        onSelect={(i) => setSelected(i)}
-        selectedIndex={selected}
-      />
-      <div className={styles.selectionNote}>{current}</div>
+      <div className={styles.miniValue}>{value}</div>
     </div>
   );
 }
-
-function BarChart({ data, labels, onSelect, selectedIndex }) {
-  const W = 300,
-    H = 120,
-    pad = 14;
-  const n = data.length;
-  const max = Math.max(...data, 1);
-  const gap = 6;
-  const barW = (W - pad * 2 - gap * (n - 1)) / n;
-
-  return (
-    <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} role="img">
-      <defs>
-        <linearGradient id="barGrad" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stopColor="#e24c4c" />
-          <stop offset="100%" stopColor="#ffbcbc" />
-        </linearGradient>
-      </defs>
-      <line
-        x1={pad}
-        y1={H - pad}
-        x2={W - pad}
-        y2={H - pad}
-        stroke="#eee"
-        strokeWidth="2"
-      />
-      {data.map((v, i) => {
-        const h = Math.round(((H - pad * 2) * v) / max);
-        const x = pad + i * (barW + gap);
-        const y = H - pad - h;
-        const isSel = i === selectedIndex;
-
-        return (
-          <rect
-            key={i}
-            x={x}
-            y={y}
-            width={barW}
-            height={h}
-            rx="6"
-            className={styles.barRect}
-            fill="url(#barGrad)"
-            opacity={isSel ? 1 : 0.95}
-            stroke={isSel ? "#e24c4c" : "transparent"}
-            strokeWidth={isSel ? 2 : 0}
-            role="button"
-            tabIndex={0}
-            aria-label={`${labels[i]}: ${v}`}
-            onClick={() => onSelect(i)}
-            onKeyDown={(e) =>
-              (e.key === "Enter" || e.key === " ") && onSelect(i)
-            }
-          />
-        );
-      })}
-    </svg>
-  );
-}
-
