@@ -133,9 +133,14 @@ export default function EditListingPage() {
     //tiny fetch - get user logged in status
     const [isLoggedIn, setIsLoggedIn] = useState(true); // assume yes until checked
     useEffect(() => {
-        fetch(`${BASE_URL}backend/check_session.php`)
+        setTimeout(() => {
+            fetch(`${BASE_URL}backend/check_session.php`, {
+                method: "GET",
+                credentials: "include",
+            })
             .then(res => res.json())
             .then(data => setIsLoggedIn(data.logged_in));
+        }, 50); // tiny delay gives cookie time to attach
     }, []);
 
     async function onSubmit(data) {
