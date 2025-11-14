@@ -130,6 +130,13 @@ export default function EditListingPage() {
         }
     };
 
+    //tiny fetch - get user logged in status
+    const [isLoggedIn, setIsLoggedIn] = useState(true); // assume yes until checked
+    useEffect(() => {
+        fetch(`${BASE_URL}backend/check_session.php`)
+            .then(res => res.json())
+            .then(data => setIsLoggedIn(data.logged_in));
+    }, []);
 
     async function onSubmit(data) {
         const formData = new FormData();
