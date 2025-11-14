@@ -1,23 +1,27 @@
-
-
 import React, { useEffect, useState } from "react";
 import styles from "./HomePage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
-import FilterSheet from "../../components/FilterSheet/FilterSheet"; // 🧩 Added
+import FilterSheet from "../../components/FilterSheet/FilterSheet";
 import { Link } from "react-router-dom";
 import { BASE_URL } from "../../App";
+
+// icons
+import analyticsIcon from "../../assets/analytics.png";
+import viewsIcon from "../../assets/views.png";
+import commentsIcon from "../../assets/comments.png";
+import clickIcon from "../../assets/click.png";
 
 export default function HomePage() {
   // ---- State -----
   const [globalLists, setGlobalLists] = useState([]);
-  const [displayLists, setDisplayLists] = useState([]); // 🧩 Added
+  const [displayLists, setDisplayLists] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [scope, setScope] = useState("public"); // "public" | "mine"
-  const [showFilters, setShowFilters] = useState(false); // 🧩 Added
-  const [query, setQuery] = useState(""); // 🧩 Search text
+  const [showFilters, setShowFilters] = useState(false);
+  const [query, setQuery] = useState("");
+  const [selectedListing, setSelectedListing] = useState(null); // analytics sheet
 
-
-  const [filters, setFilters] = useState({ // 🧩 Added
+  const [filters, setFilters] = useState({
     minPrice: "",
     maxPrice: "",
     bedrooms: "",
@@ -28,7 +32,6 @@ export default function HomePage() {
     utils: [],
     customTag: "",
   });
-
 
   const API_URL = `${BASE_URL}backend/get_homepage.php`;
 
@@ -42,9 +45,7 @@ export default function HomePage() {
         const url = `${API_URL}?scope=${scope}&_=${Date.now()}`;
         const response = await fetch(url);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        console.log("➡️  Fetching from:", url);
         const listings = await response.json();
-        console.log("Raw listings response:", listings);
 
         const fetched = (listings || []).map((item) => ({
           price: parseFloat(item.rent) || 0,
@@ -73,14 +74,13 @@ export default function HomePage() {
 
         if (!cancelled) {
           setGlobalLists(fetched);
-          console.log("✅ Listings fetched:", fetched.map(l => ({ title: l.title, sqft: l.sqft, type: typeof l.sqft })));
-          setDisplayLists(fetched); // 🧩 Added
+          setDisplayLists(fetched);
         }
       } catch (err) {
         console.error("Could not fetch or parse listings:", err);
         if (!cancelled) {
           setGlobalLists([]);
-          setDisplayLists([]); // 🧩 Added
+          setDisplayLists([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -93,7 +93,7 @@ export default function HomePage() {
     };
   }, [scope, API_URL]);
 
-  // ---- 🧩 Filter + search logic ----
+  // ---- Filter + search logic ----
   const applyFiltersAndSearch = (searchQuery, appliedFilters) => {
     const q = searchQuery.toLowerCase();
     const {
@@ -147,22 +147,22 @@ export default function HomePage() {
       }
 
       if (q.trim() !== "") {
-    const searchable = [
-    listing.title,
-    listing.address,
-    listing.price?.toString(),
-    listing.sqft?.toString(),
-    listing.bedrooms?.toString(),
-    listing.bathrooms?.toString(),
-    ...(listing.utils || []),
-    ...(listing.tags || []),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
+        const searchable = [
+          listing.title,
+          listing.address,
+          listing.price?.toString(),
+          listing.sqft?.toString(),
+          listing.bedrooms?.toString(),
+          listing.bathrooms?.toString(),
+          ...(listing.utils || []),
+          ...(listing.tags || []),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
 
-  if (!searchable.includes(q)) return false;
-}
+        if (!searchable.includes(q)) return false;
+      }
 
       return true;
     });
@@ -171,8 +171,8 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-  applyFiltersAndSearch(query, filters);
-}, [query, filters, globalLists]);
+    applyFiltersAndSearch(query, filters);
+  }, [query, filters, globalLists]);
 
   const handleApplyFilters = (newFilters) => {
     setFilters(newFilters);
@@ -201,7 +201,8 @@ export default function HomePage() {
   return (
     <div className={styles.page}>
       <NavBar />
-         {/* Search + Switch */}
+
+      {/* Search + Switch */}
       <div className={styles.searchRow}>
         <input
           className={styles.search}
@@ -210,7 +211,6 @@ export default function HomePage() {
           onChange={(e) => setQuery(e.target.value)}
         />
 
-     
         <button className={styles.filterBtn} onClick={() => setShowFilters(true)}>
           Filters
         </button>
@@ -233,9 +233,9 @@ export default function HomePage() {
             My Listings
           </button>
         </div>
-        </div>
+      </div>
 
-      {/* 🧩 Filter Modal */}
+      {/* Filter Modal */}
       {showFilters && (
         <FilterSheet
           filters={filters}
@@ -259,21 +259,130 @@ export default function HomePage() {
           {displayLists.map((l, i) => (
             <article key={l.pageLink ?? i} className={styles.card}>
               <div className={styles.price}>${l.price}/month</div>
+
               <div className={styles.imageWrap}>
-                <Link to={`/houseListing/${l.pageLink}`}>
+                <Link
+                  to={`/houseListing/${l.pageLink}`}
+                  onClick={() => {
+                    // optional: track click
+                    fetch(`${BASE_URL}backend/analytics/track_event.php`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ event_type: "listing_click", post_id: l.pageLink })
+                    }).catch(()=>{});
+                  }}
+                >
                   <img src={l.img} alt={l.title || "Listing image"} />
                 </Link>
               </div>
+
               <div className={styles.meta}>
                 <div className={styles.title}>
                   {l.bedrooms} bed, {l.bathrooms} bath apartment
                 </div>
-                <div className={styles.subtitle}>{l.address}</div>
+
+                <div className={styles.subtitleRow}>
+                  <span className={styles.subtitle}>{l.address}</span>
+
+                  {scope === "mine" && (
+                    <button
+                      className={styles.analyticsBtn}
+                      title="View analytics"
+                      onClick={() => setSelectedListing(l)}
+                    >
+                      <img src={analyticsIcon} alt="Analytics" />
+                    </button>
+                  )}
+                </div>
               </div>
             </article>
           ))}
         </section>
       )}
+
+      {/* Analytics Sheet (cards only, no graphs) */}
+      {selectedListing && (
+        <AnalyticsPanel
+          listing={selectedListing}
+          onClose={() => setSelectedListing(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ---------- Analytics Panel (cards only) ---------- */
+
+function AnalyticsPanel({ listing, onClose }) {
+  // fake monthly arrays -> totals (replace with backend later)
+  const randomMonthSeries = (base, jitter = 0.3) =>
+    Array.from({ length: 12 }, () => {
+      const delta = base * jitter * (Math.random() * 2 - 1);
+      return Math.max(0, Math.round(base + delta));
+    });
+  const sum = (arr) => arr.reduce((a, b) => a + b, 0);
+
+  const clicksTotal = sum(randomMonthSeries(40));
+  const commentsTotal = sum(randomMonthSeries(6));
+  const profileViewsTotal = sum(randomMonthSeries(25));
+
+  const priceText =
+    typeof listing.price === "number" && !Number.isNaN(listing.price)
+      ? `$${listing.price}/month`
+      : "";
+
+  return (
+    <div className={styles.analyticsSheet} onClick={onClose}>
+      <div
+        className={styles.sheetContent}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className={styles.sheetHeader}>
+          <div className={styles.handle} />
+          <h2 className={styles.sheetTitle}>
+            {priceText}
+            {priceText && listing.address ? " · " : ""}
+            {listing.address || ""}
+          </h2>
+          <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
+            ✕
+          </button>
+        </div>
+
+        <div className={styles.sheetBody}>
+          <div className={styles.cardGrid3}>
+            <MiniStat
+              icon={clickIcon}
+              label="Listing Clicks"
+              value={clicksTotal}
+            />
+            <MiniStat
+              icon={commentsIcon}
+              label="Comments"
+              value={commentsTotal}
+            />
+            <MiniStat
+              icon={viewsIcon}
+              label="Profile Views"
+              value={profileViewsTotal}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MiniStat({ icon, label, value }) {
+  return (
+    <div className={styles.miniStat}>
+      <div className={styles.miniLeft}>
+        <img src={icon} alt="" className={styles.miniIcon} />
+        <div className={styles.miniLabel}>{label}</div>
+      </div>
+      <div className={styles.miniValue}>{value}</div>
     </div>
   );
 }

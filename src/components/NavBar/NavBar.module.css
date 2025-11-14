@@ -26,6 +26,23 @@
     display: none;
 }
 
+/* --- Notification Badge Styles (NEW) --- */
+.notificationBadge {
+    position: absolute;
+    top: 0px; /* Adjust top position relative to icon center */
+    right: -8px; /* Adjust right position */
+    background-color: #1ca7f7; /* Orange/Yellow for attention #f7a01c*/
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 10px;
+    min-width: 10px;
+    text-align: center;
+    box-shadow: 0 0 0 2px #EE3F3C; /* Red ring for visibility on red bar */
+}
+
 /* --- UPDATED: Media Query --- */
 @media (max-width: 600px) {
     .navText {
@@ -50,8 +67,11 @@
     .homeLinkIcon {
         margin-left: 16px;
     }
-    .navbarLinks {
-        gap: 20px !important;  /* slightly more space between icons */
+    
+    /* Mobile-specific badge adjustment */
+    .notificationBadge {
+        top: -2px; /* Pull it slightly higher for mobile icons */
+        right: -8px;
     }
 }
 /* desktop spacing */
