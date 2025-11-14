@@ -28,6 +28,7 @@ export default function EditListingPage() {
     useEffect(() => {
         if (listing) { //fill form
             console.log("RESETTING WITH LISTING:", listing);
+            setExistingImages(listing.image_paths || []); //set alr existing images state
             reset({
                 title: listing.title ?? "",
                 rent: listing.rent ?? "",
@@ -90,6 +91,14 @@ export default function EditListingPage() {
     const navigate = useNavigate();
 
     const [selectedImages, setSelectedImages] = useState([]);
+    const [existingImages, setExistingImages] = useState([]);
+    const [deletedImages, setDeletedImages] = useState([]);
+
+    function handleDeleteExisting(url) {
+        setExistingImages(prev => prev.filter(path => path !== url)); //remove from existing list
+        setDeletedImages(prev => [...prev, url]); //add to state for backend to delete later
+    }
+
     const handleFileChange = (e) => {
         const files = Array.from(e.target.files || []);
         if (files.length > 0) {
@@ -124,9 +133,10 @@ export default function EditListingPage() {
 
     async function onSubmit(data) {
         const formData = new FormData();
+        const totalAfterDeletes = existingImages.length + selectedImages.length;
         // Require at least one uploaded photo (unless there are existing ones alr)
-        if (!(image_paths.length === 0) && (selectedImages.length === 0)) {
-            showFlash("Please upload at least one photo before submitting.", "error");
+        if (totalAfterDeletes === 0) {
+            showFlash("You must have at least one photo before submitting.", "error");
             return;
         }
         const address =
@@ -160,6 +170,11 @@ export default function EditListingPage() {
         // ✅ Append files after collecting the rest of the data
         selectedImages.forEach((file) => {
             formData.append("images[]", file);
+        });
+
+        //append deleted images so backend can remove them
+        deletedImages.forEach((file) => {
+            formData.append("delete_images[]", file);
         });
 
         //append post_id! backend needs it
@@ -287,6 +302,23 @@ export default function EditListingPage() {
             </div>
 
             <div className={styles.inputGroup}>
+                {existingImages.length > 0 && (
+                    <ul className={styles.fileList}>
+                        {existingImages.map((url, idx) => (
+                        <li key={idx} className={styles.fileItem}>
+                            <span>{url.split("/").pop()}</span>
+
+                            <button
+                                type="button"
+                                className={styles.removeButton}
+                                onClick={() => handleDeleteExisting(url)}
+                                >
+                                Remove
+                            </button>
+                        </li>
+                        ))}
+                    </ul>
+                )}
                 <label htmlFor="images">Upload Photo</label>
                 <input
                     type="file"
