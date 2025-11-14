@@ -40,34 +40,47 @@
 /* Show desktop carousel */
 .desktopOnly { display: block; }
 
-/* LEFT: IMAGE + MAP - 50% wrapped by heroWrap */
+/* LEFT: IMAGE + MAP - wraps images + map */
 .heroWrap {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  align-items: stretch; /* <- this is key */
-  width: 50%;
-  min-height: 550px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+    width: 50%;
+    /* no fixed min-height here so it can shrink to image */
 }
 
+/* Image container */
 .carouselWrap {
-  width: 100%;
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #f0f0f0;
-  flex: 6;
-  min-height: 350px;
-  display: flex;
-  aspect-ratio: 16 / 9;
+    width: 100%;
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: transparent;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    height: 360px;        /* ← controls how tall the photo box is */
+    max-height: 420px;    /* safety cap */
 }
 
+/* Actual image */
 .hero {
-  width: 100%;
-  height: 100%;
-  border-radius: 12px;
-  object-fit: cover;
-  object-position: center;
+    width: 100%;
+    height: 100%;         /* fill the container vertically */
+    object-fit: cover;    /* crop to fill the box */
+    object-position: center 65%;  /* shift view DOWN a bit */
+    border-radius: 12px;
+    display: block;
+}
+
+
+.swiper-slide {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
 }
 
 /* RIGHT: DETAILS SECTION - FLEXIBLE */
@@ -314,8 +327,8 @@
     padding: 0 8px;
   }
   /* 3) Make the right column stack denser */
-  .details { 
-    gap: 10px !important; 
+  .details {
+    gap: 10px !important;
     width: 100%;
     padding: 0;
   }
@@ -338,34 +351,39 @@
 
   /* 7) Keep amenity list single column + small gaps */
   .amenitiesList { grid-template-columns: 1fr; row-gap: 8px; }
-.heroWrap {
-  flex: none;
-  width: 100% !important;
-  height: auto !important;
-}
+    .heroWrap {
+        flex: none;
+        width: 100% !important;
+    }
 
-.carouselWrap {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 4 / 3;
-}
+    .carouselWrap {
+        width: 100%;
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        background: transparent;
+        display: inline-block;
+    }
 
-.hero {
-  width: 100% !important;
-  height: 100% !important;   /* fill the aspect-ratio box */
-  max-height: none !important;
-  object-fit: cover;
-  object-position: center;
-}
+    .hero {
+        display: block;
+        margin: 0 auto;
+        width: 100% !important;
+        height: auto !important;
+        max-height: 400px;       /* mobile-friendly cap */
+        object-fit: contain;
+        object-position: center;
+        border-radius: 12px;
+    }
 
-.card {
-  width: 100%;
-  max-width: 100%;
-  border-radius: 0; /* optional, makes it feel native */
-  padding: 16px;
-  flex-direction: column;
-  flex-wrap: nowrap;
-}
+    .card {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 0;
+        padding: 16px;
+        flex-direction: column;
+        flex-wrap: nowrap;
+    }
 }
 
 @media (min-width: 901px) {
@@ -393,4 +411,12 @@
   /* Bring rating closer so it’s above the fold */
   .ratingSection { margin-top: 12px; }    /* was larger */
   .review { margin: 6px 0 14px; }
+}
+
+.bottomSections {
+    display: flex;
+    flex-direction: column;   /* ← force vertical stacking */
+    width: 100%;
+    gap: 2rem;                /* space between Rating and Comments */
+    margin-top: 1.5rem;
 }

@@ -99,22 +99,24 @@
 
 /* ------- THREAD INDENTATION (VERTICAL SPREAD) ------- */
 .replyBlock {
-  position: relative;
-  margin-left: 18px;              /* slight indent */
-  padding-left: 14px;
-  border-left: 2px solid #e2e2e2;
-  max-width: calc(100% - 20px);
-  box-sizing: border-box;
+    position: relative;
+    margin-left: 0;        /* JS controls indent now */
+    padding-left: 0;
+    border-left: none;
+    max-width: 100%;
+    box-sizing: border-box;
 }
+
 
 /* Stop deep nesting from pushing right — spread downwards instead */
 .replyBlock .replyBlock {
-  margin-left: 0;                 /* no extra horizontal push */
-  padding-left: 18px;
-  border-left: 1.5px solid #e5e5e5;
-  margin-top: 14px;               /* stack vertically */
-  max-width: 100%;
+    margin-left: 0;         /* no extra horizontal push from CSS */
+    padding-left: 0;
+    border-left: none;
+    margin-top: 14px;       /* keep vertical spacing between replies */
+    max-width: 100%;
 }
+
 
 /* Keep cards from overflowing */
 .commentCard {
@@ -158,9 +160,9 @@
 }
 
 /* Light alternating background to visually separate levels */
-.replyBlock[data-depth="1"] .commentCard { background: #fcfcfc; }
-.replyBlock[data-depth="2"] .commentCard { background: #f9f9f9; }
-.replyBlock[data-depth="3"] .commentCard { background: #f6f6f6; }
+/*.replyBlock[data-depth="1"] .commentCard { background: #fcfcfc; }*/
+/*.replyBlock[data-depth="2"] .commentCard { background: #f9f9f9; }*/
+/*.replyBlock[data-depth="3"] .commentCard { background: #f6f6f6; }*/
 
 /* Responsive behavior */
 @media (max-width: 768px) {

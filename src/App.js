@@ -39,10 +39,11 @@ function App() {
         <Route path="/notifications" element={<NotifcationPage />} />
         <Route path="/houseListing/:id" element={<HouseListingGeneric />} />
         <Route path="/messages" element={<MessagesPage />} />
+        <Route path="/messages/new/:userId" element={<DirectMessagePage />} />
         <Route path="/messages/:threadId" element={<DirectMessagePage />} />
         <Route path="*" element={<div style={{padding:16}}>No route matched</div>} />
-          <Route path="/profile/:user_id" element={<ViewProfilePage />} />
-          <Route path="/dev/profiles" element={<DevProfileLauncher />} />
+        <Route path="/profile/:user_id" element={<ViewProfilePage />} />
+        <Route path="/dev/profiles" element={<DevProfileLauncher />} />
 
 
         <Route path="/houseListing/:id" element={<CommentSection />} />

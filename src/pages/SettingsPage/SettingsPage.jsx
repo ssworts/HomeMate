@@ -238,7 +238,7 @@ export default function SettingsPage() {
 
                     <label htmlFor="noSmoking" className={styles.checkField}>
                         <input id="noSmoking" name="noSmoking" type="checkbox" />
-                        <span>No smoking</span>
+                        <span>No Smoking</span>
                     </label>
                 </div>
 

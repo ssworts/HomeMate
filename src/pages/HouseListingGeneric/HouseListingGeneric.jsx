@@ -367,41 +367,40 @@ export default function HouseListingGeneric() {
                                 )}
                             </div>
                         ) : null}
-
-
-
-
-
-                        {/* Landlord rating */}
-                        <div className={`${styles.section} ${styles.ratingSection}`}>
-                            {LLrating && (
-                                <div className={styles.ratingTitleRow}>
-                                    <h3 className={styles.h3}>Landlord Rating:</h3>
-                                </div>)}
-                            {/* put static stars display of wtv # comes from backend */}
-                            {LLrating && (
-                                <div className={styles.starsDisplay}>
-                                    {[...Array(5)].map((_, i) => (
-                                        <img
-                                            key={i}
-                                            src={(i < LLrating) ? filledStar : emptyStar}
-                                            alt={(i < LLrating) ? "filled star" : "empty star"}
-                                            className={styles.starIcon}
-                                        />
-                                    ))}
-                                </div>)}
-
-                            {/* Landlord comments */}
-                            {LLcomments && (
-                                <p className={styles.review}>
-                                    {decodeHtml(LLcomments)}
-                                </p>)}
                         </div>
-                        {/* Comment Section Below Landlord Rating */}
-<div className={styles.section}>
-  <CommentSection />
-</div>
+                    {/* ---- Landlord rating & comments BELOW everything ---- */}
+                    <div className={styles.bottomSections}>
+                        {(LLrating || LLcomments) && (
+                            <div className={`${styles.section} ${styles.ratingSection}`}>
+                                {LLrating && (
+                                    <>
+                                        <div className={styles.ratingTitleRow}>
+                                            <h3 className={styles.h3}>Landlord Rating:</h3>
+                                        </div>
+                                        <div className={styles.starsDisplay}>
+                                            {[...Array(5)].map((_, i) => (
+                                                <img
+                                                    key={i}
+                                                    src={i < LLrating ? filledStar : emptyStar}
+                                                    alt={i < LLrating ? "filled star" : "empty star"}
+                                                    className={styles.starIcon}
+                                                />
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
 
+                                {LLcomments && (
+                                    <p className={styles.review}>
+                                        {decodeHtml(LLcomments)}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
+                        <div className={styles.section}>
+                            <CommentSection />
+                        </div>
                     </div>
                 </section>
             </main>
