@@ -332,6 +332,10 @@
   max-width: 100% !important;
 }
 
+.singleImageWrap {
+  height: 100%;
+}
+
 /* --- Responsive: keep it usable on phones --- */
 @media (max-width: 900px) {
   /* 1) Nav bar icons – tighten spacing on phones (covers common class names) */

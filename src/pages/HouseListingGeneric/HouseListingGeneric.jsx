@@ -233,10 +233,11 @@ export default function HouseListingGeneric() {
                                         alt="Listing image"
                                         className={styles.hero}
                                         onError={(e) => (e.currentTarget.src = placeholder)}
+                                        style={{height: "100%"}}
                                     />
                                 </div>
                             ) : (
-                                <img className={styles.hero} src={placeholder} alt="No images available" />
+                                <img className={styles.hero} src={placeholder} alt="No images available" style={{height: "100%"}}/>
                             )}
 
                         </div>  
