@@ -312,10 +312,12 @@ export default function EditListingPage() {
                     <p className={styles.fieldError}>{errors.addressLine2.message}</p>
                 )}
             </div>
-
+            
+            
             <div className={styles.inputGroup}>
+                <label htmlFor="existing">Existing Photos</label>
                 {existingImages.length > 0 && (
-                    <ul className={styles.fileList}>
+                    <ul className={styles.fileList}  id="existing">
                         {existingImages.map((url, idx) => (
                         <li key={idx} className={styles.fileItem}>
                             <span>{url.split("/").pop()}</span>
