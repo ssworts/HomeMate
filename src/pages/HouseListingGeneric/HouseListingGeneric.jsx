@@ -221,6 +221,7 @@ export default function HouseListingGeneric() {
                                                 alt={`Listing image ${i + 1}`}
                                                 className={styles.hero}
                                                 onError={(e) => (e.currentTarget.src = placeholder)}
+                                                style={{height: "100%"}}
                                             />
                                         </SwiperSlide>
                                     ))}
