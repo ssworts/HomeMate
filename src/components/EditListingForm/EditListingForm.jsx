@@ -29,6 +29,13 @@ export default function EditListingPage() {
         if (listing) { //fill form
             console.log("RESETTING WITH LISTING:", listing);
             setExistingImages(listing.image_paths || []); //set alr existing images state
+            const roommates = listing.roommates.map(r => {
+                if (typeof r === "string") {
+                    const [name, id] = r.split("|");
+                    return { name, id };
+                }
+                return r;
+            });
             reset({
                 title: listing.title ?? "",
                 rent: listing.rent ?? "",
@@ -40,7 +47,7 @@ export default function EditListingPage() {
                 sqFT: listing.sqFT ?? "",
                 description: listing.description ?? "",
                 tags: Array.isArray(listing.tags) ? listing.tags : listing.tags?.split(",") ?? [],
-                roommates: Array.isArray(listing.roommates) ? listing.roommates : [],
+                roommates: Array.isArray(roommates) ? roommates : [], //fixed format above
                 llRating: listing.llRating ?? 1,
                 comments: listing.comments ?? "",
                 image_paths: listing.image_paths?.filter(Boolean) ?? [],
@@ -232,6 +239,7 @@ export default function EditListingPage() {
     if (!listing) return <div><NavBar /> No listing found</div>;
 
     //get all info from listing data into variables - needs to be after early returns ^
+    //actually none of these are used now since we use reset() in line 45 ish
     const post_id = listing.post_id
     const title = listing.title
     const creator = listing.creator
@@ -243,12 +251,13 @@ export default function EditListingPage() {
     const sqFT = listing.sqFT
     const description = listing.description
     const tags = listing.tags
-    const roommates = listing.roommates
     const llrating = listing.llRating
     const comments = listing.comments
     const image_paths = listing.image_paths
     const creator_name = listing.creator_name ?? listing.creatorName ?? listing.poster_name ?? listing.name ?? null;
     const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
+
+    
 
     return (
         <form
