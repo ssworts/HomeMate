@@ -416,3 +416,28 @@
   .ratingSection { margin-top: 12px; }    /* was larger */
   .review { margin: 6px 0 14px; }
 }
+
+/* even narrower */
+@media (max-width: 660px) {
+  .card {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .heroWrap {
+    width: 100% !important;
+    max-width: 70vw !important;
+    flex: none !important;
+    height: auto;
+  }
+
+  .details {
+    width: 100% !important;
+  }
+
+  img, video {
+    max-width: 70vw;
+    height: 80%;
+  }
+}
