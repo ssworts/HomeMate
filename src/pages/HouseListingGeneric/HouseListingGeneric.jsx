@@ -246,7 +246,6 @@ export default function HouseListingGeneric() {
                             )}
                         </div>  
                     </div>
-                        
                         <MapViewListing address={listing.addr} />
                     </div>
 
@@ -432,6 +431,7 @@ export default function HouseListingGeneric() {
                 {/* edit listing button (outside card) - render conditionally only if own post */}
                         {userId == creator && (
                         <div className={styles.editButton}>
+                            <div style={{background:"blue"}}>EDIT BTN SHOULD BE HERE</div>
                             <EditListingButton postId={post_id}/>
                         </div>)}
             </main>
