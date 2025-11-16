@@ -29,13 +29,20 @@ export default function EditListingPage() {
         if (listing) { //fill form
             console.log("RESETTING WITH LISTING:", listing);
             setExistingImages(listing.image_paths || []); //set alr existing images state
-            const roommates = listing.roommates.map(r => {
+            //need to turn into array bc could be ""
+            const arrRoommates = Array.isArray(listing.roommates) ? listing.roommates : [];
+            const roommates = arrRoommates.map(r => {
                 if (typeof r === "string") {
                     const [name, id] = r.split("|");
                     return { name, id };
                 }
                 return r;
             });
+            const actualTags = Array.isArray(listing.tags)
+                ? listing.tags.filter(Boolean)
+                : typeof listing.tags === "string" && listing.tags.trim() !== ""
+                    ? listing.tags.split(",").filter(Boolean)
+                    : [];
             reset({
                 title: listing.title ?? "",
                 rent: listing.rent ?? "",
@@ -46,7 +53,7 @@ export default function EditListingPage() {
                 bath: listing.bath ?? "",
                 sqFT: listing.sqFT ?? "",
                 description: listing.description ?? "",
-                tags: Array.isArray(listing.tags) ? listing.tags : listing.tags?.split(",") ?? [],
+                tags: actualTags, //handle empty above
                 roommates: Array.isArray(roommates) ? roommates : [], //fixed format above
                 llRating: listing.llRating ?? 1,
                 comments: listing.comments ?? "",
@@ -189,6 +196,19 @@ export default function EditListingPage() {
             } else {
                 formData.append(key, data[key]);
             }
+        }
+
+        // --- Ensure empty array fields get sent properly ---
+        if (!formData.has("roommates[]")) {
+            formData.append("roommates[]", "");  // send empty so backend overwrites
+        }
+
+        if (!formData.has("tags[]")) {
+            formData.append("tags[]", ""); // or formData.append("tags", "")
+        }
+
+        if (!formData.has("utils[]")) {
+            formData.append("utils[]", ""); 
         }
 
         // ✅ Append files after collecting the rest of the data
