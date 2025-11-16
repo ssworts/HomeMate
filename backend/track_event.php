@@ -6,7 +6,7 @@ error_reporting(E_ALL);
 
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
+header("Access-Control-Allow-Methods: POST, OPTIONS, GET");
 header("Access-Control-Allow-Headers: Content-Type");
 header("Access-Control-Allow-Credentials: true");
 
@@ -15,6 +15,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+// DEBUG ENDPOINT - Check if table exists
+if (isset($_GET['check_table'])) {
+    if (!file_exists(__DIR__ . "/settings.php")) {
+        echo json_encode(['ok' => false, 'error' => 'settings_missing']);
+        exit;
+    }
+    
+    include_once __DIR__ . "/settings.php";
+    
+    if (!isset($conn) || !$conn) {
+        echo json_encode(['ok' => false, 'error' => 'db_connection_failed']);
+        exit;
+    }
+    
+    $result = $conn->query("SHOW TABLES LIKE 'listing_analytics_events'");
+    if ($result->num_rows === 0) {
+        echo json_encode(['ok' => false, 'error' => 'table_missing', 'message' => 'Table listing_analytics_events does not exist']);
+        exit;
+    }
+    
+    $cols = $conn->query("SHOW COLUMNS FROM listing_analytics_events");
+    $columns = [];
+    while ($row = $cols->fetch_assoc()) {
+        $columns[] = $row['Field'];
+    }
+    echo json_encode(['ok' => true, 'table_exists' => true, 'columns' => $columns]);
+    exit;
+}
+
+// Only accept POST for actual tracking
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(["ok" => false, "error" => "method_not_allowed"]);
@@ -93,11 +123,14 @@ if ($eventType === 'profile_view' && (!$targetUserId || $targetUserId <= 0)) {
     exit;
 }
 
-// Insert the event - user_id can be NULL for anonymous users
+// Get user agent
+$userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+
+// Insert the event - actor_user_id can be NULL for anonymous users
 $insertQuery = "
     INSERT INTO listing_analytics_events 
-    (event_type, post_id, user_id, target_user_id, ip_address, created_at) 
-    VALUES (?, ?, ?, ?, ?, NOW())
+    (event_type, post_id, actor_user_id, target_user_id, ip, user_agent, created_at) 
+    VALUES (?, ?, ?, ?, ?, ?, NOW())
 ";
 
 $stmt = $conn->prepare($insertQuery);
@@ -111,14 +144,15 @@ if (!$stmt) {
     exit;
 }
 
-// Bind parameters - user_id can be NULL
+// Bind parameters - actor_user_id can be NULL for anonymous users
 $stmt->bind_param(
-    "siiss", 
+    "siiiss", 
     $eventType, 
     $postId, 
-    $userId, 
-    $targetUserId, 
-    $ipAddress
+    $userId,           // Maps to actor_user_id
+    $targetUserId,     // Maps to target_user_id
+    $ipAddress,        // Maps to ip
+    $userAgent         // Maps to user_agent
 );
 
 if ($stmt->execute()) {
@@ -131,8 +165,8 @@ if ($stmt->execute()) {
         "event_id" => $eventId,
         "event_type" => $eventType,
         "post_id" => $postId,
-        "tracking_user_id" => $userId, // Who clicked
-        "target_user_id" => $targetUserId, // Whose profile was viewed
+        "tracking_user_id" => $userId,
+        "target_user_id" => $targetUserId,
         "ip_address" => $ipAddress
     ]);
 } else {
