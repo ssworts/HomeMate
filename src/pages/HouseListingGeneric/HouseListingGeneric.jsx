@@ -19,6 +19,7 @@ import "swiper/css/navigation";
 import placeholder from "../../assets/placeholder_img.png";
 import { BASE_URL } from "../../App";
 import CommentSection from "../../components/CommentSection/CommentSection";
+import MapViewListing from "../../components/MapViewListing/MapViewListing";
 import EditListingButton from "../../components/EditListingButton/EditListingButton";
 
 
@@ -37,7 +38,7 @@ export default function HouseListingGeneric() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    //fetch data for post with that id from backend w useEffect
+    // Fetch data for post with that id from backend
     useEffect(() => {
         const fetchPost = async () => {
             setLoading(true);
@@ -48,17 +49,35 @@ export default function HouseListingGeneric() {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
                 const data = await response.json();
-                setListing(data); //populate the listing data
+                setListing(data);
             } catch(error) {
                 setError(error);
             } finally {
                 setLoading(false);
             }
         };
-        if (id) { // Only fetch if an ID is present
+        if (id) {
             fetchPost();
         }
-    }, [id]); //rerun effect when id chngs
+    }, [id]);
+
+    // Track profile view function
+    const handleProfileClick = async (targetUserId) => {
+        try {
+            await fetch(`${BASE_URL}backend/track_event.php`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    event_type: "profile_view",
+                    post_id: parseInt(id),
+                    target_user_id: targetUserId,
+                }),
+            });
+            console.log(`Tracked profile view for user ${targetUserId} from listing ${id}`);
+        } catch (err) {
+            console.error("Track profile view error:", err);
+        }
+    };
 
     //for swiper mounting
     const [ready, setReady] = useState(false);
@@ -71,7 +90,7 @@ export default function HouseListingGeneric() {
     if (error) return <div><NavBar /> Error: {error.message}</div>;
     if (!listing) return <div><NavBar /> No listing found</div>;
 
-    //get all info from listing data into variables
+    // Get all info from listing data into variables
     const post_id = listing.post_id
     const title = listing.title
     const creator = listing.creator
@@ -90,12 +109,10 @@ export default function HouseListingGeneric() {
     const creator_name = listing.creator_name ?? listing.creatorName ?? listing.poster_name ?? listing.name ?? null;
     const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
 
-// if the DB gives a relative path like "/CSE442/…/uploads/xyz.jpg", prepend the host
+    // If the DB gives a relative path, prepend the host
     const avatarUrl = rawAvatar
         ? (rawAvatar.startsWith("http") ? rawAvatar : `${BASE_URL}/backend/${rawAvatar}`)
         : null;
-
-
 
     const allUtilities = [
         { key: "water", icon: waterUtilities, label: "Water" },
@@ -106,7 +123,7 @@ export default function HouseListingGeneric() {
         { key: "laundry", icon: laundryUtilities, label: "Washer/Drier" },
     ];
 
-    // normalize utils to an array
+    // Normalize utils to an array
     const utilsList = Array.isArray(utils)
         ? utils
         : (typeof utils === "string"
@@ -115,23 +132,19 @@ export default function HouseListingGeneric() {
 
     const activeUtilities = allUtilities.filter(u => utilsList.includes(u.key));
 
-
-    // normalize tags to an array of strings
+    // Normalize tags to an array of strings
     const tagsArr = Array.isArray(tags)
         ? tags
         : (typeof tags === "string"
             ? tags.split(",").map(t => t.trim()).filter(Boolean)
             : []);
 
-
-    // same ^ but for roommates, turn str -> arr
     // Normalize roommates into [{name, id|null}, ...]
     let roommateItems = [];
 
     if (Array.isArray(roommates)) {
         roommateItems = roommates.map((r) => {
             if (typeof r === "string") {
-                // "Name|ID" or just a name
                 const parts = r.split("|").map(s => s.trim());
                 return { name: parts[0].replace(/^@/, ""), id: parts[1] ?? null };
             } else if (r && typeof r === "object") {
@@ -140,7 +153,6 @@ export default function HouseListingGeneric() {
             return null;
         }).filter(Boolean);
     } else if (typeof roommates === "string" && roommates.trim() !== "") {
-        // Try JSON first (in case DB has a JSON string), else treat as CSV
         try {
             const parsed = JSON.parse(roommates);
             if (Array.isArray(parsed)) {
@@ -162,38 +174,31 @@ export default function HouseListingGeneric() {
         }
     }
 
-
-    // handling imgs array — accept array or CSV
+    // Handling imgs array – accept array or CSV
     const imgPathsArr = Array.isArray(img_paths)
         ? img_paths.filter(Boolean)
         : (typeof img_paths === "string"
             ? img_paths.split(",").map(p => p.trim()).filter(p => p !== "")
             : []);
 
-// prepend host
+    // Prepend host
     const baseURL = "https://aptitude.cse.buffalo.edu";
     const fullImageURLs = imgPathsArr.map(path => baseURL + path);
 
-
-    //for html escaped stuff like apostrophes
+    // For html escaped stuff like apostrophes
     function decodeHtml(html) {
         const txt = document.createElement("textarea");
         txt.innerHTML = html;
         return txt.value;
     }
 
-    //normal, correct state
     return (
         <div className={styles.pageWrap}>
-            {/* 🧭 NavBar at top */}
             <NavBar />
 
-            {/* Main listing content */}
             <main className={styles.page}>
-                {/* Top card */}
                 <section className={styles.card}>
-                    {/* Left: big house photo */}
-                    {/* Left: big house photo (desktop only) */}
+                    {/* Desktop images and map */}
                     <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
                     <div className={styles.imgPlusEdit}>
                     <div className={styles.carouselWrap}>
@@ -206,7 +211,7 @@ export default function HouseListingGeneric() {
                                     observeSlideChildren={true}
                                     modules={[Navigation, Keyboard, A11y]}
                                     slidesPerView={1}
-                                    loop={true}                      // 2+ only here
+                                    loop={true}
                                     navigation={true}
                                     keyboard={{ enabled: true }}
                                     speed={500}
@@ -239,17 +244,19 @@ export default function HouseListingGeneric() {
                             ) : (
                                 <img className={styles.hero} src={placeholder} alt="No images available" style={{height: "100%"}}/>
                             )}
-
                         </div>  
                     </div>
+                        
+                        <MapViewListing address={listing.addr} />
                     </div>
 
                     {/* Right: details */}
                     <div className={styles.details}>
                         <h1>{title}</h1>
+                        
                         {/* Price / address / specs */}
                         <div className={styles.topline}>
-                            {(rent && bed) && ( //to control optional/not existing data ui rendering
+                            {(rent && bed) && (
                                 <h1 className={styles.price}>
                                     ${rent}/month <span className={styles.sub}>(${Math.ceil(rent/bed)}/room)</span>
                                 </h1>)}
@@ -300,8 +307,7 @@ export default function HouseListingGeneric() {
                             </div>
                         </div>
 
-
-                        {/* Host */}
+                        {/* Host - WITH PROFILE VIEW TRACKING */}
                         {creator && (
                             <div className={styles.host}>
                                 <div className={styles.avatarWrap}>
@@ -313,23 +319,25 @@ export default function HouseListingGeneric() {
                                     />
                                 </div>
                                 <div>
-                                    {/* clickable name */}
-
-                                    <Link to={`/profile/${creator}`} className={`${styles.hostNameLink} ${styles.underline}`}>
+                                    {/* Clickable name with tracking */}
+                                    <Link 
+                                        to={`/profile/${creator}`} 
+                                        className={`${styles.hostNameLink} ${styles.underline}`}
+                                        onClick={() => handleProfileClick(creator)}
+                                    >
                                         {creator_name ? `@${creator_name}` : `@User${creator}`}
                                     </Link>
-
                                     <div className={styles.hostRole}>Roommate</div>
                                 </div>
                             </div>)}
 
-                        {/* Blurb/Description */}
+                        {/* Description */}
                         {description && (
                             <p className={styles.blurb}>
                                 {decodeHtml(description)}
                             </p>)}
 
-                        {/* Amenities - map of what's active from backend */}
+                        {/* Amenities */}
                         {utils && (
                             <div className={styles.section}>
                                 <h2 className={styles.h2}>Amenities/Utilities included:</h2>
@@ -343,7 +351,7 @@ export default function HouseListingGeneric() {
                                 </div>
                             </div>)}
 
-                        {/* Tags - display as styled chips for each tag in arr */}
+                        {/* Tags */}
                         {tags && (
                             <div className={styles.section}>
                                 <h3 className={styles.h3}>Tags:</h3>
@@ -351,8 +359,8 @@ export default function HouseListingGeneric() {
                                     {tagsArr.length > 0 ? (
                                         tagsArr.map((tag, i) => (
                                             <span key={i} className={styles.tagChip}>
-                        {tag.trim()}
-                        </span>
+                                                {tag.trim()}
+                                            </span>
                                         ))
                                     ) : (
                                         <span className={styles.noTags}>No tags available</span>
@@ -360,8 +368,7 @@ export default function HouseListingGeneric() {
                                 </div>
                             </div>)}
 
-                        {/* People */}
-                        {/* Current Roommates */}
+                        {/* Current Roommates - WITH PROFILE VIEW TRACKING */}
                         {roommateItems && roommateItems.length > 0 ? (
                             <div className={styles.section}>
                                 <div className={styles.titleRow}>
@@ -373,52 +380,53 @@ export default function HouseListingGeneric() {
                                             key={i}
                                             to={`/profile/${p.id}`}
                                             className={`${styles.peopleLink} ${styles.underline}`}
+                                            onClick={() => handleProfileClick(parseInt(p.id))}
                                         >
                                             @{p.name}
                                         </Link>
                                     ) : (
                                         <span key={i} className={`${styles.peopleLink} ${styles.underline}`}>
-                                      @{p.name}
-                                  </span>
+                                            @{p.name}
+                                        </span>
                                     )
                                 )}
                             </div>
                         ) : null}
+                    </div>
 
+                    {/* Landlord rating & comments */}
+                    <div className={styles.bottomSections}>
+                        {(LLrating || LLcomments) && (
+                            <div className={`${styles.section} ${styles.ratingSection}`}>
+                                {LLrating && (
+                                    <>
+                                        <div className={styles.ratingTitleRow}>
+                                            <h3 className={styles.h3}>Landlord Rating:</h3>
+                                        </div>
+                                        <div className={styles.starsDisplay}>
+                                            {[...Array(5)].map((_, i) => (
+                                                <img
+                                                    key={i}
+                                                    src={i < LLrating ? filledStar : emptyStar}
+                                                    alt={i < LLrating ? "filled star" : "empty star"}
+                                                    className={styles.starIcon}
+                                                />
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
 
+                                {LLcomments && (
+                                    <p className={styles.review}>
+                                        {decodeHtml(LLcomments)}
+                                    </p>
+                                )}
+                            </div>
+                        )}
 
-
-
-                        {/* Landlord rating */}
-                        <div className={`${styles.section} ${styles.ratingSection}`}>
-                            {LLrating && (
-                                <div className={styles.ratingTitleRow}>
-                                    <h3 className={styles.h3}>Landlord Rating:</h3>
-                                </div>)}
-                            {/* put static stars display of wtv # comes from backend */}
-                            {LLrating && (
-                                <div className={styles.starsDisplay}>
-                                    {[...Array(5)].map((_, i) => (
-                                        <img
-                                            key={i}
-                                            src={(i < LLrating) ? filledStar : emptyStar}
-                                            alt={(i < LLrating) ? "filled star" : "empty star"}
-                                            className={styles.starIcon}
-                                        />
-                                    ))}
-                                </div>)}
-
-                            {/* Landlord comments */}
-                            {LLcomments && (
-                                <p className={styles.review}>
-                                    {decodeHtml(LLcomments)}
-                                </p>)}
+                        <div className={styles.section}>
+                            <CommentSection />
                         </div>
-                        {/* Comment Section Below Landlord Rating */}
-<div className={styles.section}>
-  <CommentSection />
-</div>
-
                     </div>
                 </section>
                 {/* edit listing button (outside card) - render conditionally only if own post */}
@@ -428,6 +436,5 @@ export default function HouseListingGeneric() {
                         </div>)}
             </main>
         </div>
-        
     )
 }

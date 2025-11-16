@@ -1,115 +1,175 @@
 :root{
-    --brand: #e24c4c;         /* red header */
-    --ink: #111;              /* text */
-    --muted: #777;            /* secondary text */
-    --bg: #f7f7f7;            /* page bg */
-    --card: #fff;             /* surfaces */
-    --radius: 14px;
-  }
-  
-  .page { background: var(--bg); min-height: 100vh; overflow-x: hidden; }
-
-  .centerInPage 
-  {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .contentHolder
-  {
-    display: flex;
-    justify-content: center;
-    min-height: 70vh;
-    
-  }
-
-  /* General Container Styling */
-.notificationContainer {
-  /*max-width: 800px; /* Desktop width limit */
-  margin: 40px auto;
-  padding: 20px;
-  background-color: #f7f7f7;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --brand: #e24c4c;         /* red header */
+  --ink: #111;              /* text */
+  --muted: #777;            /* secondary text */
+  --bg: #fafafa;            /* page bg */
+  --card: #fff;             /* surfaces */
+  --radius: 14px;
+  --unread-bg: #f3f3f3;     /* gray when unread */
+  --unread-bg-hover: #efefef;
 }
 
-h1 {
-  color: #333;
-  border-bottom: 2px solid #ddd;
-  padding-bottom: 10px;
-  margin-bottom: 20px;
-  text-align: center;
+/* Fixed Red Header Bar (Kept) */
+.fixedHeaderBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 6px; 
+    background: var(--brand); 
+    z-index: 1000; 
 }
 
-/* Notification List Styling */
-.notificationList {
+/* --- PAGE LAYOUT (From MessagesPage.module.css) --- */
+
+/* Corresponds to .page */
+.page { 
+  min-height:100vh; 
+  background:var(--bg); 
+  display:flex; 
+  flex-direction:column; 
+}
+
+/* Corresponds to .container */
+.pageContainer { 
+  width:min(1000px,92vw); /* This is the key to the width */
+  margin:26px auto; 
+}
+
+/* Corresponds to .card, renamed to .notificationContainer */
+.notificationContainer { 
+  background:var(--card); 
+  border:1px solid #ececec; 
+  border-radius:18px;
+  box-shadow:0 18px 40px rgba(0,0,0,.06); 
+  overflow:hidden;
+}
+
+/* Corresponds to .header, applied to h1 */
+.header { 
+  font-size:28px; 
+  font-weight:800; 
+  padding:18px 22px; 
+  border-bottom:1px solid #eee; 
+}
+
+.error { 
+  padding:12px 16px; 
+  color:#b00020; 
+}
+
+/* Corresponds to .list, renamed to .notificationList */
+.notificationList { 
+  display:flex; 
+  flex-direction:column; 
+  gap:14px; 
+  padding:16px; 
   list-style: none;
-  padding: 0;
   margin: 0;
 }
 
+/* --- ITEM STYLING (From MessagesPage.module.css) --- */
+
+/* Corresponds to .item, renamed to .notificationItem */
 .notificationItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 15px; /* Increased vertical padding from 15px to 20px */
-  margin-bottom: 12px; /* Slightly increased margin-bottom from 10px to 12px */
-  border-radius: 6px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display:flex; 
+  flex-direction:column; 
+  gap:8px;
+  padding:16px 18px; 
+  border:1px solid #e6e6e6; 
+  border-radius:14px;
+  background:var(--card); 
+  cursor:pointer; 
+  text-align:left;
+  transition:background .15s ease, box-shadow .15s ease, transform .05s ease;
+}
+.notificationItem:hover { 
+  background:#f9f9f9; 
+  transform:translateY(-1px); 
 }
 
-.notificationItem:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+/* For unread notifications, use the .unread style */
+.unread { 
+  background:var(--unread-bg); 
+}             
+.unread:hover { 
+  background:var(--unread-bg-hover); 
 }
 
-.notificationContent {
-  display: flex;
-  align-items: center;
-  flex-grow: 1;
-  border-radius: 5px;
-  background-color: rgb(212, 212, 212);
-  border-color: #111;
-  margin: 5px;
-  border-style: solid;
-  border-width: 2px;
+/* --- ITEM CONTENT STYLING --- */
+
+/* Corresponds to .topRow */
+.topRow { 
+  display:flex; 
+  align-items:center; 
+  justify-content:space-between; 
 }
 
+/* ADDED: Ensures this flex item can shrink and won't expand past its bounds */
+.leftTop {
+  display:flex; 
+  align-items:center; 
+  gap:10px; 
+  min-width: 0; /* CRITICAL FIX: Allows flex item to shrink and enables text truncation */
+  flex-shrink: 1; /* Ensures it shrinks when space runs out */
+}
+
+/* Corresponds to .dot */
+.dot { 
+  width:10px; 
+  height:10px; 
+  border-radius:50%; 
+  background:var(--brand); 
+  flex-shrink:0; 
+}
+
+/* Corresponds to .name, renamed to .notificationSender */
+.notificationSender { 
+  font-size:20px; 
+  font-weight:700; 
+  color:var(--ink); 
+  white-space: nowrap; 
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Corresponds to .time, renamed to .notificationTime */
+.notificationTime { 
+  font-size:14px; 
+  color:var(--muted); 
+  flex-shrink:0; 
+}
+
+/* Corresponds to .preview, renamed to .notificationMessage */
+.notificationMessage { 
+  font-size:16px; 
+  color:var(--muted); 
+  margin:0; 
+  overflow:hidden; 
+  white-space:nowrap; 
+  text-overflow:ellipsis; 
+}
+
+/* Corresponds to .avatar, renamed to .notificationIcon (Avatar style not used in this version) */
 .notificationIcon {
-  font-size: 1.5em; /* Increased from 1.2em to 1.5em */
-  margin-right: 20px; /* Slightly increased margin from 15px to 20px */
+  display: none; /* Hide the icon/avatar element */
 }
 
-.notificationMessage {
-  margin: 0;
-  font-size: 1.5em; /* Increased font size for bigger text */
-  color: #555;
-  word-break: break-word;
-  width: 100%;
-}
-
-/* Type-Specific Colors (Optional) */
-.type-inbox { background-color: #e6f7ff; border-left: 5px solid #1890ff; }
-.type-shipping { background-color: #fffbe6; border-left: 5px solid #faad14; }
-.type-system { background-color: #f9e6ff; border-left: 5px solid #722ed1; }
-.type-reminder { background-color: #f6ffed; border-left: 5px solid #52c41a; }
-
-/* Dismiss Button Styling */
+/* Dismiss Button (Replacing the usual timestamp/action area) */
 .dismissButton {
   background: none;
   border: none;
-  font-size: 1.5em;
-  color: #aaa;
+  font-size: 1.5em; /* Larger X */
+  color: var(--muted);
   cursor: pointer;
-  padding: 5px;
+  padding: 0;
   margin-left: 10px;
   transition: color 0.2s;
+  flex-shrink: 0; 
 }
 
 .dismissButton:hover {
-  color: #e74c3c;
+  color: var(--brand);
 }
 
 .noNotifications {
@@ -120,58 +180,49 @@ h1 {
     font-size: 1.1em;
 }
 
-/* 📱 Mobile Responsiveness (Screen width up to 600px) */
+.notificationLink {
+    text-decoration: none; /* Removes the default underline */
+    color: inherit;      /* Inherits the text color from the parent (e.g., black or current color) */
+    display: block;      /* Ensures the link block covers the entire notification item */
+}
+
+
+/* --- MOBILE RESPONSIVENESS (From MessagesPage.module.css) --- */
+
 @media (max-width: 600px) {
-
-  body
-  {
-    background-color: #f7f7f7; /*TODO: Still fix the verticle sizing of the section that holds all of the notifications*/
-  }
-
-  .notificationContainer {
-    margin: 0; /* Remove side margin for full screen on mobile */
-    padding: 10px;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  h1 {
-    font-size: 1.5em;
-    padding-bottom: 5px;
-    margin-bottom: 15px;
+  .pageContainer {
+    width: 100%;
+    margin: 0;
   }
   
-  /* Make the list items slightly more compact on mobile */
-  .notificationItem {
-    padding: 10px;
-    margin-bottom: 8px;
-    flex-wrap: nowrap; /* Prevent wrapping in this case, focus on message wrapping */
-    background-color: gray;
-    border-radius: 5px;
-    display: flex;
+  .notificationContainer {
+    border-radius: 0;
+    box-shadow: none;
+    border-left: none;
+    border-right: none;
   }
 
-  .notificationIcon {
-    font-size: 1em;
-    margin-right: 10px;
-    flex-shrink: 0; /* Prevent icon from shrinking */
+  .header {
+    font-size: 24px;
+    padding: 14px 16px;
+  }
+
+  .notificationList {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  .notificationItem {
+    padding: 12px 14px;
+    border-radius: 12px;
+    gap: 6px;
+  }
+
+  .notificationSender {
+    font-size: 18px;
   }
 
   .notificationMessage {
-    font-size: 0.95em;
-    /* Allow the message to take up the remaining space */
-  }
-
-  .dismissButton {
-    font-size: 1.2em;
-    padding: 2px;
-    flex-shrink: 0; /* Prevent button from shrinking */
-  }
-
-   .contentHolder
-  {
-   
-    min-height: 75vh;
-    
+    font-size: 14px;
   }
 }

@@ -131,4 +131,9 @@
     font-size: 1rem;
     padding: 8px 20px;
   }
+  .prefBoxOff {
+  opacity: 0.65;
+  background-color: #efefef;
+  border-color: #d9d9d9;
+}
 }

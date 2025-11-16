@@ -1,144 +1,86 @@
 <?php
+// get_notifications.php
 
-header("Content-Type: application/json");
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
+header('Content-Type: application/json');
+// Allow requests from your frontend (adjust as needed for security)
+header("Access-Control-Allow-Origin: *"); 
 
-//Login info for db
+// Start the session to access user_id
+session_start();
+
+// Include the database connection file
+
 $servername = "localhost";
 $username = **REMOVED_USER**;
 $password = **REMOVED_PASS**;
-$db_name = "**REMOVED_DB**";
+$dbname = "**REMOVED_DB**";
 
+// Create connection
+$conn = new mysqli($servername, $username, $password, $dbname);
 
-session_start();
-
-//Create db connection
-$conn = mysqli_connect($servername, $username, $password, $db_name);
-
-if(!$conn)
-{
-	$response = ['message' => 'An Error has occured (26). Please try again later'];
-	echo json_encode($response);
-	exit;
+// Check connection
+if ($conn->connect_error) {
+    // End execution and send an error response if connection fails
+    http_response_code(500);
+    echo json_encode(["error" => "Database connection failed: " . $conn->connect_error]);
+    exit();
 }
 
-//TOOD: Make sure that we have the id set first
-// 1. Cast the session ID to an integer before use
-$sessionID = (int)$_SESSION['user_id'];
-//echo json_encode($sessionID);
-//exit;
-
-// --- STEP 1: Check if the ID exists ---
-
-// Prepare the SELECT statement
-$stmt = $conn->prepare("SELECT 1 FROM notifications WHERE id = ?");
-
-// Use "i" for integer binding
-$stmt->bind_param("i", $sessionID); 
-
-// Execute the SELECT query
-$stmt->execute();
-$stmt->store_result();
-
-// --- STEP 2: Conditional Action ---
-
-//This is the case where the ID already exists we just get the notif list
-if ($stmt->num_rows > 0) {
-    // ID EXISTS: Simply close the statement and respond
-    $stmt->close();
-
-
-    //get notifs
-    $stmt = $conn->prepare("SELECT notifs FROM notifications WHERE id = ?");
-    $stmt->bind_param("i", $sessionID);
-    $stmt->execute();
-
-    // Bind the result to a variable
-    $stmt->bind_result($notifs_string);
-
-    // Fetch the result
-    $stmt->fetch();
-    $stmt->close();
-
-    // Check if the string is empty before attempting to split
-    if (!empty($notifs_string)) {
-    
-        // Split the string by comma, creating a PHP array
-        $notifs_array = explode(',', $notifs_string);
-    
-        // Optional: Use array_map to trim whitespace from each item
-        $notifs_array = array_map('trim', $notifs_array);
-    
-        // Optional: Remove any empty elements that might result from trailing/double commas
-        $notifs_array = array_filter($notifs_array);
-    
-    } 
-    else 
-        {
-            // If the database value was empty, initialize an empty array
-            $notifs_array = [];
-        }
-
-
-    // Convert the PHP array into a JSON array string
-    $json_output = json_encode($notifs_array);
-
-    // Prepare the response for the client
-    $response = [
-        'message' => 'Notifications retrieved successfully',
-        'notifications' => $json_output // This holds the JSON array string
-    ];
-
-    // Output the final JSON response
-    echo json_encode($notifs_array);
-
-    // Don't forget to close the connection
-    $conn->close();
 
 
 
-    
-    //$response = ['message' => 'ID is in table'];
-    //echo json_encode($response);
 
-} 
 
-else 
-{
-    // ID DOES NOT EXIST: Proceed to insert it
-    
-    $stmt->close(); // Close the SELECT statement first
 
-    // Prepare the INSERT statement
-    $stmt = $conn->prepare("INSERT INTO notifications (id) VALUES (?)");
-    
-    // Check for prepare error
-    if ($stmt === false) {
-        $response = ['message' => 'Prepare failed: ' . $conn->error];
-        echo json_encode($response);
-        $conn->close();
-        exit;
-    }
-
-    // Bind the parameter (use "i" again)
-    $stmt->bind_param("i", $sessionID); 
-
-    // Execute the INSERT query
-    if ($stmt->execute()) {
-        $response = ['message' => 'ID added to table successfully'];
-    } else {
-        $response = ['message' => 'Insert failed: ' . $stmt->error];
-    }
-    
-    $stmt->close();
-    $conn->close();
-    echo json_encode($response);
+// Check if the user is logged in
+if (!isset($_SESSION['user_id'])) {
+    http_response_code(401); // Unauthorized
+    echo json_encode(["error" => "User not authenticated."]);
+    exit();
 }
 
-// Ensure the connection is closed at the end of every execution path
-//if (isset($conn) && $conn) {
- //   $conn->close();
-//}
+$user_id = $_SESSION['user_id'];
+$notifications = [];
+
+// Prepare the SQL statement to select UNREAD messages for the user, 
+// including the notification ID for the frontend.
+// The frontend will now use 'id' instead of a local index.
+$sql = "SELECT id, message, is_read FROM notifications WHERE user_id = ? ORDER BY created_at DESC";
+$stmt = $conn->prepare($sql);
+
+if ($stmt === false) {
+    http_response_code(500);
+    echo json_encode(["error" => "Failed to prepare statement: " . $conn->error]);
+    exit();
+}
+
+// Bind the user_id parameter
+$stmt->bind_param("i", $user_id);
+
+// Execute the statement
+if ($stmt->execute()) {
+    $result = $stmt->get_result();
+
+    // Fetch the ID, message, and is_read status
+    while ($row = $result->fetch_assoc()) {
+        // Now sending an array of objects with id and message
+        $notifications[] = [
+            'id' => $row['id'],
+            'message' => $row['message'],
+            // Send is_read status if it exists, but the frontend currently simulates it.
+            // Sending it now prepares the frontend for using the real status later.
+            'is_read' => (bool)$row['is_read']
+        ];
+    }
+
+    // Return the notifications as a JSON array of objects
+    echo json_encode($notifications);
+
+} else {
+    http_response_code(500);
+    echo json_encode(["error" => "Failed to execute statement: " . $stmt->error]);
+}
+
+$stmt->close();
+$conn->close();
 ?>

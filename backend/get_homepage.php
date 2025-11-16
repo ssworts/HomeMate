@@ -1,15 +1,16 @@
 <?php
 /**
- * get_homepage.php — unified version
- * Supports:
- *   - scope=public | mine
- *   - Optional filters: minPrice, maxPrice, bedrooms, bathrooms, minSqft, maxSqft
- *   - Optional q=... text search (title, addr)
- *   - Session user filtering for "mine"
+ * get_homepage.php — DEBUG VERSION
  */
 
-ini_set('display_errors', 1);
+// Enable error logging to a file instead of output
+ini_set('display_errors', 0);
 error_reporting(E_ALL);
+ini_set('log_errors', 1);
+ini_set('error_log', __DIR__ . '/debug_homepage.log');
+
+// Log that the script started
+file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] Script started\n", FILE_APPEND);
 
 /* ===== CORS ===== */
 header("Content-Type: application/json");
@@ -24,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 /* ===== Session ===== */
 session_start();
+file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] Session started\n", FILE_APPEND);
 
 /* ===== DB connection ===== */
 $DB_HOST = "localhost";
@@ -31,13 +33,22 @@ $DB_USER = **REMOVED_USER**;
 $DB_PASS = **REMOVED_PASS**;
 $DB_NAME = "**REMOVED_DB**";
 
-$conn = new mysqli($DB_HOST, $DB_USER, $DB_PASS, $DB_NAME);
-if ($conn->connect_error) {
-  http_response_code(500);
-  echo json_encode(['message' => 'Database connection failed']);
-  exit;
+try {
+    $conn = new mysqli($DB_HOST, $DB_USER, $DB_PASS, $DB_NAME);
+    
+    if ($conn->connect_error) {
+        file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] DB Connection FAILED: " . $conn->connect_error . "\n", FILE_APPEND);
+        throw new Exception('Database connection failed: ' . $conn->connect_error);
+    }
+    
+    $conn->set_charset("utf8mb4");
+    file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] DB Connected successfully\n", FILE_APPEND);
+    
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'error' => 'db_connection_failed', 'message' => $e->getMessage()]);
+    exit;
 }
-$conn->set_charset("utf8mb4");
 
 /* ===== Inputs ===== */
 $scope     = strtolower($_GET['scope'] ?? 'public');
@@ -50,6 +61,8 @@ $minSqft   = $_GET['minSqft']   ?? '';
 $maxSqft   = $_GET['maxSqft']   ?? '';
 $debug     = isset($_GET['debug']) ? (int)$_GET['debug'] : 0;
 
+file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] Scope: $scope\n", FILE_APPEND);
+
 /* ===== Detect session user ===== */
 $SESSION_KEYS = ['user_id','id','session_id','uid','userid'];
 $user_id = null;
@@ -59,6 +72,9 @@ foreach ($SESSION_KEYS as $key) {
     break;
   }
 }
+
+file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] User ID: " . ($user_id ?? 'null') . "\n", FILE_APPEND);
+
 if ($debug && isset($_GET['force_user_id'])) {
   $user_id = (int)$_GET['force_user_id'];
 }
@@ -69,7 +85,7 @@ $where = [];
 if ($scope === 'mine') {
   if (!$user_id) {
     http_response_code(401);
-    echo json_encode(['message' => 'Not authenticated for scope=mine']);
+    echo json_encode(['ok' => false, 'error' => 'not_authenticated']);
     exit;
   }
   $where[] = "creator = " . intval($user_id);
@@ -90,16 +106,45 @@ if ($q !== '') {
 $where_sql = count($where) ? 'WHERE ' . implode(' AND ', $where) : '';
 
 /* ===== Query ===== */
-$sql = "SELECT post_id, title, rent, bed, bath, addr, image_paths, utils, tags, roommates, creator, sqFT, description
-        FROM posts
-        $where_sql
-        ORDER BY post_id DESC";
+/* ===== Query ===== */
+$sql = "
+    SELECT 
+        p.post_id,
+        p.title,
+        p.rent,
+        p.bed,
+        p.bath,
+        p.addr,
+        p.image_paths,
+        p.utils,
+        p.tags,
+        p.roommates,
+        p.creator,
+        p.sqFT,
+        p.description,
+        p.creator AS owner_id,
+        p.creator AS user_id
+    FROM posts p
+    $where_sql
+    ORDER BY p.post_id DESC
+";
 
-$result = $conn->query($sql);
-if (!$result) {
-  http_response_code(500);
-  echo json_encode(['message' => 'Query failed', 'error' => $conn->error]);
-  exit;
+file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] SQL: $sql\n", FILE_APPEND);
+
+try {
+    $result = $conn->query($sql);
+    
+    if (!$result) {
+        file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] Query FAILED: " . $conn->error . "\n", FILE_APPEND);
+        throw new Exception('Query failed: ' . $conn->error);
+    }
+    
+    file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] Query successful, rows: " . $result->num_rows . "\n", FILE_APPEND);
+    
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'error' => 'query_failed', 'message' => $e->getMessage()]);
+    exit;
 }
 
 /* ===== Format response ===== */
@@ -118,20 +163,9 @@ while ($row = $result->fetch_assoc()) {
 
 $conn->close();
 
-/* ===== Debug helper ===== */
-if ($debug) {
-  echo json_encode([
-    'meta' => [
-      'scope' => $scope,
-      'session_user' => $user_id,
-      'count' => count($posts)
-    ],
-    'data' => $posts
-  ], JSON_PRETTY_PRINT);
-  exit;
-}
+file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] Returning " . count($posts) . " posts\n", FILE_APPEND);
 
 /* ===== Output ===== */
-echo json_encode($posts, JSON_PRETTY_PRINT);
+echo json_encode(['ok' => true, 'data' => $posts], JSON_PRETTY_PRINT);
 exit;
 ?>

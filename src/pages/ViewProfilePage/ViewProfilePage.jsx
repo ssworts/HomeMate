@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import NavBar from "../../components/NavBar/NavBar";
 import styles from "./ViewProfilePage.module.css";
 import pfp_default from "../../assets/pfp_default.png";
@@ -8,10 +8,12 @@ import { BASE_URL } from "../../App";
 export default function ViewProfilePage() {
     // Expect your route to be like: /profile/:user_id
     const { user_id } = useParams();
+    const navigate = useNavigate();
 
     const [loading, setLoading] = useState(true);
     const [flash, setFlash] = useState({ type: "", msg: "" });
     const [profile, setProfile] = useState(null);
+    const [sending, setSending] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -22,10 +24,10 @@ export default function ViewProfilePage() {
 
             try {
                 const res = await fetch(
-                    `${BASE_URL}backend/display_profile.php?user_id=${encodeURIComponent(
+                    `${BASE_URL}/backend/display_profile.php?user_id=${encodeURIComponent(
                         user_id
                     )}`,
-                    { method: "GET", credentials: "include" }
+                    { method: "GET", credentials: "include", cache: "no-store" }
                 );
                 const json = await res.json();
 
@@ -56,7 +58,7 @@ export default function ViewProfilePage() {
 
     const avatarSrc =
         profile?.avatar_path
-            ? `${BASE_URL}backend/${profile.avatar_path}`
+            ? `${BASE_URL}/backend/${profile.avatar_path}`
             : pfp_default;
 
     const fmtYesNo = (v) => {
@@ -64,51 +66,93 @@ export default function ViewProfilePage() {
         return Number(v) === 1 ? "Yes" : "No";
     };
 
+    const onMessageMe = () => {
+        // Go to "new message" view for this user.
+        // You'll add a route like /messages/new/:userId that uses DirectMessagePage.
+        navigate(`/messages/new/${user_id}`);
+    };
+
     return (
         <div className={styles.page}>
             <NavBar />
             <main className={styles.outerContainer}>
                 <div className={styles.innerContainer}>
-                    <img src={avatarSrc} alt="Profile" className={styles.avatar} />
-                    <h1 className={styles.name}>
-                        {profile?.name || "Unnamed User"}
-                    </h1>
-
-                    <p className={styles.details}>Resident of {profile?.address ?? "—"}</p>
-                    <p className={styles.details}>Roommate of {profile?.roommates ?? "—"}</p>
-
-
-                    {/* Basic Information Section */}
-                    <div className={styles.section}>
-                        <h2 className={styles.sectionTitle}>Basic Information</h2>
-                        <ul className={styles.profileList}>
-                            <li><b>Full Name:</b> {profile?.name || "—"}</li>
-                            <li><b>Gender:</b> {profile?.gender || "—"}</li>
-                            <li><b>Age:</b> {profile?.age ?? "—"}</li>
-                            <li><b>Major/Occupation:</b> {profile?.occupation || "—"}</li>
-                        </ul>
-                    </div>
-
-                    {/* About Me Section */}
-                    <div className={styles.section}>
-                        <h2 className={styles.sectionTitle}>About Me</h2>
-                        <p className={styles.about}>
-                            {profile?.about || "—"}
-                        </p>
-                    </div>
-
-                    {/* Preferences Section */}
-                    <div className={styles.section}>
-                        <h2 className={styles.sectionTitle}>Preferences</h2>
-                        <div className={styles.preferences}>
-                            <div className={styles.prefBox}>Pet Friendly: {fmtYesNo(profile?.pet_friendly)}</div>
-                            <div className={styles.prefBox}>No Smoking: {fmtYesNo(profile?.no_smoking)}</div>
+                    {loading && <div className={styles.details}>Loading…</div>}
+                    {!loading && flash.type === "error" && (
+                        <div className={styles.details} style={{ color: "#c33" }}>
+                            {flash.msg}
                         </div>
-                    </div>
+                    )}
 
-                    <div className={styles.buttons}>
-                        <button className={styles.messageBtn}>Message Me!</button>
-                    </div>
+                    {!loading && profile && (
+                        <>
+                            <img src={avatarSrc} alt="Profile" className={styles.avatar} />
+                            <h1 className={styles.name}>{profile?.name || "Unnamed User"}</h1>
+
+                            <p className={styles.details}>
+                                Resident of {profile?.address ?? "—"}
+                            </p>
+                            <p className={styles.details}>
+                                Roommate of {profile?.roommates ?? "—"}
+                            </p>
+
+                            {/* Basic Information Section */}
+                            <div className={styles.section}>
+                                <h2 className={styles.sectionTitle}>Basic Information</h2>
+                                <ul className={styles.profileList}>
+                                    <li><b>Full Name:</b> {profile?.name || "—"}</li>
+                                    <li><b>Gender:</b> {profile?.gender || "—"}</li>
+                                    <li><b>Age:</b> {profile?.age ?? "—"}</li>
+                                    <li><b>Major/Occupation:</b> {profile?.occupation || "—"}</li>
+                                </ul>
+                            </div>
+
+                            {/* About Me Section */}
+                            <div className={styles.section}>
+                                <h2 className={styles.sectionTitle}>About Me</h2>
+                                <p className={styles.about}>{profile?.about || "—"}</p>
+                            </div>
+
+                            {/* Preferences Section */}
+                            {/* Preferences */}
+{/* Preferences */}
+<div className={styles.section}>
+  <h2 className={styles.sectionTitle}>Preferences</h2>
+
+  {(() => {
+    const toBool = v => v === true || v === 1 || v === "1";
+    const isPet = toBool(profile?.pet_friendly);
+    const isNoSmoking = toBool(profile?.no_smoking);
+
+    return (
+      <div className={styles.preferences}>
+        <div className={`${styles.prefBox} ${!isPet ? styles.prefBoxOff : ""}`}>
+          {isPet ? "Pet Friendly" : "Not Pet-Friendly"}
+        </div>
+
+        <div className={`${styles.prefBox} ${!isNoSmoking ? styles.prefBoxOff : ""}`}>
+          {isNoSmoking ? "No Smoking" : "Not Smoke-Friendly"}
+        </div>
+      </div>
+    );
+  })()}
+</div>
+
+
+
+
+                            <div className={styles.buttons}>
+                                <button
+                                    className={styles.messageBtn}
+                                    onClick={onMessageMe}
+                                    disabled={sending}
+                                    title="Start a direct message"
+                                >
+                                    {sending ? "Opening…" : "Message Me!"}
+                                </button>
+                            </div>
+                        </>
+                    )}
                 </div>
             </main>
         </div>

@@ -18,8 +18,21 @@
 .loading, .empty { padding:18px; text-align:center; color:#666; }
 
 @media (max-width:600px){
-  .card{padding:12px;}
-  .row{padding:12px;}
-  .name{font-size:18px;}
-  .preview{font-size:15px;}
+    .card{padding:12px;}
+    .row{padding:12px;}
+    .name{font-size:18px;}
+    .preview{font-size:15px;}
+}
+
+.read {
+    background: #ffffff;
+}
+
+.unread {
+    background: #f3f3f3;
+}
+
+.row:hover {
+    background: #fafafa;
+    cursor: pointer;
 }

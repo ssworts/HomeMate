@@ -25,7 +25,7 @@
 .card {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  /* align-items: flex-start; REMOVE so left column fits whole card*/
   gap: 45px;
   background: white;
   border: var(--card-border);
@@ -43,7 +43,7 @@
 /* Show desktop carousel */
 .desktopOnly { display: block; }
 
-/* LEFT: IMAGE SECTION - 50% */
+/* LEFT: IMAGE + MAP - wraps images + map */
 .heroWrap {
   flex: 0 0 calc(50% - 22.5px);
   display: flex;
@@ -65,24 +65,6 @@
   height: 100%;
   overflow: hidden;
   position: relative;
-}
-
-.imgPlusEdit {
-  display: inline-block; /* shrink-wrap to carousel size */
-  min-width: 0;   /* allows the child to shrink properly */
-  width: 100%;    /* fill the heroWrap normally */
-  height: 100%;
-}
-
-.swiper,
-.swiper-wrapper,
-.swiper-slide {
-  height: 100%;
-}
-
-.editButton {
-  display: block;
-  margin: 18px auto 0; /* top spacing + auto center */
 }
 
 .hero {
@@ -343,10 +325,16 @@
   .navIcon, .iconBtn, .icon, .navItem { margin: 0 4px !important; }
 
   /* 2) Reduce outer padding so content (landlord comment) doesn't get cut off */
-  .page { padding: 16px 12px 24px !important; }
-
+  .page { padding: 8px 6px 24px !important; }
+  .pageWrap {
+    padding: 0 8px;
+  }
   /* 3) Make the right column stack denser */
-  .details { gap: 10px !important; }
+  .details {
+    gap: 10px !important;
+    width: 100%;
+    padding: 0;
+  }
 
   /* 4) Pull username/comment up */
   .host   { margin: 2px 0 2px !important; gap: 8px !important; }
@@ -375,10 +363,14 @@
   background: #f0f0f0;
 }
 
-.carouselWrap {
-  width: 100%;
-  height: 100%;
-}
+    .carouselWrap {
+        width: 100%;
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        background: transparent;
+        display: inline-block;
+    }
 
 .hero {
   width: 100% !important;
@@ -392,7 +384,6 @@
 @media (min-width: 901px) {
   /* Use a bit less vertical room overall */
   .card { gap: 28px; padding: 22px; }
-  .heroWrap { height: 400px; }            /* was 550px */
 
   /* Compress the right-column stack */
   .details { gap: 10px; }
