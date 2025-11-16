@@ -32,6 +32,7 @@ export default function HouseListingGeneric() {
         fetch(`${BASE_URL}backend/whoami.php`)
             .then(res => res.json())
             .then(data => setUserId(data.user_id));
+        console.log("userID: ", userId);
     }, []);
 
     const [listing, setListing] = useState(null);
@@ -108,6 +109,9 @@ export default function HouseListingGeneric() {
     const img_paths = listing.image_paths
     const creator_name = listing.creator_name ?? listing.creatorName ?? listing.poster_name ?? listing.name ?? null;
     const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
+
+    console.log("creator: ", creator);
+    console.log("userId == creator? ", userId == creator);
 
     // If the DB gives a relative path, prepend the host
     const avatarUrl = rawAvatar
@@ -391,10 +395,9 @@ export default function HouseListingGeneric() {
                                 )}
                             </div>
                         ) : null}
-                    </div>
+                    
 
                     {/* Landlord rating & comments */}
-                    <div className={styles.bottomSections}>
                         {(LLrating || LLcomments) && (
                             <div className={`${styles.section} ${styles.ratingSection}`}>
                                 {LLrating && (
@@ -427,6 +430,7 @@ export default function HouseListingGeneric() {
                             <CommentSection />
                         </div>
                     </div>
+                    
                 </section>
                 {/* edit listing button (outside card) - render conditionally only if own post */}
                         {userId == creator && (
