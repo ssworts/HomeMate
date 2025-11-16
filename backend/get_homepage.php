@@ -1,15 +1,7 @@
 <?php
-/**
- * get_homepage.php — unified version
- * Supports:
- *   - scope=public | mine
- *   - Optional filters: minPrice, maxPrice, bedrooms, bathrooms, minSqft, maxSqft
- *   - Optional q=... text search (title, addr)
- *   - Session user filtering for "mine"
- */
-
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
+// At the very top, BEFORE any other code:
+ini_set('display_errors', 0);  // Change from 1 to 0
+error_reporting(0);            // Change from E_ALL to 0
 
 /* ===== CORS ===== */
 header("Content-Type: application/json");
@@ -90,10 +82,31 @@ if ($q !== '') {
 $where_sql = count($where) ? 'WHERE ' . implode(' AND ', $where) : '';
 
 /* ===== Query ===== */
-$sql = "SELECT post_id, title, rent, bed, bath, addr, image_paths, utils, tags, roommates, creator, sqFT, description
-        FROM posts
-        $where_sql
-        ORDER BY post_id DESC";
+$sql = "
+    SELECT 
+        p.post_id,
+        p.title,
+        p.rent,
+        p.bed,
+        p.bath,
+        p.addr,
+        p.image_paths,
+        p.utils,
+        p.tags,
+        p.roommates,
+        p.creator,
+        p.sqFT,
+        p.description,
+        p.creator AS owner_id,
+        p.creator AS user_id,   
+        u.first_name,
+        u.last_name
+    FROM posts p
+    JOIN users u ON p.creator = u.id
+    $where_sql
+    ORDER BY p.post_id DESC
+";
+
 
 $result = $conn->query($sql);
 if (!$result) {
