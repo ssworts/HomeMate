@@ -144,6 +144,18 @@ export default function HouseListingGeneric() {
 
     const creator_username = listing.creator_name ?? listing.creator_username ?? null;
     const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
+    const closed = listing.closed == 1;
+
+    const isCreator = listing.viewer_session_id && (listing.viewer_session_id == listing.creator);
+
+    // Popup button states
+    const buttonAction = closed ? 'Re-open' : 'Close';
+    const buttonStatus = closed ? 0 : 1;
+    const popupTitle = closed ? 'Confirm Re-open Listing' : 'Confirm Listing Closure';
+    const popupMessage = closed
+        ? 'Are you sure you want to re-open this listing?'
+        : 'Are you sure you want to close this listing?';
+    const confirmButtonText = closed ? 'Yes, Re-open It' : 'Yes, Mark as Closed';
 
     const closed = listing.closed == 1;
     const isCreator = listing.viewer_session_id && (listing.viewer_session_id == listing.creator);
@@ -176,7 +188,6 @@ export default function HouseListingGeneric() {
 
     // ----------- Roommates (MATCHED TO YOUR PARSER) -----------
     let roommateItems = [];
-
     if (Array.isArray(roommates)) {
         roommateItems = roommates.map((r) => {
             if (typeof r === "string") {
@@ -324,6 +335,7 @@ export default function HouseListingGeneric() {
                                         alt="Profile"
                                     />
                                 </div>
+
                                 <div>
                                     <Link
                                         to={`/profile/${creator}`}

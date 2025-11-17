@@ -1,6 +1,12 @@
 <?php
 /**
- * get_homepage.php — DEBUG VERSION
+ * get_homepage.php — unified version
+ * Supports:
+ * - scope=public | mine
+ * - Optional filters: minPrice, maxPrice, bedrooms, bathrooms, minSqft, maxSqft
+ * - Optional q=... text search (title, addr)
+ * - Session user filtering for "mine"
+ * - Returns the 'closed' status for each listing
  */
 
 // Enable error logging to a file instead of output
@@ -19,8 +25,8 @@ header("Access-Control-Allow-Methods: GET, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-  http_response_code(204);
-  exit;
+    http_response_code(204);
+    exit;
 }
 
 /* ===== Session ===== */
@@ -51,15 +57,15 @@ try {
 }
 
 /* ===== Inputs ===== */
-$scope     = strtolower($_GET['scope'] ?? 'public');
-$q         = trim($_GET['q'] ?? '');
-$minPrice  = $_GET['minPrice']  ?? '';
-$maxPrice  = $_GET['maxPrice']  ?? '';
-$bedrooms  = $_GET['bedrooms']  ?? '';
-$bathrooms = $_GET['bathrooms'] ?? '';
-$minSqft   = $_GET['minSqft']   ?? '';
-$maxSqft   = $_GET['maxSqft']   ?? '';
-$debug     = isset($_GET['debug']) ? (int)$_GET['debug'] : 0;
+$scope      = strtolower($_GET['scope'] ?? 'public');
+$q          = trim($_GET['q'] ?? '');
+$minPrice   = $_GET['minPrice']  ?? '';
+$maxPrice   = $_GET['maxPrice']  ?? '';
+$bedrooms   = $_GET['bedrooms']  ?? '';
+$bathrooms  = $_GET['bathrooms'] ?? '';
+$minSqft    = $_GET['minSqft']   ?? '';
+$maxSqft    = $_GET['maxSqft']   ?? '';
+$debug      = isset($_GET['debug']) ? (int)$_GET['debug'] : 0;
 
 file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] Scope: $scope\n", FILE_APPEND);
 
@@ -67,28 +73,32 @@ file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "
 $SESSION_KEYS = ['user_id','id','session_id','uid','userid'];
 $user_id = null;
 foreach ($SESSION_KEYS as $key) {
-  if (!empty($_SESSION[$key])) {
-    $user_id = (int)$_SESSION[$key];
-    break;
-  }
+    if (!empty($_SESSION[$key])) {
+        $user_id = (int)$_SESSION[$key];
+        break;
+    }
 }
 
 file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] User ID: " . ($user_id ?? 'null') . "\n", FILE_APPEND);
 
 if ($debug && isset($_GET['force_user_id'])) {
-  $user_id = (int)$_GET['force_user_id'];
+    $user_id = (int)$_GET['force_user_id'];
 }
 
 /* ===== Build dynamic WHERE ===== */
 $where = [];
 
 if ($scope === 'mine') {
-  if (!$user_id) {
-    http_response_code(401);
-    echo json_encode(['ok' => false, 'error' => 'not_authenticated']);
-    exit;
-  }
-  $where[] = "creator = " . intval($user_id);
+    if (!$user_id) {
+        http_response_code(401);
+        echo json_encode(['ok' => false, 'error' => 'not_authenticated']);
+        exit;
+    }
+    // Show all posts by the creator, including closed ones
+    $where[] = "creator = " . intval($user_id);
+} else {
+    // If not 'mine' (public scope), only show listings that are NOT closed
+    $where[] = "closed = 0";
 }
 
 if ($minPrice !== '')  $where[] = "rent >= " . floatval($minPrice);
@@ -99,34 +109,19 @@ if ($minSqft !== '')   $where[] = "sqFT >= " . floatval($minSqft);
 if ($maxSqft !== '')   $where[] = "sqFT <= " . floatval($maxSqft);
 
 if ($q !== '') {
-  $like = "%" . $conn->real_escape_string($q) . "%";
-  $where[] = "(title LIKE '$like' OR addr LIKE '$like')";
+    $like = "%" . $conn->real_escape_string($q) . "%";
+    $where[] = "(title LIKE '$like' OR addr LIKE '$like')";
 }
 
 $where_sql = count($where) ? 'WHERE ' . implode(' AND ', $where) : '';
 
 /* ===== Query ===== */
-/* ===== Query ===== */
 $sql = "
     SELECT 
-        p.post_id,
-        p.title,
-        p.rent,
-        p.bed,
-        p.bath,
-        p.addr,
-        p.image_paths,
-        p.utils,
-        p.tags,
-        p.roommates,
-        p.creator,
-        p.sqFT,
-        p.description,
-        p.creator AS owner_id,
-        p.creator AS user_id
-    FROM posts p
+        post_id, title, rent, bed, bath, addr, image_paths, utils, tags, roommates, creator, sqFT, description, closed
+    FROM posts
     $where_sql
-    ORDER BY p.post_id DESC
+    ORDER BY post_id DESC
 ";
 
 file_put_contents(__DIR__ . '/debug_homepage.log', "[" . date('Y-m-d H:i:s') . "] SQL: $sql\n", FILE_APPEND);
@@ -150,15 +145,16 @@ try {
 /* ===== Format response ===== */
 $posts = [];
 while ($row = $result->fetch_assoc()) {
-  foreach (['image_paths','utils','tags','roommates'] as $field) {
-    if (!empty($row[$field])) {
-      $row[$field] = array_values(array_filter(array_map('trim', explode(',', $row[$field]))));
-    } else {
-      $row[$field] = [];
+    foreach (['image_paths','utils','tags','roommates'] as $field) {
+        if (!empty($row[$field])) {
+            $row[$field] = array_values(array_filter(array_map('trim', explode(',', $row[$field]))));
+        } else {
+            $row[$field] = [];
+        }
     }
-  }
-  $row['sqFT'] = floatval($row['sqFT'] ?? 0.0);
-  $posts[] = $row;
+    $row['sqFT'] = floatval($row['sqFT'] ?? 0.0);
+    $row['closed'] = (int) ($row['closed'] ?? 0); // Ensure 'closed' is present and an integer (0 or 1)
+    $posts[] = $row;
 }
 
 $conn->close();
