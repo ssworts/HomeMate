@@ -34,7 +34,7 @@ export default function HomePage() {
   });
 
   // Use the path to the PHP script
-  const API_URL = `${BASE_URL}aaron/get_homepage.php`;
+  const API_URL = `${BASE_URL}/backend/get_homepage.php`;
 
   // Fetch homepage listings
   useEffect(() => {

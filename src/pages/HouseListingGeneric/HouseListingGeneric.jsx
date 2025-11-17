@@ -9,6 +9,13 @@ import trashUtilities from "../../assets/trashUtilities.png";
 import electricUtilities from "../../assets/electricUtilities.png";
 import parkingUtilities from "../../assets/parkingUtilities.png";
 import laundryUtilities from "../../assets/laundryUtilities.png";
+import wifiIcon from "../../assets/wi-fi.png";
+import amenitiesIcon from "../../assets/lightbulb.png";
+import maintenanceIcon from "../../assets/wrench.png";
+import priceTagIcon from "../../assets/price_tag.png";
+import locationMarkerIcon from "../../assets/location_marker.png";
+import messageIcon from "../../assets/message_icon.png";
+import emptyStarOutline from "../../assets/emptyStar.png";
 import { Link } from "react-router-dom";
 import filledStar from "../../assets/filledStar.png";
 import emptyStar from "../../assets/emptyStar.png";
@@ -20,6 +27,31 @@ import placeholder from "../../assets/placeholder_img.png";
 import { BASE_URL } from "../../App";
 import CommentSection from "../../components/CommentSection/CommentSection";
 import MapViewListing from "../../components/MapViewListing/MapViewListing";
+
+function CategoryIcon({ type }) {
+    const icons = {
+        overall: emptyStarOutline,
+        amenities: amenitiesIcon,
+        maintenance: maintenanceIcon,
+        landlord_comm: messageIcon,
+        neighborhood: locationMarkerIcon,
+        rent_price: priceTagIcon,
+        wifi: wifiIcon,
+    };
+
+    const src = icons[type];
+
+    return (
+        <img
+            src={src}
+            alt={type}
+            className={`${styles.ratingImgIcon} ${styles[`ratingImgIcon_${type}`] || ""}`}
+            onError={(e) => {
+                e.currentTarget.style.display = "none";
+            }}
+        />
+    );
+}
 
 export default function HouseListingGeneric() {
     const { id } = useParams();
@@ -35,6 +67,26 @@ export default function HouseListingGeneric() {
     const [statusTitle, setStatusTitle] = useState("");
     const [statusMessage, setStatusMessage] = useState("");
 
+    // Reviews Section UI
+    const [activeCategory, setActiveCategory] = useState(null);  // for "what does this mean?"
+    const [showAllReviews, setShowAllReviews] = useState(false); // expand more reviews
+
+    // New review form
+    const [showReviewForm, setShowReviewForm] = useState(false);
+    const [reviewRatings, setReviewRatings] = useState({
+        overall: 0,
+        amenities: 0,
+        maintenance: 0,
+        landlord_comm: 0,
+        neighborhood: 0,
+        rent_price: 0,
+        wifi: 0,
+    });
+    const [reviewText, setReviewText] = useState("");
+    const [submittingReview, setSubmittingReview] = useState(false);
+    const [reviewError, setReviewError] = useState("");
+
+
     // Fetch listing
     useEffect(() => {
         const fetchPost = async () => {
@@ -42,7 +94,9 @@ export default function HouseListingGeneric() {
             setError(null);
 
             try {
-                const response = await fetch(`${BASE_URL}aaron/view_listing.php?id=${id}`);
+                const response = await fetch(`${BASE_URL}/backend/view_listing.php?id=${id}`, {
+                    credentials: "include",
+                });
 
                 if (response.status === 404) {
                     navigate('/404', { replace: true });
@@ -141,6 +195,10 @@ export default function HouseListingGeneric() {
 
     const isCreator = listing.viewer_session_id && (listing.viewer_session_id == listing.creator);
 
+    const canReview = !!listing.viewer_session_id;
+    console.log("viewer_session_id =", listing.viewer_session_id, "isCreator =", isCreator, "canReview =", canReview);
+
+
     // Popup button states
     const buttonAction = closed ? 'Re-open' : 'Close';
     const buttonStatus = closed ? 0 : 1;
@@ -200,6 +258,134 @@ export default function HouseListingGeneric() {
         const txt = document.createElement("textarea");
         txt.innerHTML = html;
         return txt.value;
+    };
+
+    // ---- Rating categories shown in the Airbnb-style header ----
+    const ratingCategories = [
+        {
+            key: "overall",
+            label: "Stars",
+            iconKey: "overall",
+            value: listing.overall_rating ?? LLrating ?? null,
+            description:
+                "Overall impression of living here, taking into account all the other categories.",
+        },
+        {
+            key: "amenities",
+            label: "Amenities",
+            iconKey: "amenities",
+            value: listing.amenities_rating ?? null,
+            description:
+                "Are shared spaces and listed amenities (laundry, kitchen, parking, etc.) in good condition and reliably available when you need them?",
+        },
+        {
+            key: "maintenance",
+            label: "Maintenance",
+            iconKey: "maintenance",
+            value: listing.maintenance_rating ?? null,
+            description:
+                "How quickly and thoroughly maintenance issues (repairs, broken appliances, leaks, etc.) are handled.",
+        },
+        {
+            key: "landlord_comm",
+            label: "Landlord Communication",
+            iconKey: "landlord_comm",
+            value: listing.landlord_comm_rating ?? null,
+            description:
+                "How clear, respectful, and responsive the landlord or property manager is when you contact them.",
+        },
+        {
+            key: "neighborhood",
+            label: "Neighborhood",
+            iconKey: "neighborhood",
+            value: listing.neighborhood_rating ?? null,
+            description:
+                "Safety, cleanliness, and convenience of the neighborhood (proximity to campus, groceries, buses, etc.).",
+        },
+        {
+            key: "rent_price",
+            label: "Rent Price",
+            iconKey: "rent_price",
+            value: listing.rent_price_rating ?? null,
+            description:
+                "Whether the rent feels fair for the size, condition, and location of the apartment.",
+        },
+        {
+            key: "wifi",
+            label: "Wi-Fi Reliability",
+            iconKey: "wifi",
+            value: listing.wifi_rating ?? null,
+            description:
+                "Consistency and speed of the internet for classes, streaming, and calls.",
+        },
+    ];
+
+    // ---- Worded reviews (fallback to old single landlord comment if that's all we have) ----
+    let reviews = [];
+    if (Array.isArray(listing.reviews)) {
+        reviews = listing.reviews;
+    } else if (LLcomments) {
+        reviews = [
+            {
+                id: 1,
+                author_name: creator_name ? `@${creator_name}` : `@User${creator}`,
+                location: "",           // optional – can be filled by backend later
+                created_at: "Recently", // placeholder text
+                stay_summary: "",       // e.g. "Lived here for one semester"
+                stars: LLrating || null,
+                text: decodeHtml(LLcomments),
+                avatar_url: avatarUrl || profilePic,
+            },
+        ];
+    }
+
+    const totalReviews = reviews.length;
+    const MAX_INITIAL_REVIEWS = 2;
+    const visibleReviews = showAllReviews ? reviews : reviews.slice(0, MAX_INITIAL_REVIEWS);
+
+    const handleFormStarClick = (categoryKey, value) => {
+        setReviewRatings((prev) => ({
+            ...prev,
+            [categoryKey]: value,
+        }));
+    };
+
+    const handleSubmitReview = async () => {
+        setReviewError("");
+
+        const hasAnyRating = Object.values(reviewRatings).some((v) => v > 0);
+        if (!hasAnyRating && !reviewText.trim()) {
+            setReviewError("Please rate at least one category or write a short review.");
+            return;
+        }
+
+        try {
+            setSubmittingReview(true);
+
+            const response = await fetch(`${BASE_URL}backend/submit_review.php`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    post_id,
+                    ratings: reviewRatings,
+                    text: reviewText.trim(),
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || "Failed to submit review.");
+            }
+
+            // simple approach: reload to pull new averages + review
+            window.location.reload();
+        } catch (err) {
+            console.error("Review submit error:", err);
+            setReviewError(err.message || "Something went wrong submitting your review.");
+        } finally {
+            setSubmittingReview(false);
+        }
     };
 
     return (
@@ -407,31 +593,149 @@ export default function HouseListingGeneric() {
                     </div>
 
                     <div className={styles.bottomSections}>
-                        {(LLrating || LLcomments) && (
-                            <div className={`${styles.section} ${styles.ratingSection}`}>
-                                {LLrating && (
-                                    <>
-                                        <div className={styles.ratingTitleRow}>
-                                            <h3 className={styles.h3}>Landlord Rating:</h3>
-                                        </div>
-                                        <div className={styles.starsDisplay}>
-                                            {[...Array(5)].map((_, i) => (
-                                                <img
-                                                    key={i}
-                                                    src={i < LLrating ? filledStar : emptyStar}
-                                                    alt={i < LLrating ? "filled star" : "empty star"}
-                                                    className={styles.starIcon}
-                                                />
-                                            ))}
-                                        </div>
-                                    </>
-                                )}
-                                {LLcomments && (
-                                    <p className={styles.review}>{decodeHtml(LLcomments)}</p>
+                        {/* ---- Airbnb-style ratings summary ---- */}
+                        <div className={`${styles.section} ${styles.reviewsSummarySection}`}>
+                            <div className={styles.reviewsHeader}>
+                                <div className={styles.reviewsHeaderLeft}>
+                                    <h3 className={styles.h3}>Resident Reviews</h3>
+                                    {totalReviews > 0 && (
+                                        <span className={styles.reviewsCount}>
+                                            {totalReviews} review{totalReviews !== 1 ? "s" : ""}
+                                        </span>
+                                    )}
+                                </div>
+
+                                {canReview && (
+                                    <button
+                                        type="button"
+                                        className={styles.leaveReviewBtn}
+                                        onClick={() => setShowReviewForm(true)}
+                                    >
+                                        Leave a review
+                                    </button>
                                 )}
                             </div>
-                        )}
 
+
+                            <div className={styles.ratingGrid}>
+                                {ratingCategories.map((cat) => (
+                                    <div key={cat.key} className={styles.ratingCard}>
+                                        <div className={styles.ratingTopRow}>
+                                            <div className={styles.ratingLabelRow}>
+                                                <span className={styles.ratingIcon}>
+                                                    <CategoryIcon type={cat.iconKey} />
+                                                </span>
+                                                <span className={styles.ratingLabel}>{cat.label}</span>
+                                            </div>
+
+                                            <span
+                                                className={
+                                                    cat.value != null
+                                                        ? styles.ratingValue
+                                                        : styles.ratingValueMuted
+                                                }
+                                            >
+                                                {cat.value != null ? Number(cat.value).toFixed(1) : "—"}
+                                            </span>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            className={styles.infoButton}
+                                            onClick={() => setActiveCategory(cat)}
+                                        >
+                                            <span className={styles.infoIcon}>i</span>
+                                            <span className={styles.srOnly}>What does this mean?</span>
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* ---- Individual worded reviews ---- */}
+                        <div className={`${styles.section} ${styles.reviewListSection}`}>
+                            {totalReviews === 0 ? (
+                                <p className={styles.noReviewsText}>
+                                    No reviews yet. Be the first to share your experience living here!
+                                </p>
+                            ) : (
+                                <>
+                                    <div className={styles.reviewCardsRow}>
+                                        {visibleReviews.map((rev) => (
+                                            <article key={rev.id} className={styles.reviewCard}>
+                                                <header className={styles.reviewHeader}>
+                                                    <img
+                                                        className={styles.reviewAvatar}
+                                                        src={rev.avatar_url || profilePic}
+                                                        alt={rev.author_name || "Resident avatar"}
+                                                        onError={(e) => {
+                                                            e.currentTarget.src = profilePic;
+                                                        }}
+                                                    />
+                                                    <div className={styles.reviewMeta}>
+                                                        <div className={styles.reviewName}>
+                                                            {rev.author_name || "Resident"}
+                                                        </div>
+                                                        <div className={styles.reviewSubline}>
+                                                            {rev.location && (
+                                                                <span>{rev.location}</span>
+                                                            )}
+                                                            {rev.location && " • "}
+                                                            {rev.created_at && (
+                                                                <span>{rev.created_at}</span>
+                                                            )}
+                                                            {rev.stay_summary && (
+                                                                <>
+                                                                    {" "}
+                                                                    •{" "}
+                                                                    <span>{rev.stay_summary}</span>
+                                                                </>
+                                                            )}
+                                                        </div>
+                                                        {rev.stars != null && (
+                                                            <div className={styles.reviewStarsRow}>
+                                                                {[...Array(5)].map((_, i) => (
+                                                                    <img
+                                                                        key={i}
+                                                                        src={
+                                                                            i < rev.stars
+                                                                                ? filledStar
+                                                                                : emptyStar
+                                                                        }
+                                                                        alt={
+                                                                            i < rev.stars
+                                                                                ? "filled star"
+                                                                                : "empty star"
+                                                                        }
+                                                                        className={styles.reviewStarIcon}
+                                                                    />
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </header>
+
+                                                <p className={styles.reviewText}>{rev.text}</p>
+                                            </article>
+                                        ))}
+                                    </div>
+
+                                    {totalReviews > MAX_INITIAL_REVIEWS && (
+                                        <button
+                                            type="button"
+                                            className={styles.showMoreBtn}
+                                            onClick={() => setShowAllReviews((prev) => !prev)}
+                                        >
+                                            {showAllReviews
+                                                ? "Show fewer reviews"
+                                                : `Show all ${totalReviews} reviews`}
+                                        </button>
+                                    )}
+                                </>
+                            )}
+                        </div>
+
+                        {/* Existing comment section stays below reviews */}
                         <div className={styles.section}>
                             <CommentSection isClosed={closed} />
                         </div>
@@ -470,6 +774,102 @@ export default function HouseListingGeneric() {
                         <div className={styles.popupActions}>
                             <button className={styles.cancelBtn} onClick={() => setShowStatusPopup(false)}>
                                 Dismiss
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {activeCategory && (
+                <div className={styles.popupOverlay} onClick={() => setActiveCategory(null)}>
+                    <div
+                        className={styles.popupContent}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <h2>{activeCategory.label}</h2>
+                        <p>{activeCategory.description}</p>
+                        <div className={styles.popupActions}>
+                            <button
+                                className={styles.cancelBtn}
+                                onClick={() => setActiveCategory(null)}
+                            >
+                                Got it
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {showReviewForm && (
+                <div className={styles.popupOverlay} onClick={() => setShowReviewForm(false)}>
+                    <div
+                        className={`${styles.popupContent} ${styles.reviewForm}`}
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <h2>Rate this listing</h2>
+                        <div className={styles.reviewFormGrid}>
+                            {ratingCategories.map((cat) => (
+                                <div key={cat.key} className={styles.reviewFormRow}>
+                                    <div className={styles.reviewFormRowLabel}>
+                            <span className={styles.ratingIcon}>
+                                <CategoryIcon type={cat.iconKey} />
+                            </span>
+                                        <span>{cat.label}</span>
+                                    </div>
+
+                                    <div className={styles.formStarsRow}>
+                                        {[1, 2, 3, 4, 5].map((starVal) => (
+                                            <button
+                                                key={starVal}
+                                                type="button"
+                                                className={styles.starBtn}
+                                                onClick={() => handleFormStarClick(cat.key, starVal)}
+                                            >
+                                                <img
+                                                    src={
+                                                        starVal <= (reviewRatings[cat.key] || 0)
+                                                            ? filledStar
+                                                            : emptyStar
+                                                    }
+                                                    alt={starVal <= (reviewRatings[cat.key] || 0)
+                                                        ? "filled star"
+                                                        : "empty star"}
+                                                    className={styles.reviewStarIcon}
+                                                />
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className={styles.reviewTextBlock}>
+                            <label htmlFor="reviewText">Additional Comments (Optional)</label>
+                            <textarea
+                                id="reviewText"
+                                className={styles.reviewTextarea}
+                                placeholder="Share anything about your experience living here..."
+                                value={reviewText}
+                                onChange={(e) => setReviewText(e.target.value)}
+                            />
+                        </div>
+
+                        {reviewError && <p className={styles.formError}>{reviewError}</p>}
+
+                        <div className={styles.popupActions}>
+                            <button
+                                className={styles.confirmReopenBtn}
+                                onClick={handleSubmitReview}
+                                disabled={submittingReview}
+                            >
+                                {submittingReview ? "Submitting..." : "Submit review"}
+                            </button>
+                            <button
+                                className={styles.cancelBtn}
+                                onClick={() => setShowReviewForm(false)}
+                                disabled={submittingReview}
+                            >
+                                Cancel
                             </button>
                         </div>
                     </div>

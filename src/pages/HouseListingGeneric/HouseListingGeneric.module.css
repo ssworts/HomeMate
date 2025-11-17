@@ -547,3 +547,355 @@
 .cancelBtn:hover {
     background-color: #bbb;
 }
+
+/* ---- Reviews summary (Airbnb-style category row) ---- */
+
+.reviewsSummarySection {
+    margin-top: 24px;
+    border-top: 2px solid #f0f0f0;
+    padding-top: 18px;
+}
+
+.reviewsCount {
+    font-size: 18px;
+    color: #666e7e;
+    font-weight: 600;
+}
+
+/* grid of rating categories */
+.ratingGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+}
+
+.ratingCard {
+    border-right: 1px solid #f1f1f1;
+    padding-right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ratingCard:last-child {
+    border-right: none;
+}
+
+.ratingTopRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ratingLabelRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ratingIcon {
+    width: 32px;     /* icon frame width */
+    height: 32px;    /* icon frame height */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ratingLabel {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.ratingValue {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.ratingImgIcon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    display: block;
+    filter: brightness(0);
+    transform: scale(1);   /* base scale */
+}
+
+
+/* Rating Icon Scaling */
+.ratingImgIcon_overall {
+    transform: scale(1.25);
+}
+.ratingImgIcon_wifi{
+    transform: scale(1.0);
+}
+.ratingImgIcon_maintenance{
+    transform: scale(3.0);
+}
+.ratingImgIcon_landlord_comm {
+    transform: scale(1.3);
+}
+.ratingImgIcon_amenities{
+    transform: scale(1.4);
+}
+.ratingImgIcon_neighborhood{
+    transform: scale(1.3);
+}
+.ratingImgIcon_rent_price {
+    transform: scale(1.0);
+}
+
+.ratingValueMuted {
+    font-size: 22px;
+    font-weight: 700;
+    color: #c2c6cc;
+}
+
+.infoButton {
+    align-self: flex-start;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.infoIcon {
+    width: 16px;     /* was 20px */
+    height: 16px;    /* was 20px */
+    border-radius: 50%;
+    background: #1d73e8;
+    color: #fff;
+    font-size: 11px; /* was 13px */
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+
+/* visually hidden text for a11y */
+.srOnly {
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    width: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    position: absolute;
+}
+
+.infoButton:hover {
+    color: #111;
+}
+
+/* ---- Worded reviews list ---- */
+
+.reviewListSection {
+    margin-top: 24px;
+    border-top: 2px solid #f0f0f0;
+    padding-top: 18px;
+}
+
+.reviewsSummarySection {
+    overflow: visible;
+}
+
+.noReviewsText {
+    font-size: 16px;
+    color: #666e7e;
+}
+
+.reviewCardsRow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+}
+
+.reviewCard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.reviewHeader {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.reviewAvatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.reviewMeta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.reviewName {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.reviewSubline {
+    font-size: 14px;
+    color: #757575;
+}
+
+.reviewStarsRow {
+    display: flex;
+    gap: 3px;
+    margin-top: 2px;
+}
+
+.reviewStarIcon {
+    width: 16px;
+    height: 16px;
+}
+
+.reviewText {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #333;
+}
+
+.showMoreBtn {
+    margin-top: 16px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid #d3d3d3;
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.showMoreBtn:hover {
+    border-color: #b4b4b4;
+}
+
+/* responsive tweaks */
+@media (max-width: 900px) {
+    .ratingGrid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .ratingCard {
+        border-right: none;
+        border-bottom: 1px solid #f1f1f1;
+        padding: 0 0 10px 0;
+    }
+    .ratingCard:last-child {
+        border-bottom: none;
+    }
+}
+
+.reviewsHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.reviewsHeaderLeft {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.leaveReviewBtn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: none;
+    background: #ee3f3c;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.leaveReviewBtn:hover {
+    background: #d3322f;
+}
+
+.reviewForm {
+    max-width: 620px;
+    width: 95%;
+    text-align: left;
+}
+
+.reviewFormIntro {
+    font-size: 14px;
+    color: #555;
+    margin: 4px 0 14px;
+}
+
+.reviewFormGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.reviewFormRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.reviewFormRowLabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.formStarsRow {
+    display: flex;
+    gap: 3px;
+}
+
+.reviewTextBlock {
+    margin-top: 8px;
+    margin-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.reviewTextBlock label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.reviewTextarea {
+    width: 100%;
+    min-height: 90px;
+    resize: vertical;
+    padding: 8px 10px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    font-family: inherit;
+}
+
+.formError {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #d93025;
+}

@@ -2,6 +2,8 @@
 // START SESSION to access $_SESSION['user_id']
 session_start();
 
+$current_user_id = $_SESSION['user_id'] ?? null;
+
 // --- Database credentials ---
 $host = "localhost";
 $db   = "**REMOVED_DB**";
