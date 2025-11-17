@@ -3,7 +3,7 @@
  * display_profile.php — public profile fetch by user_id
  * Returns: { success, profile: { user_id, name, gender, age,
  *           occupation, about, pet_friendly, no_smoking,
- *           avatar_path, address, roommates } }
+ *           avatar_path, address, roommates, username } }
  * Notes:
  * - No session required (public view)
  * - Email is never returned
@@ -51,7 +51,7 @@ try {
     $st = $pdo->prepare("
         SELECT
             id            AS user_id,
-            username,
+            username,        -- (Your added field)
             name,
             gender,
             age,
@@ -93,7 +93,7 @@ try {
     // Build the public profile payload (email excluded by design)
     $profile = [
         "user_id"      => (int)$u["user_id"],
-        "username"     => $u["username"] ?? "",
+        "username"     => $u["username"] ?? "",   // <-- YOUR ADDITION (kept)
         "name"         => $u["name"] ?? "",
         "gender"       => $u["gender"] ?? null,
         "age"          => isset($u["age"]) ? (int)$u["age"] : null,

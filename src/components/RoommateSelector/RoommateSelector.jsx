@@ -9,7 +9,7 @@ export default function RoommateSelector({ value = [], onChange }) {
     const [open, setOpen] = useState(false);
     const abortRef = useRef(null);
 
-    // 🔥 Username-based search, requires '@'
+    // 🔥 MERGED: username-based search that requires "@"
     useEffect(() => {
         const q = query.trim();
 
@@ -20,8 +20,6 @@ export default function RoommateSelector({ value = [], onChange }) {
         }
 
         const usernamePart = q.substring(1);
-
-        // Require at least 1 char after @
         if (usernamePart.length < 1) {
             setSuggestions([]);
             return;
@@ -38,6 +36,8 @@ export default function RoommateSelector({ value = [], onChange }) {
                     { signal: controller.signal }
                 );
                 const data = await res.json();
+
+                // Data from backend returns: { id, username }
                 setSuggestions(Array.isArray(data) ? data : []);
                 setOpen(true);
             } catch {}
@@ -49,14 +49,18 @@ export default function RoommateSelector({ value = [], onChange }) {
         };
     }, [query]);
 
+    // 🔥 Add roommate with username
     const addRoommate = (user) => {
         if (!user) return;
 
         // Prevent duplicates
         if (value.some((r) => r.id === user.id)) return;
 
-        // Save username + id
-        onChange([...value, { id: user.id, username: user.username }]);
+        // Add username + id (replacing teammates' name system)
+        onChange([
+            ...value,
+            { id: user.id, username: user.username },
+        ]);
 
         setQuery("");
         setOpen(false);
@@ -66,7 +70,7 @@ export default function RoommateSelector({ value = [], onChange }) {
         onChange(value.filter((r) => r.id !== id));
     };
 
-    // 🔥 Backend expects username|id
+    // 🔥 Backend expects "username|id"
     const serialized = value
         .map((r) => `${r.username}|${r.id}`)
         .join(", ");
@@ -74,8 +78,8 @@ export default function RoommateSelector({ value = [], onChange }) {
     return (
         <div className={styles.wrapper}>
             <label className={styles.label}>Current Roommates</label>
-            <div className={styles.inputBox}>
 
+            <div className={styles.inputBox}>
                 {/* Chips */}
                 {value.map((r) => (
                     <span key={r.id} className={styles.chip}>
@@ -107,7 +111,7 @@ export default function RoommateSelector({ value = [], onChange }) {
                 </ul>
             )}
 
-            {/* Hidden input for backend */}
+            {/* hidden input for backend */}
             <input type="hidden" name="roommates" value={serialized} />
         </div>
     );

@@ -12,15 +12,20 @@ export default function MessagesPage() {
 
     useEffect(() => {
         let alive = true;
+
         (async () => {
             try {
-                // NOTE: added leading slash after BASE_URL
-                const res = await fetch(`${BASE_URL}backend/messages/list_conversations.php`, {
+                // teammate version had: `${BASE_URL}/backend/...`
+                // your version had: `${BASE_URL}backend/...`
+                // --- correct merged version ---
+                const res = await fetch(`${BASE_URL}/backend/messages/list_conversations.php`, {
                     credentials: "include",
                 });
+
                 const data = await res.json();
                 if (!alive) return;
                 if (!res.ok || data.error) throw new Error(data.error || "Failed to load.");
+
                 setThreads(data.conversations || []);
             } catch (e) {
                 setErr(e.message);
@@ -28,18 +33,20 @@ export default function MessagesPage() {
                 if (alive) setLoading(false);
             }
         })();
+
         return () => { alive = false; };
     }, []);
 
     return (
         <div className={styles.pageWrap}>
             <NavBar />
+
             <main className={styles.page}>
                 <section className={styles.card}>
                     <h1 className={styles.title}>Messages</h1>
 
                     {loading && <div className={styles.loading}>Loading…</div>}
-                    {err && <div className={styles.loading} style={{color:"#c33"}}>{err}</div>}
+                    {err && <div className={styles.loading} style={{ color: "#c33" }}>{err}</div>}
 
                     {!loading && !err && (
                         <ul className={styles.list}>
@@ -47,6 +54,7 @@ export default function MessagesPage() {
                                 const time = t.last_message_time
                                     ? new Date(t.last_message_time).toLocaleString()
                                     : "";
+
                                 return (
                                     <li
                                         key={t.conversation_id}
@@ -54,13 +62,16 @@ export default function MessagesPage() {
                                         onClick={() => navigate(`/messages/${t.conversation_id}`)}
                                     >
                                         {t.is_unread && <span className={styles.unreadDot} />}
+
                                         <div className={styles.rowMain}>
+                                            {/* 🔥 YOUR USERNAME CHANGE */}
                                             <div className={styles.nameTime}>
-                                                <span className={styles.name}>@{t.other_user?.username || "unknown"}</span>
-                                                <span className={styles.time}>
-                                                {new Date(t.last_message_time).toLocaleString()}
-                                              </span>
+                                                <span className={styles.name}>
+                                                    @{t.other_user?.username || "unknown"}
+                                                </span>
+                                                <span className={styles.time}>{time}</span>
                                             </div>
+
                                             <div className={styles.preview}>
                                                 {t.last_message_text || "(no messages yet)"}
                                             </div>

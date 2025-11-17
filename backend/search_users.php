@@ -1,8 +1,12 @@
 <?php
 /******************************************************
- * search_users.php — search usernames for autocomplete
- * GET: ?q=<username>
- * Returns: [{ id, username }, ...]  (max 10)
+ * search_users.php — supports both name search (teammate)
+ * and @username search (your feature)
+ *
+ * GET: ?q=<query>
+ *
+ * If q starts with '@' → username autocomplete
+ * Else → name autocomplete (legacy behavior)
  ******************************************************/
 
 ini_set('display_errors', 1);
@@ -17,22 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 $q = isset($_GET['q']) ? trim($_GET['q']) : '';
-
-// Must start with @
-if ($q === '' || $q[0] !== '@') {
+if ($q === '') {
     echo json_encode([]);
     exit;
 }
 
-// Remove the @
-$usernamePart = substr($q, 1);
-
-// Require at least 1 char after @
-if (strlen($usernamePart) < 1) {
-    echo json_encode([]);
-    exit;
-}
-
+// --- DB creds (same as teammate’s endpoints) ---
 $host = "localhost";
 $db   = "**REMOVED_DB**";
 $user = **REMOVED_USER**;
@@ -45,15 +39,42 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
 
-    // Return username instead of name
+    /******************************************************
+     * YOUR FEATURE — @username autocomplete
+     ******************************************************/
+    if ($q[0] === '@') {
+        $usernamePart = substr($q, 1);
+
+        if (strlen($usernamePart) < 1) {
+            echo json_encode([]);
+            exit;
+        }
+
+        $stmt = $pdo->prepare("
+            SELECT id, username
+            FROM users
+            WHERE username LIKE :q
+            ORDER BY username ASC
+            LIMIT 10
+        ");
+        $stmt->execute([':q' => "$usernamePart%"]);
+        $rows = $stmt->fetchAll();
+        echo json_encode($rows ?: []);
+        exit;
+    }
+
+    /******************************************************
+     * TEAMMATE FEATURE — name autocomplete
+     ******************************************************/
+    // Minimum 1+ chars already validated above
     $stmt = $pdo->prepare("
-        SELECT id, username
+        SELECT id, name
         FROM users
-        WHERE username LIKE :q
-        ORDER BY username ASC
+        WHERE name LIKE :q
+        ORDER BY name ASC
         LIMIT 10
     ");
-    $stmt->execute([':q' => "$usernamePart%"]);
+    $stmt->execute([':q' => "%$q%"]);
     $rows = $stmt->fetchAll();
 
     echo json_encode($rows ?: []);
