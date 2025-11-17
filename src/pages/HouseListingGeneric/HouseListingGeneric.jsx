@@ -136,13 +136,13 @@ export default function HouseListingGeneric() {
     const tags = listing.tags;
 
     // 🔥 CORRECT FIELD (your confirmation)
-    const roommates = listing.roomates;
+    const roommates = listing.roommates;
 
     const LLrating = listing.llRating;
     const LLcomments = listing.comments;
     const img_paths = listing.image_paths;
 
-    const creator_username = listing.creator_name ?? listing.creator_username ?? null;
+    const creator_username = listing.creator_username || null;
     const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
     const closed = listing.closed == 1;
 
