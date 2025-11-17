@@ -15,7 +15,7 @@ export default function MessagesPage() {
         (async () => {
             try {
                 // NOTE: added leading slash after BASE_URL
-                const res = await fetch(`${BASE_URL}/backend/messages/list_conversations.php`, {
+                const res = await fetch(`${BASE_URL}backend/messages/list_conversations.php`, {
                     credentials: "include",
                 });
                 const data = await res.json();
@@ -56,7 +56,7 @@ export default function MessagesPage() {
                                         {t.is_unread && <span className={styles.unreadDot} />}
                                         <div className={styles.rowMain}>
                                             <div className={styles.nameTime}>
-                                                <span className={styles.name}>{t.other_user?.name || "User"}</span>
+                                                <span className={styles.name}>@{t.other_user?.username || "unknown"}</span>
                                                 <span className={styles.time}>
                                                 {new Date(t.last_message_time).toLocaleString()}
                                               </span>

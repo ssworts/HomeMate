@@ -29,6 +29,7 @@ export default function LoginPage() {
 
     const [formData, setFormData] = useState({
         name: '',
+        username: '',
         email: '',
         password: '',
         confirmPassword: ''
@@ -52,6 +53,12 @@ export default function LoginPage() {
             setMsg({ type: "error", text: "Full Name is required" });
             return false;
         }
+
+        if (!formData.username.trim()) {
+             setMsg({ type: "error", text: "Username is required" });
+            return false;
+        }
+
 
         if (!emailRegex.test(email)) {
            // setErrMessage('Please enter a valid email address.');
@@ -81,6 +88,12 @@ export default function LoginPage() {
                 return false; // Special character found
             } 
 
+            const usernameRegex = /^[a-zA-Z0-9_]+$/;
+            if (!usernameRegex.test(formData.username)) {
+                setMsg({ type: "error", text: "Username can only contain letters, numbers, and _" });
+                return false;
+            }   
+
 
 
         if (password !== confirmPassword) {
@@ -103,18 +116,20 @@ const handleSubmit = async (e) => {
         
         // Append form data from state
         formDataToSend.append('name', formData.name);
+        formDataToSend.append('username', formData.username);
         formDataToSend.append('email', formData.email);
         formDataToSend.append('password', formData.password);
         formDataToSend.append('passC', formData.confirmPassword); // Match the 'name' attribute in your original HTML form
 
         try {
             //TODO: When adding to cattle switch link to https://cattle.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/register.php
-            const response = await fetch(`${BASE_URL}/backend/register.php`, {
+            const response = await fetch(`${BASE_URL}backend/register.php`, {
                 method: "POST",
+                 
                 // IMPORTANT: Do NOT set the 'Content-Type' header.
                 // The browser will automatically set it to 'application/x-www-form-urlencoded'
                 // and define the boundary for the FormData object.
-                body: formDataToSend,
+               body: formDataToSend
             });
 
             // Handle the response from the server
@@ -128,6 +143,12 @@ const handleSubmit = async (e) => {
                         //alert(respMessage);
                          setMsg({ type: "error", text: "That email is already registered" });
                         
+                    }
+                    else if (respMessage === "username already taken") {
+                     setMsg({ type: "error", text: "That username is already taken" });
+                    }
+                    else if (respMessage !== "OK") {
+                     setMsg({ type: "error", text: respMessage });
                     }
                 else
                     {
@@ -176,6 +197,10 @@ const handleSubmit = async (e) => {
                      <div className={styles.inputRect}>
                          <input className={styles.textBoxes} type="text" placeholder="Full Name" name="name" value={formData.name} onChange={handleChange} required />
                      </div>
+                    <div className={styles.inputRect}>
+                         <input className={styles.textBoxes} type="text" placeholder="Username" name="username" value={formData.username} onChange={handleChange} required />
+                     </div>
+                     
 
                      <div className={styles.inputRect}>
                          <input className={styles.textBoxes} type="text" placeholder="Email" name="email" value={formData.email} onChange={handleChange} required />

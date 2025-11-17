@@ -51,6 +51,7 @@ try {
     $st = $pdo->prepare("
         SELECT
             id            AS user_id,
+            username,
             name,
             gender,
             age,
@@ -92,6 +93,7 @@ try {
     // Build the public profile payload (email excluded by design)
     $profile = [
         "user_id"      => (int)$u["user_id"],
+        "username"     => $u["username"] ?? "",
         "name"         => $u["name"] ?? "",
         "gender"       => $u["gender"] ?? null,
         "age"          => isset($u["age"]) ? (int)$u["age"] : null,

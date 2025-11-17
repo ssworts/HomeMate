@@ -3,6 +3,12 @@
 // 26: could not connect to the db
 // 28: failed to add user to db
 
+// if (isset($_GET['debug'])) {
+//     header("Content-Type: application/json");
+//     echo json_encode($_POST);
+//     exit;
+// }
+
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
@@ -13,6 +19,8 @@ $servername = "localhost";
 $username = **REMOVED_USER**;
 $password = **REMOVED_PASS**;
 $db_name = "**REMOVED_DB**";
+
+
 
 
 
@@ -33,11 +41,20 @@ if(!$conn)
 	exit;
 }
 
-
+$data = json_decode(file_get_contents("php://input"), true);
+if ($data) {
+    $_POST = $data;
+}
 
 // Access the form fields directly from the $_POST array
 $email = filter_var($_POST['email'], FILTER_VALIDATE_EMAIL);
 $name  = trim(strip_tags($_POST['name'] ?? ''));  // Fixed line
+$username = trim(strip_tags($_POST['username'] ?? ''));
+if (!$username) {
+    echo json_encode(['message' => 'Invalid username']);
+    exit;
+}
+
 $pwRaw = (string)($_POST['password'] ?? '');
 
 // Strong password policy (enforce on server too)
@@ -51,7 +68,6 @@ if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^
 }
 
 $p_hash = password_hash($pwRaw, PASSWORD_DEFAULT);
-
 
 //check if email is already registered
 $stmt = $conn->prepare("SELECT 1 FROM users WHERE email = ?");
@@ -69,10 +85,26 @@ if($stmt->num_rows > 0)
 
 $stmt->close();
 
+// Check username uniqueness
+$stmt = $conn->prepare("SELECT 1 FROM users WHERE username = ?");
+$stmt->bind_param("s", $username);
+$stmt->execute();
+$stmt->store_result();
+
+if ($stmt->num_rows > 0) {
+    $stmt->close();
+    $conn->close();
+    echo json_encode(['message' => 'username already taken']);
+    exit;
+}
+
+$stmt->close();
+
 
 //register user into db
-$stmt = $conn->prepare("INSERT INTO users (email,name,password_hash) VALUES (?,?,?)");
-$stmt->bind_param("sss",$email,$name,$p_hash);
+$stmt = $conn->prepare("INSERT INTO users (email, username, name, password_hash) VALUES (?,?,?,?)");
+$stmt->bind_param("ssss", $email, $username, $name, $p_hash);
+
 
 //if user is registered we redirect to login screen
 if ($stmt->execute())

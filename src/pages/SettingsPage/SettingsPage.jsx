@@ -38,6 +38,7 @@ export default function SettingsPage() {
                         const form = formRef.current;
                         if (form) {
                             if (form.elements.name)        form.elements.name.value = p.name || "";
+                            if (form.elements.username)    form.elements.username.value = p.username || "";
                             if (form.elements.email)       form.elements.email.value = p.email || "";
                             if (form.elements.age)         form.elements.age.value = p.age ?? "";
                             if (form.elements.occupation)  form.elements.occupation.value = p.occupation || "";
@@ -202,6 +203,20 @@ export default function SettingsPage() {
                             title="Letters, spaces, apostrophes, and hyphens only"
                         />
                     </div>
+
+                    <div className="input-group">
+    <label htmlFor="username">Username</label>
+    <input
+        id="username"
+        name="username"
+        type="text"
+        placeholder="yourusername"
+        maxLength={30}
+        pattern="^[A-Za-z0-9_]{3,30}$"
+        title="Letters, numbers, and underscores only (3–30 characters)"
+    />
+</div>
+
 
                     <div className="input-group">
                     <label>Change Email</label>

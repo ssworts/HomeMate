@@ -189,7 +189,16 @@
   .commentCard {
     padding: 8px;
   }
+.underline {
+  text-decoration: underline;
+  color: #ee3f3c;
+  cursor: pointer;
+}
 
+.commentProfileLink {
+  color: #ee3f3c;
+  font-weight: 600;
+}
   .avatar {
     width: 36px;
     height: 36px;

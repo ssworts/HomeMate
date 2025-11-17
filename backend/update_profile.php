@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
         $st = $pdo->prepare("
             SELECT
+                username,
                 name,
                 email,
                 gender,
@@ -70,6 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         echo json_encode([
             "success" => true,
             "profile" => [
+                "username"     => $row["username"] ?? "",
                 "name"         => $row["name"] ?? "",
                 "email"        => $row["email"] ?? "",
                 "gender"       => $row["gender"] ?? "",
@@ -246,6 +248,30 @@ try {
             $newName = $nm; // may be null if empty string
         }
 
+        // Username
+if (isset($_POST['username'])) {
+    $u = trim($_POST['username']);
+    if ($u !== '') {
+        if (!preg_match('/^[A-Za-z0-9_]{3,30}$/', $u)) {
+            http_response_code(400);
+            echo json_encode(["success" => false, "error" => "Invalid username"]);
+            exit;
+        }
+
+        // check if taken
+        $st = $pdo->prepare("SELECT COUNT(*) FROM users WHERE username = ? AND id <> ?");
+        $st->execute([$u, $userId]);
+        if ((int)$st->fetchColumn() > 0) {
+            http_response_code(409);
+            echo json_encode(["success" => false, "error" => "Username already taken"]);
+            exit;
+        }
+
+        $newUsername = $u;
+    }
+}
+
+
 
         // Email
         if (isset($_POST['email'])) {
@@ -373,7 +399,8 @@ try {
 }
 
 // ---- Nothing to change? ----
-if ($newName === null &&
+if ($newUsername === null &&
+    $newName === null &&
     $newEmail === null &&
     $newPasswordHash === null &&
     $newGender === null &&
@@ -392,6 +419,7 @@ if ($newName === null &&
 $sets = [];
 $params = [];
 
+if ($newUsername !== null)     { $sets[] = "username = ?";        $params[] = $newUsername; }
 if ($newName !== null)         { $sets[] = "name = ?";            $params[] = $newName; }
 if ($newEmail !== null)        { $sets[] = "email = ?";           $params[] = $newEmail; }
 if ($newPasswordHash !== null) { $sets[] = "password_hash = ?";   $params[] = $newPasswordHash; }

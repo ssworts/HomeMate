@@ -87,7 +87,8 @@ export default function ViewProfilePage() {
                     {!loading && profile && (
                         <>
                             <img src={avatarSrc} alt="Profile" className={styles.avatar} />
-                            <h1 className={styles.name}>{profile?.name || "Unnamed User"}</h1>
+                            <h1 className={styles.name}>@{profile?.username || "unknown"}</h1>
+
 
                             <p className={styles.details}>
                                 Resident of {profile?.address ?? "—"}
@@ -101,6 +102,7 @@ export default function ViewProfilePage() {
                                 <h2 className={styles.sectionTitle}>Basic Information</h2>
                                 <ul className={styles.profileList}>
                                     <li><b>Full Name:</b> {profile?.name || "—"}</li>
+                                    <li><b>Username:</b> @{profile?.username || "—"}</li>
                                     <li><b>Gender:</b> {profile?.gender || "—"}</li>
                                     <li><b>Age:</b> {profile?.age ?? "—"}</li>
                                     <li><b>Major/Occupation:</b> {profile?.occupation || "—"}</li>

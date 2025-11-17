@@ -16,7 +16,7 @@ if ($userId !== (int)$c['user_low_id'] && $userId !== (int)$c['user_high_id']) {
 
 // Figure out the other user
 $otherId = ($userId === (int)$c['user_low_id']) ? (int)$c['user_high_id'] : (int)$c['user_low_id'];
-$u = $pdo->prepare("SELECT id, name, avatar_path FROM users WHERE id = ? LIMIT 1");
+$u = $pdo->prepare("SELECT id, username, avatar_path FROM users WHERE id = ? LIMIT 1");
 $u->execute([$otherId]);
 $otherUser = $u->fetch();
 
@@ -57,7 +57,7 @@ echo json_encode([
     "success"    => true,
     "other_user" => [
         "id"          => (int)$otherUser['id'],
-        "name"        => $otherUser['name'],
+        "username"    => $otherUser['username'],
         "avatar_path" => $otherUser['avatar_path']
     ],
     "messages"   => $msgs

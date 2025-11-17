@@ -28,7 +28,7 @@ $post_id = (int) $_GET['id'];
 
 // --- Fetch post with creator's name included ---
 $stmt = $pdo->prepare("
-    SELECT p.*, u.name AS creator_name, u.avatar_path AS creator_avatar
+    SELECT p.*, u.username AS creator_username, u.avatar_path AS creator_avatar
     FROM posts p
     JOIN users u ON u.id = p.creator
     WHERE p.post_id = ?

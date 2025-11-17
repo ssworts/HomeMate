@@ -16,6 +16,29 @@ const API_BASE_URL = "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d
 // Captures the numeric ID in group 1.
 const USER_ID_TAG_REGEX = /\[USER_ID:(\d+)\]/g;
 
+
+// Convert @username into backend [USER_ID:ID]
+async function convertMentionsToUserIds(text) {
+    const matches = text.match(/@([A-Za-z0-9_]+)/g);
+    if (!matches) return text;
+
+    let finalText = text;
+
+    for (const match of matches) {
+        const username = match.substring(1);
+
+        const res = await fetch(`${API_BASE_URL}search_users.php?username=${username}`);
+        const data = await res.json();
+
+        if (data && data.length > 0) {
+            const userId = data[0].id;
+            finalText = finalText.replace(match, `[USER_ID:${userId}]`);
+        }
+    }
+
+    return finalText;
+}
+
 /**
  * Parses comment text, converts [USER_ID:ID] tags into clickable profile links,
  * using the provided userMap to display the username.
@@ -43,14 +66,13 @@ const parseCommentText = (text, userMap) => {
         const profileLink = `/profile/${userId}`; 
         
         parts.push(
-            <Link 
-                key={keyIndex++} 
-                to={profileLink} 
-                className={styles.commentProfileLink || "comment-profile-link"}
-            >
-                {/* Display the determined name/placeholder */}
-                @{displayName}
-            </Link>
+             <Link 
+        key={keyIndex++}
+        to={`/profile/${userId}`}
+        className={`${styles.commentProfileLink} ${styles.underline}`}
+    >
+        @{displayName}
+    </Link>
         );
 
         // 3. Update the starting index for the next search
@@ -159,7 +181,7 @@ function CommentItem({ comment, depth, onAddReply, userMap, highlightedCommentId
                     <img src={profileSrc} alt="Profile" className={styles.avatar} />
                 </Link>
                 <div className={styles.commentContent}>
-                    <div className={styles.commentUser}>@{comment.user.name}</div>
+                    <div className={styles.commentUser}>@{comment.user.username}</div>
                     
                     {/* RENDER THE PARSED TEXT/LINKS */}
                     <div className={styles.commentText}>{parsedCommentText}</div> 
@@ -290,7 +312,7 @@ export default function CommentSection() {
             .then(data => {
                 const newMap = {};
                 data.forEach(user => {
-                    newMap[String(user.id)] = user.name; 
+                    newMap[String(user.id)] = user.username;
                 });
                 setUserMap(newMap);
             })
@@ -353,15 +375,20 @@ export default function CommentSection() {
     };
     
     // --- Frontend Handlers (No Change) ---
-    const handleAddComment = () => {
-        if (!newComment.trim()) return;
-        postCommentToBackend(0, newComment); 
-        setNewComment("");
-    };
+    const handleAddComment = async () => {
+    if (!newComment.trim()) return;
 
-    const handleAddReply = (parentId, replyText) => {
-        postCommentToBackend(parentId, replyText);
-    };
+    const processed = await convertMentionsToUserIds(newComment);
+
+    postCommentToBackend(0, processed);
+    setNewComment("");
+};
+
+    const handleAddReply = async (parentId, replyText) => {
+    const processed = await convertMentionsToUserIds(replyText);
+
+    postCommentToBackend(parentId, processed);
+};
     
     // --- JSX Render (No Change) ---
 

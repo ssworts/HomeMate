@@ -90,7 +90,7 @@ export default function HouseListingGeneric() {
     const LLrating = listing.llRating
     const LLcomments = listing.comments
     const img_paths = listing.image_paths
-    const creator_name = listing.creator_name ?? listing.creatorName ?? listing.poster_name ?? listing.name ?? null;
+    const creator_username = listing.creator_username ?? null;
     const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
 
     // If the DB gives a relative path, prepend the host
@@ -130,9 +130,14 @@ export default function HouseListingGeneric() {
         roommateItems = roommates.map((r) => {
             if (typeof r === "string") {
                 const parts = r.split("|").map(s => s.trim());
-                return { name: parts[0].replace(/^@/, ""), id: parts[1] ?? null };
+                let raw = parts[0].replace(/^@/, "").trim();
+
+// If it looks like a full name (contains spaces or capital letters not typical for usernames)
+const looksLikeFullName = raw.includes(" ") || /^[A-Z][a-z]+/.test(raw);
+
+return { username: looksLikeFullName ? "unknown" : raw.toLowerCase(), id: parts[1] ?? null };
             } else if (r && typeof r === "object") {
-                return { name: r.name || r.username || `User #${r.id ?? ""}`.trim(), id: r.id ?? null };
+               return { username: r.username || "unknown", id: r.id ?? null };
             }
             return null;
         }).filter(Boolean);
@@ -142,8 +147,8 @@ export default function HouseListingGeneric() {
             if (Array.isArray(parsed)) {
                 roommateItems = parsed.map((r) =>
                     (typeof r === "object")
-                        ? { name: r.name || r.username || `User #${r.id ?? ""}`.trim(), id: r.id ?? null }
-                        : { name: String(r).replace(/^@/, "").trim(), id: null }
+                       ? { username: r.username || "unknown", id: r.id ?? null }
+                        : { username: String(r).replace(/^@/, "").trim(), id: null }
                 );
             }
         } catch {
@@ -153,7 +158,7 @@ export default function HouseListingGeneric() {
                 .filter(Boolean)
                 .map(tok => {
                     const parts = tok.split("|").map(x => x.trim());
-                    return { name: parts[0].replace(/^@/, ""), id: parts[1] ?? null };
+                    return { username: parts[0].replace(/^@/, ""), id: parts[1] ?? null };
                 });
         }
     }
@@ -300,7 +305,7 @@ export default function HouseListingGeneric() {
                                         className={`${styles.hostNameLink} ${styles.underline}`}
                                         onClick={() => handleProfileClick(creator)}
                                     >
-                                        {creator_name ? `@${creator_name}` : `@User${creator}`}
+                                       {creator_username ? `@${creator_username}` : "@unknown"}
                                     </Link>
                                     <div className={styles.hostRole}>Roommate</div>
                                 </div>
@@ -357,11 +362,11 @@ export default function HouseListingGeneric() {
                                             className={`${styles.peopleLink} ${styles.underline}`}
                                             onClick={() => handleProfileClick(parseInt(p.id))}
                                         >
-                                            @{p.name}
+                                            @{p.username || "unknown"}
                                         </Link>
                                     ) : (
                                         <span key={i} className={`${styles.peopleLink} ${styles.underline}`}>
-                                            @{p.name}
+                                            @{p.username || "unknown"}
                                         </span>
                                     )
                                 )}

@@ -324,10 +324,14 @@ if(!$conn)
 }
 
 
+// Variable for 'closed' column, set to 0 (false) by default for new listings
+$closed = 0; 
+
+// SQL updated to include 'closed' column and its placeholder
 $sql = "INSERT INTO posts (
             title, creator, rent, addr, utils, bed, bath, sqFT,
-            description, tags, roommates, llRating, comments, image_paths
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            description, tags, roommates, llRating, comments, image_paths, closed
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"; // Added '?' for 'closed'
 
 $stmt = $conn->prepare($sql);
 
@@ -335,9 +339,9 @@ if ($stmt === false) {
     die("Error preparing statement: " . $conn->error);
 }
 
-// 4. Bind all the variables
+// Bind all the variables, including the new 'closed' (i for integer)
 $stmt->bind_param(
-    "ssdssiidsssiss",
+    "ssdssiidsssissi", // Added 'i' for $closed
     $title,        // (s)
     $sessionID,      // (s)
     $rent,         // (d)
@@ -351,7 +355,8 @@ $stmt->bind_param(
     $roommates,    // (s)
     $llRating,     // (i)
     $comments,     // (s)
-    $image_paths   // (s)
+    $image_paths,  // (s)
+    $closed        // (i) - New parameter for 'closed'
 );
 
 

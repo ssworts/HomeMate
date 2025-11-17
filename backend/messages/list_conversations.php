@@ -37,7 +37,7 @@ if ($rows) {
     $otherMap = [];
     if ($otherIds) {
         $in = implode(',', array_fill(0, count($otherIds), '?'));
-        $stU = $pdo->prepare("SELECT id, name, avatar_path FROM users WHERE id IN ($in)");
+        $stU = $pdo->prepare("SELECT id, username, avatar_path FROM users WHERE id IN ($in)");
         $stU->execute($otherIds);
         foreach ($stU->fetchAll() as $u) {
             $otherMap[(int)$u['id']] = $u;
@@ -46,13 +46,13 @@ if ($rows) {
 
     foreach ($rows as $r) {
         $oid = (int)$r['other_id'];
-        $u   = $otherMap[$oid] ?? ['id' => $oid, 'name' => 'Unknown', 'avatar_path' => null];
+        $u   = $otherMap[$oid] ?? ['id' => $oid, 'username' => 'unknown', 'avatar_path' => null];
 
         $conversations[] = [
             'conversation_id'   => (int)$r['conversation_id'],
             'other_user'        => [
                 'id'          => (int)$u['id'],
-                'name'        => $u['name'],
+                'username'    => $u['username'],
                 'avatar_path' => $u['avatar_path'],
             ],
             'last_message_text' => $r['last_message_text'],

@@ -41,7 +41,7 @@ $sql = "
         c.content AS text, 
         c.parent_id, 
         u.id AS user_id, 
-        u.name,
+        u.username AS username, 
         u.avatar_path                 -- ⬅️ New column added here
     FROM comments c
     INNER JOIN users u ON c.user_id = u.id 
@@ -71,7 +71,8 @@ function buildCommentTree(array $elements, $parentId = 0) {
         
         $user = [
             'id' => $element['user_id'], 
-            'name' => $element['name'],
+            'name' => $element['username'],
+            'username' => $element['username'],
             'avatarPath' => $avatarPath // Use the modified path
         ];
 

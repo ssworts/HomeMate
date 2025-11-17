@@ -82,7 +82,7 @@ export default function DirectMessagePage() {
             }
             setOtherUser({
                 id: data.profile.user_id,
-                name: data.profile.name,
+                username: data.profile.username,
                 avatar_path: data.profile.avatar_path,
             });
             setMessages([]);
@@ -309,7 +309,12 @@ export default function DirectMessagePage() {
                         }}
                         title="View Profile"
                     >
-                        {otherUser?.name || "Direct Message"}
+                        {loading
+        ? "Direct Message"                   // before anything loads
+        : otherUser?.username
+            ? `@${otherUser.username}`        // username exists
+            : "@unknown"                      // AFTER load but no username
+    }
                     </div>
                     <div className={styles.threadSub}>{otherUser?.subtitle || ""}</div>
                 </div>
