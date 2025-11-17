@@ -1,4 +1,7 @@
 <?php
+// START SESSION to access $_SESSION['user_id']
+session_start();
+
 // --- Database credentials ---
 $host = "localhost";
 $db   = "**REMOVED_DB**";
@@ -26,7 +29,11 @@ if (!isset($_GET['id'])) {
 
 $post_id = (int) $_GET['id'];
 
+// Get the current user ID from the session, if set
+$current_user_id = $_SESSION['user_id'] ?? null;
+
 // --- Fetch post with creator's name included ---
+// p.* includes the 'closed' column and 'creator' column
 $stmt = $pdo->prepare("
     SELECT p.*, u.name AS creator_name, u.avatar_path AS creator_avatar
     FROM posts p
@@ -42,6 +49,25 @@ if (!$postRow) {
     echo json_encode(["error" => "Post not found"]);
     exit;
 }
+
+// ==========================================================
+// NEW LOGIC: Block non-owners from viewing closed listings
+// ==========================================================
+$is_closed = $postRow['closed'] == 1;
+// Note: current_user_id is PHP's session ID (string/int), postRow['creator'] is DB int
+$is_creator = $current_user_id && ($current_user_id == $postRow['creator']);
+
+if ($is_closed && !$is_creator) {
+    http_response_code(404);
+    echo json_encode(["error" => "Listing is closed and you are not the creator."]);
+    exit;
+}
+// ==========================================================
+
+
+// --- Add current user info to the response ---
+$postRow['viewer_session_id'] = $current_user_id;
+
 
 // --- Decode list-type columns for convenience (optional) ---
 if (!empty($postRow['image_paths'])) {
