@@ -36,22 +36,18 @@ export default function HomePage() {
   // Use the path to the PHP script
   const API_URL = `${BASE_URL}aaron/get_homepage.php`;
 
-  // Fetch homepage listings
+  // ------------------------ FETCH LISTINGS ------------------------
   useEffect(() => {
     let cancelled = false;
 
     async function fetchListings() {
       setIsLoading(true);
       try {
-        const response = await fetch(
-          `${API_URL}?scope=${scope}&q=${searchTerm}&_=${Date.now()}`
-        );
+        const response = await fetch(`${API_URL}?scope=${scope}&_=${Date.now()}`);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const data = await response.json();
 
-        // ---- FLEXIBLE SHAPE HANDLING ----
-        // Handles {ok: true, data: [...]} or just [...]
         const rawListings = Array.isArray(data)
           ? data
           : Array.isArray(data.listings)
@@ -61,11 +57,7 @@ export default function HomePage() {
           : [];
 
         const fetched = rawListings.map((item) => {
-          const imageArray = Array.isArray(item.image_paths)
-            ? item.image_paths
-            : [];
-
-          // Use first image or placeholder/default path
+          const imageArray = Array.isArray(item.image_paths) ? item.image_paths : [];
           const firstImage = imageArray[0] || item.img || item.image || "";
 
           const imgSrc =
@@ -91,30 +83,28 @@ export default function HomePage() {
 
           return {
             id: item.post_id,
-            // Handle multiple possible field names for author ID
             authorId: item.user_id || item.creator || item.owner_id || null,
             img: imgSrc,
             title: item.title || "",
-            // Use rent field if available, otherwise price
-            price: Number(
-              item.rent !== undefined ? item.rent : item.price || 0
-            ),
-            bedrooms: parseInt(
-              item.bed !== undefined ? item.bed : item.bedrooms || 0
-            ),
-            bathrooms: parseInt(
-              item.bath !== undefined ? item.bath : item.bathrooms || 0
-            ),
+            price: Number(item.rent !== undefined ? item.rent : item.price || 0),
+            bedrooms: parseInt(item.bed !== undefined ? item.bed : item.bedrooms || 0),
+            bathrooms: parseInt(item.bath !== undefined ? item.bath : item.bathrooms || 0),
             address: item.addr || item.address || "",
-            // Use sqFT field if available, otherwise sqft
-            sqft: Number(
-              item.sqFT !== undefined ? item.sqFT : item.sqft || 0
-            ),
-            utils: utils,
-            tags: tags,
+            sqft: Number(item.sqFT !== undefined ? item.sqFT : item.sqft || 0),
+            utils: Array.isArray(item.utils)
+              ? item.utils.map((u) => String(u).toLowerCase())
+              : String(item.utils || "")
+                  .split(",")
+                  .map((u) => u.trim().toLowerCase())
+                  .filter((u) => u.length > 0),
+            tags: Array.isArray(item.tags)
+              ? item.tags.map((t) => String(t).toLowerCase())
+              : String(item.tags || "")
+                  .split(",")
+                  .map((t) => t.trim().toLowerCase())
+                  .filter((t) => t.length > 0),
             pageLink: item.post_id,
-            // Added: Closed status from the backend
-            closed: item.closed == 1, 
+            closed: item.closed == 1,
           };
         });
 
@@ -139,7 +129,7 @@ export default function HomePage() {
     };
   }, [scope, API_URL, searchTerm]); // Added searchTerm dependency to re-fetch when search bar is used
 
-  // Filter + Search (Client-side)
+  // ------------------------ FILTER + ADDRESS SEARCH ------------------------
   const applyFiltersAndSearch = (searchQuery, appliedFilters) => {
     // Note: The main search by title/addr is handled server-side via the useEffect above.
     // This client-side logic only handles filtering by numeric/tag fields on the already fetched `globalLists`.
@@ -151,24 +141,17 @@ export default function HomePage() {
       const baths = listing.bathrooms || 0;
       const sqft = listing.sqft || 0;
 
-      const {
-        minPrice,
-        maxPrice,
-        bedrooms,
-        bathrooms,
-        minSqft,
-        maxSqft,
-        utils,
-        tags,
-      } = appliedFilters;
+      const { minPrice, maxPrice, bedrooms, bathrooms, minSqft, maxSqft, utils, tags } =
+        appliedFilters;
 
-      // Price Filter
-      if (minPrice && price < parseFloat(minPrice)) return false;
-      if (maxPrice && price > parseFloat(maxPrice)) return false;
+      if (minPrice && price < minPrice) return false;
+      if (maxPrice && price > maxPrice) return false;
 
-      // Bed/Bath Filter (exact match)
       if (bedrooms && beds !== parseInt(bedrooms)) return false;
       if (bathrooms && baths !== parseInt(bathrooms)) return false;
+
+      if (minSqft && sqft < minSqft) return false;
+      if (maxSqft && sqft > maxSqft) return false;
 
       // Sqft Filter
       if (minSqft && sqft < parseFloat(minSqft)) return false;
@@ -176,29 +159,18 @@ export default function HomePage() {
 
       // Utils Filter (must include ALL selected utilities)
       if (utils.length > 0) {
-        if (!utils.every((u) => listing.utils.includes(u.toLowerCase())))
-          return false;
+        if (!utils.every((u) => listing.utils.includes(u.toLowerCase()))) return false;
       }
 
       // Tags Filter (must include ALL selected tags)
       if (tags.length > 0) {
-        if (!tags.every((t) => listing.tags.includes(t.toLowerCase())))
-          return false;
+        if (!tags.every((t) => listing.tags.includes(t.toLowerCase()))) return false;
       }
 
-      // Local search filter (redundant if main fetch uses 'q' but kept for safety/fallback)
+      // ---------------- ADDRESS-ONLY SEARCH (Your Choice) ----------------
       if (q) {
-        const haystack = [
-          listing.title?.toLowerCase(),
-          listing.address?.toLowerCase(),
-          listing.bedrooms?.toString(),
-          listing.bathrooms?.toString(),
-          ...(listing.tags || []),
-        ]
-          .filter(Boolean)
-          .join(" ");
-
-        if (!haystack.includes(q)) return false;
+        const addr = listing.address ? listing.address.toLowerCase() : "";
+        if (!addr.startsWith(q)) return false;
       }
 
       return true;
@@ -216,9 +188,9 @@ export default function HomePage() {
     applyFiltersAndSearch(value, filters);
   };
 
-  const handleApplyFilters = (appliedFilters) => {
-    setFilters(appliedFilters);
-    applyFiltersAndSearch(searchTerm, appliedFilters);
+  const handleApplyFilters = (f) => {
+    setFilters(f);
+    applyFiltersAndSearch(searchTerm, f);
     setShowFilters(false);
   };
 
@@ -239,6 +211,7 @@ export default function HomePage() {
     applyFiltersAndSearch(searchTerm, cleared);
   };
 
+  // ------------------------ RENDER ------------------------
   return (
     <div className={styles.page}>
       <NavBar />
@@ -255,30 +228,20 @@ export default function HomePage() {
         </div>
 
         <div className={styles.topRight}>
-          <button
-            className={styles.filterButton}
-            onClick={() => setShowFilters(true)}
-          >
+          <button className={styles.filterButton} onClick={() => setShowFilters(true)}>
             Filters
           </button>
 
           <div className={styles.scopeToggle}>
             <button
-              className={
-                scope === "public"
-                  ? styles.scopeButtonActive
-                  : styles.scopeButton
-              }
+              className={scope === "public" ? styles.scopeButtonActive : styles.scopeButton}
               onClick={() => setScope("public")}
             >
               Public Listings
             </button>
+
             <button
-              className={
-                scope === "mine"
-                  ? styles.scopeButtonActive
-                  : styles.scopeButton
-              }
+              className={scope === "mine" ? styles.scopeButtonActive : styles.scopeButton}
               onClick={() => setScope("mine")}
             >
               My Listings
@@ -310,8 +273,7 @@ export default function HomePage() {
               <div className={styles.imageWrap}>
                 <Link
                   to={`/houseListing/${l.pageLink}`}
-                  onClick={async (e) => {
-                    // Track the click event
+                  onClick={async () => {
                     try {
                       await fetch(`${BASE_URL}backend/track_event.php`, {
                         method: "POST",
@@ -321,22 +283,18 @@ export default function HomePage() {
                           post_id: l.pageLink,
                         }),
                       });
-                      console.log(`Tracked click for listing ${l.pageLink}`);
                     } catch (err) {
                       console.error("Track error:", err);
                     }
                   }}
                 >
-                  <img 
-                    src={l.img} 
-                    alt={l.title || "Listing image"} 
-                    // Conditionally apply grayscale class if closed
-                    className={l.closed ? styles.grayscaleClosed : ''}
+                  <img
+                    src={l.img}
+                    alt="Listing"
+                    className={l.closed ? styles.grayscaleClosed : ""}
                   />
-                  {/* ADDED: CLOSED badge overlay if listing is closed */}
-                  {l.closed && (
-                    <div className={styles.closedOverlay}>CLOSED</div>
-                  )}
+
+                  {l.closed && <div className={styles.closedOverlay}>CLOSED</div>}
                 </Link>
               </div>
 
@@ -347,6 +305,7 @@ export default function HomePage() {
 
                 <div className={styles.subtitleRow}>
                   <div className={styles.subtitle}>{l.address}</div>
+
                   {scope === "mine" && (
                     <button
                       className={styles.analyticsBtn}
@@ -364,16 +323,13 @@ export default function HomePage() {
       )}
 
       {selectedListing && (
-        <AnalyticsPanel
-          listing={selectedListing}
-          onClose={() => setSelectedListing(null)}
-        />
+        <AnalyticsPanel listing={selectedListing} onClose={() => setSelectedListing(null)} />
       )}
     </div>
   );
 }
 
-/* ---------------- Analytics Panel ---------------- */
+/* ---------------- ANALYTICS PANEL ---------------- */
 
 function AnalyticsPanel({ listing, onClose }) {
   const [totals, setTotals] = useState(null);
@@ -383,13 +339,9 @@ function AnalyticsPanel({ listing, onClose }) {
   useEffect(() => {
     const params = new URLSearchParams();
     params.set("post_id", listing.pageLink);
-    
-    // Only add author_id if it exists
-    if (listing.authorId) {
-      params.set("author_id", listing.authorId);
-    }
-    
-    // Cache-buster
+
+    if (listing.authorId) params.set("author_id", listing.authorId);
+
     params.set("_ts", Date.now().toString());
 
     setIsLoading(true);
@@ -397,59 +349,43 @@ function AnalyticsPanel({ listing, onClose }) {
 
     fetch(`${BASE_URL}backend/get_listing_totals.php?${params.toString()}`)
       .then(async (r) => {
-        // Check if response is OK
-        if (!r.ok) {
-          throw new Error(`HTTP ${r.status}: ${r.statusText}`);
-        }
-        
-        // Get response text first to handle parsing errors
+        if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+
         const text = await r.text();
-        
         try {
           return JSON.parse(text);
-        } catch (parseErr) {
-          console.error("JSON Parse Error. Response text:", text);
+        } catch {
+          console.error("Invalid JSON:", text);
           throw new Error("Invalid JSON response from server");
         }
       })
       .then((data) => {
-        console.log("Analytics totals for listing", listing.pageLink, data);
-        
         if (data.ok === false) {
-          setError(data.error || "Unknown error from server");
+          setError(data.error || "Unknown server error");
           setTotals(null);
         } else {
           setTotals(data);
         }
       })
       .catch((err) => {
-        console.error("Error fetching listing totals:", err);
         setError(err.message || "Failed to load analytics");
-        setTotals(null);
       })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .finally(() => setIsLoading(false));
   }, [listing.pageLink, listing.authorId]);
 
   return (
     <div className={styles.analyticsSheet} onClick={onClose}>
-      <div
-        className={styles.sheetContent}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className={styles.sheetContent} onClick={(e) => e.stopPropagation()}>
         <div className={styles.sheetHeader}>
           <div className={styles.sheetTitleBlock}>
-            {listing.title && (
-              <h3 className={styles.sheetListingTitle}>{listing.title}</h3>
-            )}
+            {listing.title && <h3 className={styles.sheetListingTitle}>{listing.title}</h3>}
+
             <h2 className={styles.sheetTitleBig}>
               {listing.bedrooms} bed, {listing.bathrooms} bath apartment
             </h2>
+
             <div className={styles.sheetSubInfo}>
-              <span className={styles.sheetPrice}>
-                ${listing.price}/month
-              </span>
+              <span className={styles.sheetPrice}>${listing.price}/month</span>
               <span className={styles.dot}>•</span>
               <span className={styles.sheetAddress}>{listing.address}</span>
             </div>
@@ -462,35 +398,21 @@ function AnalyticsPanel({ listing, onClose }) {
 
         <div className={styles.sheetBody}>
           {isLoading ? (
-            <div style={{ padding: "20px", textAlign: "center" }}>
-              Loading analytics...
-            </div>
+            <div style={{ padding: 20, textAlign: "center" }}>Loading analytics…</div>
           ) : error ? (
-            <div style={{ padding: "20px", color: "#e53e3e" }}>
+            <div style={{ padding: 20, color: "#e53e3e" }}>
               <strong>Error:</strong> {error}
               {!listing.authorId && (
-                <div style={{ marginTop: "10px", fontSize: "14px" }}>
-                  Note: Author ID is missing for this listing
+                <div style={{ marginTop: 10, fontSize: 14 }}>
+                  Note: Author ID is missing for this listing.
                 </div>
               )}
             </div>
           ) : (
             <div className={styles.cardGrid3}>
-              <MiniStat
-                icon={clickIcon}
-                label="Listing Clicks"
-                value={totals?.listing_clicks ?? 0}
-              />
-              <MiniStat
-                icon={commentsIcon}
-                label="Comments"
-                value={totals?.comments ?? 0}
-              />
-              <MiniStat
-                icon={viewsIcon}
-                label="Profile Views"
-                value={totals?.profile_views ?? 0}
-              />
+              <MiniStat icon={clickIcon} label="Listing Clicks" value={totals?.listing_clicks ?? 0} />
+              <MiniStat icon={commentsIcon} label="Comments" value={totals?.comments ?? 0} />
+              <MiniStat icon={viewsIcon} label="Profile Views" value={totals?.profile_views ?? 0} />
             </div>
           )}
         </div>
@@ -499,7 +421,6 @@ function AnalyticsPanel({ listing, onClose }) {
   );
 }
 
-// 👇 This is a separate, top-level component
 function MiniStat({ icon, label, value }) {
   return (
     <div className={styles.miniStat}>

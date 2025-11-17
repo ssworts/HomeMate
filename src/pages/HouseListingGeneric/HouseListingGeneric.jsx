@@ -29,27 +29,29 @@ export default function HouseListingGeneric() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    // Close/Reopen popup and status popup
+    // --- POPUP states (from teammates code, preserved)
     const [showClosePopup, setShowClosePopup] = useState(false);
     const [showStatusPopup, setShowStatusPopup] = useState(false);
     const [statusTitle, setStatusTitle] = useState("");
     const [statusMessage, setStatusMessage] = useState("");
 
-    // Fetch listing
+    // ---------------- FETCH LISTING ----------------
     useEffect(() => {
         const fetchPost = async () => {
             setLoading(true);
             setError(null);
 
             try {
-                const response = await fetch(`${BASE_URL}aaron/view_listing.php?id=${id}`);
+                const response = await fetch(`${BASE_URL}backend/view_listing.php?id=${id}`);
 
                 if (response.status === 404) {
                     navigate('/404', { replace: true });
                     return;
                 }
 
-                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
 
                 const data = await response.json();
                 setListing(data);
@@ -64,7 +66,8 @@ export default function HouseListingGeneric() {
         if (id) fetchPost();
     }, [id, navigate]);
 
-    // Track profile clicks
+
+    // -------- PROFILE TRACKING --------
     const handleProfileClick = async (targetUserId) => {
         try {
             await fetch(`${BASE_URL}backend/track_event.php`, {
@@ -81,7 +84,7 @@ export default function HouseListingGeneric() {
         }
     };
 
-    // Close/Reopen listing handler
+    // -------- CLOSE / REOPEN LISTING (teammate feature) --------
     const handleUpdateListingStatus = async (newStatus) => {
         setShowClosePopup(false);
 
@@ -119,7 +122,7 @@ export default function HouseListingGeneric() {
     if (error) return <div><NavBar /> Error: {error.message}</div>;
     if (!listing) return null;
 
-    // Extract listing fields
+    // ---------------- VARIABLES ----------------
     const post_id = listing.post_id;
     const title = listing.title;
     const creator = listing.creator;
@@ -131,11 +134,15 @@ export default function HouseListingGeneric() {
     const size = listing.sqFT;
     const description = listing.description;
     const tags = listing.tags;
+
+    // 🔥 CORRECT FIELD (your confirmation)
     const roommates = listing.roomates;
+
     const LLrating = listing.llRating;
     const LLcomments = listing.comments;
     const img_paths = listing.image_paths;
-    const creator_name = listing.creator_name ?? listing.creatorName ?? listing.poster_name ?? listing.name ?? null;
+
+    const creator_username = listing.creator_name ?? listing.creator_username ?? null;
     const rawAvatar = listing.creator_avatar ?? listing.avatar_path ?? null;
     const closed = listing.closed == 1;
 
@@ -150,11 +157,15 @@ export default function HouseListingGeneric() {
         : 'Are you sure you want to close this listing?';
     const confirmButtonText = closed ? 'Yes, Re-open It' : 'Yes, Mark as Closed';
 
-    // Avatar path
+    const closed = listing.closed == 1;
+    const isCreator = listing.viewer_session_id && (listing.viewer_session_id == listing.creator);
+
+    // ---- Avatar URL ----
     const avatarUrl = rawAvatar
         ? (rawAvatar.startsWith("http") ? rawAvatar : `${BASE_URL}/backend/${rawAvatar}`)
         : null;
 
+    // ------------- Utilities -------------
     const allUtilities = [
         { key: "water", icon: waterUtilities, label: "Water" },
         { key: "gas", icon: gasUtilities, label: "Gas" },
@@ -170,23 +181,26 @@ export default function HouseListingGeneric() {
 
     const activeUtilities = allUtilities.filter(u => utilsList.includes(u.key));
 
+    // ------------ Tags ------------
     const tagsArr = Array.isArray(tags)
         ? tags
         : (typeof tags === "string" ? tags.split(",").map(t => t.trim()) : []);
 
+    // ----------- Roommates (MATCHED TO YOUR PARSER) -----------
     let roommateItems = [];
     if (Array.isArray(roommates)) {
         roommateItems = roommates.map((r) => {
             if (typeof r === "string") {
                 const parts = r.split("|").map(s => s.trim());
-                return { name: parts[0].replace(/^@/, ""), id: parts[1] ?? null };
+                return { username: parts[0].replace(/^@/, ""), id: parts[1] ?? null };
             } else if (typeof r === "object") {
-                return { name: r.name || r.username || `User #${r.id}`, id: r.id ?? null };
+                return { username: r.username || r.name || `user${r.id}`, id: r.id ?? null };
             }
             return null;
         }).filter(Boolean);
     }
 
+    // ---------- IMAGES ----------
     const imgPathsArr = Array.isArray(img_paths)
         ? img_paths.filter(Boolean)
         : (typeof img_paths === "string"
@@ -209,23 +223,26 @@ export default function HouseListingGeneric() {
             <main className={styles.page}>
                 <section className={styles.card}>
 
+                    {/* OWNER ACTIONS */}
                     {isCreator && (
                         <div className={styles.topActions}>
                             <button
                                 className={closed ? styles.reopenButton : styles.closeButton}
                                 onClick={() => setShowClosePopup(true)}
                             >
-                                {buttonAction} Listing
+                                {closed ? "Re-open" : "Close"} Listing
                             </button>
                         </div>
                     )}
 
+                    {/* CLOSED badge for others */}
                     {closed && !isCreator && (
                         <div className={styles.topActions}>
                             <span className={styles.closedStatus}>LISTING CLOSED</span>
                         </div>
                     )}
 
+                    {/* DESKTOP IMAGES */}
                     <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
                         <div className={styles.carouselWrap}>
                             {fullImageURLs.length > 1 ? (
@@ -236,8 +253,6 @@ export default function HouseListingGeneric() {
                                     navigation={true}
                                     keyboard={{ enabled: true }}
                                     speed={500}
-                                    a11y={{ enabled: true }}
-                                    touchStartPreventDefault={false}
                                     className={styles.swiper}
                                 >
                                     {fullImageURLs.map((url, i) => (
@@ -251,41 +266,38 @@ export default function HouseListingGeneric() {
                                         </SwiperSlide>
                                     ))}
                                 </Swiper>
-                            ) : fullImageURLs.length === 1 ? (
-                                <div className={styles.singleImageWrap}>
-                                    <img
-                                        src={fullImageURLs[0]}
-                                        alt="Listing image"
-                                        className={styles.hero}
-                                        onError={(e) => (e.currentTarget.src = placeholder)}
-                                    />
-                                </div>
                             ) : (
-                                <img className={styles.hero} src={placeholder} alt="No images available" />
+                                <img
+                                    src={fullImageURLs[0] || placeholder}
+                                    className={styles.hero}
+                                    alt="Listing"
+                                />
                             )}
                         </div>
 
                         <MapViewListing address={listing.addr} />
                     </div>
 
+                    {/* DETAILS */}
                     <div className={styles.details}>
                         <h1>{title}</h1>
 
                         <div className={styles.topline}>
-                            {(rent && bed) && (
+                            {rent && bed && (
                                 <h1 className={styles.price}>
                                     ${rent}/month <span className={styles.sub}>(${Math.ceil(rent / bed)}/room)</span>
                                 </h1>
                             )}
+
                             {addr && <p className={styles.addr}>{addr}</p>}
-                            {(bed && bath && size) && (
-                                <p className={styles.specs}>{bed} Bedroom • {bath} Bathroom • {size} sqft</p>
-                            )}
+                            {(bed && bath && size) &&
+                                <p className={styles.specs}>{bed} Bedroom • {bath} Bathroom • {size} sqft</p>}
                         </div>
 
+                        {/* MOBILE IMAGES */}
                         <div className={`${styles.heroWrap} ${styles.mobileOnly}`}>
                             <div className={styles.carouselWrap}>
-                                {fullImageURLs.length > 1 ? (
+                                {fullImageURLs.length ? (
                                     <Swiper
                                         modules={[Navigation, Keyboard, A11y]}
                                         slidesPerView={1}
@@ -293,44 +305,34 @@ export default function HouseListingGeneric() {
                                         navigation={true}
                                         keyboard={{ enabled: true }}
                                         speed={500}
-                                        a11y={{ enabled: true }}
-                                        touchStartPreventDefault={false}
                                         className={styles.swiper}
                                     >
                                         {fullImageURLs.map((url, i) => (
                                             <SwiperSlide key={`mob-${i}`}>
                                                 <img
                                                     src={url}
-                                                    alt={`Listing image ${i + 1}`}
                                                     className={styles.hero}
                                                     onError={(e) => (e.currentTarget.src = placeholder)}
+                                                    alt=""
                                                 />
                                             </SwiperSlide>
                                         ))}
                                     </Swiper>
-                                ) : fullImageURLs.length === 1 ? (
-                                    <div className={styles.singleImageWrap}>
-                                        <img
-                                            src={fullImageURLs[0]}
-                                            alt="Listing image"
-                                            className={styles.hero}
-                                            onError={(e) => (e.currentTarget.src = placeholder)}
-                                        />
-                                    </div>
                                 ) : (
-                                    <img className={styles.hero} src={placeholder} alt="No images available" />
+                                    <img src={placeholder} className={styles.hero} alt="" />
                                 )}
                             </div>
                         </div>
 
+                        {/* HOST */}
                         {creator && (
                             <div className={styles.host}>
                                 <div className={styles.avatarWrap}>
                                     <img
                                         src={avatarUrl || profilePic}
-                                        alt="Profile"
                                         className={styles.avatar}
                                         onError={(e) => { e.currentTarget.src = profilePic }}
+                                        alt="Profile"
                                     />
                                 </div>
 
@@ -340,17 +342,19 @@ export default function HouseListingGeneric() {
                                         className={`${styles.hostNameLink} ${styles.underline}`}
                                         onClick={() => handleProfileClick(creator)}
                                     >
-                                        {creator_name ? `@${creator_name}` : `@User${creator}`}
+                                        {creator_username ? `@${creator_username}` : "@unknown"}
                                     </Link>
                                     <div className={styles.hostRole}>Roommate</div>
                                 </div>
                             </div>
                         )}
 
+                        {/* DESCRIPTION */}
                         {description && (
                             <p className={styles.blurb}>{decodeHtml(description)}</p>
                         )}
 
+                        {/* UTILITIES */}
                         {utils && (
                             <div className={styles.section}>
                                 <h2 className={styles.h2}>Amenities/Utilities included:</h2>
@@ -365,26 +369,22 @@ export default function HouseListingGeneric() {
                             </div>
                         )}
 
-                        {tags && (
+                        {/* TAGS */}
+                        {tagsArr.length > 0 && (
                             <div className={styles.section}>
                                 <h3 className={styles.h3}>Tags:</h3>
                                 <div className={styles.tagsWrap}>
-                                    {tagsArr.length > 0 ? (
-                                        tagsArr.map((tag, i) => (
-                                            <span key={i} className={styles.tagChip}>{tag}</span>
-                                        ))
-                                    ) : (
-                                        <span className={styles.noTags}>No tags available</span>
-                                    )}
+                                    {tagsArr.map((tag, i) => (
+                                        <span key={i} className={styles.tagChip}>{tag}</span>
+                                    ))}
                                 </div>
                             </div>
                         )}
 
+                        {/* ROOMMATES */}
                         {roommateItems.length > 0 && (
                             <div className={styles.section}>
-                                <div className={styles.titleRow}>
-                                    <h3 className={styles.h3}>Current Residents:</h3>
-                                </div>
+                                <h3 className={styles.h3}>Current Residents:</h3>
 
                                 {roommateItems.map((p, i) =>
                                     p.id ? (
@@ -394,11 +394,11 @@ export default function HouseListingGeneric() {
                                             className={`${styles.peopleLink} ${styles.underline}`}
                                             onClick={() => handleProfileClick(parseInt(p.id))}
                                         >
-                                            @{p.name}
+                                            @{p.username}
                                         </Link>
                                     ) : (
                                         <span key={i} className={styles.peopleLink}>
-                                            @{p.name}
+                                            @{p.username}
                                         </span>
                                     )
                                 )}
@@ -406,21 +406,20 @@ export default function HouseListingGeneric() {
                         )}
                     </div>
 
+                    {/* BOTTOM */}
                     <div className={styles.bottomSections}>
                         {(LLrating || LLcomments) && (
                             <div className={`${styles.section} ${styles.ratingSection}`}>
                                 {LLrating && (
                                     <>
-                                        <div className={styles.ratingTitleRow}>
-                                            <h3 className={styles.h3}>Landlord Rating:</h3>
-                                        </div>
+                                        <h3 className={styles.h3}>Landlord Rating:</h3>
                                         <div className={styles.starsDisplay}>
                                             {[...Array(5)].map((_, i) => (
                                                 <img
                                                     key={i}
                                                     src={i < LLrating ? filledStar : emptyStar}
-                                                    alt={i < LLrating ? "filled star" : "empty star"}
                                                     className={styles.starIcon}
+                                                    alt=""
                                                 />
                                             ))}
                                         </div>
@@ -439,21 +438,29 @@ export default function HouseListingGeneric() {
                 </section>
             </main>
 
+            {/* POPUPS FROM TEAMMATES CODE */}
             {showClosePopup && (
                 <div className={styles.popupOverlay}>
                     <div className={styles.popupContent}>
-                        <h2>{popupTitle}</h2>
-                        <p>{popupMessage}</p>
+                        <h2>{closed ? "Confirm Re-open Listing" : "Confirm Listing Closure"}</h2>
+                        <p>
+                            {closed
+                                ? "Are you sure you want to re-open this listing?"
+                                : "Are you sure you want to close this listing?"}
+                        </p>
 
                         <div className={styles.popupActions}>
                             <button
                                 className={closed ? styles.confirmReopenBtn : styles.confirmCloseBtn}
-                                onClick={() => handleUpdateListingStatus(buttonStatus)}
+                                onClick={() => handleUpdateListingStatus(closed ? 0 : 1)}
                             >
-                                {confirmButtonText}
+                                {closed ? "Yes, Re-open It" : "Yes, Mark as Closed"}
                             </button>
 
-                            <button className={styles.cancelBtn} onClick={() => setShowClosePopup(false)}>
+                            <button
+                                className={styles.cancelBtn}
+                                onClick={() => setShowClosePopup(false)}
+                            >
                                 Cancel
                             </button>
                         </div>
@@ -462,13 +469,22 @@ export default function HouseListingGeneric() {
             )}
 
             {showStatusPopup && (
-                <div className={styles.popupOverlay} onClick={() => setShowStatusPopup(false)}>
-                    <div className={styles.popupContent} onClick={(e) => e.stopPropagation()}>
+                <div
+                    className={styles.popupOverlay}
+                    onClick={() => setShowStatusPopup(false)}
+                >
+                    <div
+                        className={styles.popupContent}
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         <h2>{statusTitle}</h2>
                         <p>{statusMessage}</p>
 
                         <div className={styles.popupActions}>
-                            <button className={styles.cancelBtn} onClick={() => setShowStatusPopup(false)}>
+                            <button
+                                className={styles.cancelBtn}
+                                onClick={() => setShowStatusPopup(false)}
+                            >
                                 Dismiss
                             </button>
                         </div>

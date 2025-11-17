@@ -43,18 +43,17 @@
   background-color: #d72c2a;
 }
 
-/* ADDED: Style for the "Comments Locked" message */
+/* ------- COMMENTS LOCKED MESSAGE (KEEP FROM TEAMMATES) ------- */
 .lockedMessage {
   padding: 12px 15px;
-  background-color: #ffeaea; /* Light red/pink background */
-  border: 1px solid #ee3f3c;  /* Red border */
-  color: #a02825;            /* Darker red text */
+  background-color: #ffeaea;
+  border: 1px solid #ee3f3c;
+  color: #a02825;
   border-radius: 8px;
   font-weight: 600;
   text-align: center;
   margin-bottom: 20px;
 }
-
 
 /* Each comment card */
 .commentCard {
@@ -112,33 +111,29 @@
 
 /* ------- THREAD INDENTATION (VERTICAL SPREAD) ------- */
 .replyBlock {
-    position: relative;
-    margin-left: 0;        /* JS controls indent now */
-    padding-left: 0;
-    border-left: none;
-    max-width: 100%;
-    box-sizing: border-box;
-}
-
-
-/* Stop deep nesting from pushing right — spread downwards instead */
-.replyBlock .replyBlock {
-    margin-left: 0;         /* no extra horizontal push from CSS */
-    padding-left: 0;
-    border-left: none;
-    margin-top: 14px;       /* keep vertical spacing between replies */
-    max-width: 100%;
-}
-
-
-/* Keep cards from overflowing */
-.commentCard {
+  position: relative;
+  margin-left: 0;
+  padding-left: 0;
+  border-left: none;
   max-width: 100%;
-  word-wrap: break-word;
   box-sizing: border-box;
 }
 
-/* Keep reply input aligned within boundaries */
+.replyBlock .replyBlock {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: none;
+  margin-top: 14px;
+  max-width: 100%;
+}
+
+/* Prevent overflow */
+.commentCard {
+  max-width: 100%;
+  word-wrap: break-word;
+}
+
+/* Reply Input */
 .replyInputRow {
   display: flex;
   gap: 10px;
@@ -154,30 +149,33 @@
   border-radius: 10px;
   border: 1.5px solid #ccc;
   font-size: 15px;
-  box-sizing: border-box;
 }
 
-
-
-/* Highlight style for a specific comment */
+/* Highlight selected comment */
 .highlighted {
-  border: 2px solid #1ca7f7; /* Yellow border for visibility #ffcc00*/
-  background-color: #b1dffa; /* Light yellow background #fffacd*/
-  box-shadow: 0 0 8px rgba(0, 110, 255, 0.5); /* Subtle glow rgba(255, 204, 0, 0.5)*/
+  border: 2px solid #1ca7f7;
+  background-color: #b1dffa;
+  box-shadow: 0 0 8px rgba(0, 110, 255, 0.5);
   transition: all 0.3s ease-in-out;
 }
 
-/* Ensure the highlighted style overrides default backgrounds in reply blocks */
 .replyBlock .highlighted {
   background-color: #b1dffa !important;
 }
 
-/* Light alternating background to visually separate levels */
-/*.replyBlock[data-depth="1"] .commentCard { background: #fcfcfc; }*/
-/*.replyBlock[data-depth="2"] .commentCard { background: #f9f9f9; }*/
-/*.replyBlock[data-depth="3"] .commentCard { background: #f6f6f6; }*/
+/* === YOUR CUSTOM STYLES FOR MENTION LINKS === */
+.underline {
+  text-decoration: underline;
+  color: #ee3f3c;
+  cursor: pointer;
+}
 
-/* Responsive behavior */
+.commentProfileLink {
+  color: #ee3f3c;
+  font-weight: 600;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
   .replyBlock {
     margin-left: 12px;
@@ -191,7 +189,6 @@
     padding-left: 12px;
     border-left: 1px solid #eee;
     margin-top: 10px;
-    max-width: 100%;
   }
 
   .replyInputRow {
