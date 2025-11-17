@@ -157,8 +157,8 @@ export default function HouseListingGeneric() {
         : 'Are you sure you want to close this listing?';
     const confirmButtonText = closed ? 'Yes, Re-open It' : 'Yes, Mark as Closed';
 
-    const closed = listing.closed == 1;
-    const isCreator = listing.viewer_session_id && (listing.viewer_session_id == listing.creator);
+    //const closed = listing.closed == 1;
+    //const isCreator = listing.viewer_session_id && (listing.viewer_session_id == listing.creator);
 
     // ---- Avatar URL ----
     const avatarUrl = rawAvatar
