@@ -98,7 +98,8 @@ const extractTaggedUserIds = (commentList) => {
 // =======================================================
 
 /* Renders one comment and its replies recursively */
-function CommentItem({ comment, depth, onAddReply, userMap, highlightedCommentId }) {
+// UPDATED: Accept isClosed prop
+function CommentItem({ comment, depth, onAddReply, userMap, highlightedCommentId, isClosed }) {
     const [showReplyBox, setShowReplyBox] = useState(false);
     const [replyText, setReplyText] = useState("");
 
@@ -167,11 +168,13 @@ function CommentItem({ comment, depth, onAddReply, userMap, highlightedCommentId
                     <button
                         className={styles.replyBtn}
                         onClick={() => setShowReplyBox(!showReplyBox)}
+                        disabled={isClosed} // ADDED: Disable reply button if closed
                     >
                         Reply
                     </button>
 
-                    {showReplyBox && (
+                    {/* UPDATED: Only show reply box if not closed */}
+                    {showReplyBox && !isClosed && (
                         <div className={styles.replyInputRow}>
                             <input
                                 type="text"
@@ -204,6 +207,7 @@ function CommentItem({ comment, depth, onAddReply, userMap, highlightedCommentId
                     onAddReply={onAddReply}
                     userMap={userMap} 
                     highlightedCommentId={highlightedCommentId} // Pass ID down
+                    isClosed={isClosed} // ADDED: Pass prop down recursively
                 />
             ))}
         </div>
@@ -213,7 +217,8 @@ function CommentItem({ comment, depth, onAddReply, userMap, highlightedCommentId
 // =======================================================
 // Main Comments section
 // =======================================================
-export default function CommentSection() {
+// UPDATED: Accept isClosed prop
+export default function CommentSection({ isClosed = false }) {
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
     const [userMap, setUserMap] = useState({}); 
@@ -315,6 +320,9 @@ export default function CommentSection() {
         
     // --- Core POST Logic (Updated to clear highlight) ---
     const postCommentToBackend = (parentId, text) => {
+        // ADDED: Prevent posting if the listing is closed
+        if (isClosed) return;
+
         if (!text.trim() || !POST_ID || currentUserId === 0) {
             if(currentUserId === 0) alert("You must be logged in to post a comment.");
             return; 
@@ -363,7 +371,7 @@ export default function CommentSection() {
         postCommentToBackend(parentId, replyText);
     };
     
-    // --- JSX Render (No Change) ---
+    // --- JSX Render ---
 
     return (
         <div className={styles.commentSection}>
@@ -372,23 +380,31 @@ export default function CommentSection() {
                 Posting as: <strong>{currentUserName}</strong> (ID: {currentUserId})
             </p>
 
-            <div className={styles.newCommentRow}>
-                <input
-                    type="text"
-                    placeholder={currentUserId === 0 ? "Log in to add a comment..." : "Add a comment..."}
-                    value={newComment}
-                    onChange={(e) => setNewComment(e.target.value)}
-                    className={styles.inputBox}
-                    disabled={currentUserId === 0} 
-                />
-                <button 
-                    className={styles.postBtn} 
-                    onClick={handleAddComment}
-                    disabled={currentUserId === 0 || !newComment.trim()}
-                >
-                    Post
-                </button>
-            </div>
+            {/* UPDATED: Conditionally render the input box or the locked message */}
+            {isClosed ? (
+                <div className={styles.lockedMessage}>
+                    Comments are locked on closed posts.
+                </div>
+            ) : (
+                <div className={styles.newCommentRow}>
+                    <input
+                        type="text"
+                        placeholder={currentUserId === 0 ? "Log in to add a comment..." : "Add a comment..."}
+                        value={newComment}
+                        onChange={(e) => setNewComment(e.target.value)}
+                        className={styles.inputBox}
+                        disabled={currentUserId === 0} 
+                    />
+                    <button 
+                        className={styles.postBtn} 
+                        onClick={handleAddComment}
+                        disabled={currentUserId === 0 || !newComment.trim()}
+                    >
+                        Post
+                    </button>
+                </div>
+            )}
+
 
             <div className={styles.commentList}>
                 {comments.map((comment) => (
@@ -399,6 +415,7 @@ export default function CommentSection() {
                         onAddReply={handleAddReply}
                         userMap={userMap} 
                         highlightedCommentId={highlightedCommentId} 
+                        isClosed={isClosed} // ADDED: Pass prop down
                     />
                 ))}
             </div>

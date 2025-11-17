@@ -2,10 +2,10 @@
 /**
  * get_homepage.php — unified version
  * Supports:
- *   - scope=public | mine
- *   - Optional filters: minPrice, maxPrice, bedrooms, bathrooms, minSqft, maxSqft
- *   - Optional q=... text search (title, addr)
- *   - Session user filtering for "mine"
+ * - scope=public | mine
+ * - Optional filters: minPrice, maxPrice, bedrooms, bathrooms, minSqft, maxSqft
+ * - Optional q=... text search (title, addr)
+ * - Session user filtering for "mine"
  */
 
 ini_set('display_errors', 1);
@@ -72,7 +72,11 @@ if ($scope === 'mine') {
     echo json_encode(['message' => 'Not authenticated for scope=mine']);
     exit;
   }
+  // Show all posts by the creator, including closed ones
   $where[] = "creator = " . intval($user_id);
+} else {
+  // If not 'mine' (public scope), only show listings that are NOT closed
+  $where[] = "closed = 0";
 }
 
 if ($minPrice !== '')  $where[] = "rent >= " . floatval($minPrice);
@@ -90,7 +94,7 @@ if ($q !== '') {
 $where_sql = count($where) ? 'WHERE ' . implode(' AND ', $where) : '';
 
 /* ===== Query ===== */
-$sql = "SELECT post_id, title, rent, bed, bath, addr, image_paths, utils, tags, roommates, creator, sqFT, description
+$sql = "SELECT post_id, title, rent, bed, bath, addr, image_paths, utils, tags, roommates, creator, sqFT, description, closed
         FROM posts
         $where_sql
         ORDER BY post_id DESC";

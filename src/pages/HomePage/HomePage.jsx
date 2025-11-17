@@ -33,7 +33,8 @@ export default function HomePage() {
     customTag: "",
   });
 
-  const API_URL = `${BASE_URL}backend/get_homepage.php`;
+  //TODO: update to use backend/--------!!!!!!!!
+  const API_URL = `${BASE_URL}aaron/get_homepage.php`;
 
   // ---- Fetch listings whenever scope changes ----
   useEffect(() => {
@@ -70,6 +71,8 @@ export default function HomePage() {
                 .filter((t) => t.length > 0),
           address: item.addr,
           pageLink: item.post_id,
+          // *** ADDED: Closed status from the backend
+          closed: item.closed == 1, 
         }));
 
         if (!cancelled) {
@@ -272,7 +275,16 @@ export default function HomePage() {
                     }).catch(()=>{});
                   }}
                 >
-                  <img src={l.img} alt={l.title || "Listing image"} />
+                  <img 
+                    src={l.img} 
+                    alt={l.title || "Listing image"} 
+                    // *** UPDATED: Conditionally apply grayscale class
+                    className={l.closed ? styles.grayscaleClosed : ''}
+                  />
+                  {/* *** ADDED: CLOSED badge overlay if listing is closed */}
+                  {l.closed && (
+                      <div className={styles.closedOverlay}>CLOSED</div>
+                  )}
                 </Link>
               </div>
 

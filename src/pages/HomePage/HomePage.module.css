@@ -160,6 +160,8 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 10px;
+  /* ADDED: Allows positioning of the "CLOSED" badge */
+  position: relative;
 }
 
 .imageWrap img {
@@ -167,6 +169,33 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  /* ADDED: For smooth grayscale transition */
+  transition: filter 0.3s ease, opacity 0.3s ease; 
+}
+
+/* ADDED: Grayscale filter for closed listings */
+.grayscaleClosed {
+  filter: grayscale(100%);
+  opacity: 0.75;
+}
+
+/* ADDED: "CLOSED" badge over the image */
+.closedOverlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(238, 63, 60, 0.85); /* Use var(--brand) with opacity */
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    pointer-events: none; /* Allows clicks to pass through to the link */
+    z-index: 5;
+    white-space: nowrap;
+    text-shadow: 0 0 4px rgba(0,0,0,0.4);
+    border: 1px solid white;
 }
 
 .meta {
