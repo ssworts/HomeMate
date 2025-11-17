@@ -1,458 +1,502 @@
 :root {
-  --brand: #EE3F3C;         /* red header */
-  --ink: #111;              /* text */
-  --muted: #777;            /* secondary text */
-  --bg: #f7f7f7;            /* page bg */
-  --card: #fff;             /* surfaces */
-  --radius: 14px;
+  --brand: #ee3f3c;
+  --ink: #111;
+  --muted: #777;
+  --bg: #f7f7f7;
+  --card: #fff;
+  --radius: 14px;
+  --control-height: 48px;
+  --control-radius: 24px;
+  --control-shadow: 0 2px 6px rgba(0,0,0,0.08);
 }
 
 /* ---------- BASE LAYOUT ---------- */
 .page {
-  background: var(--bg);
-  min-height: 100vh;
-  overflow-x: hidden;
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
-.link:hover {
-  text-decoration: underline;
+/* ---------- HEADER: SEARCH + FILTERS + TOGGLE ---------- */
+.header {
+  max-width: 1100px;
+  margin: 20px auto 12px;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
 }
 
-.iconBtn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  background: transparent;
-  color: #fff;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
+.searchBarWrap {
+  flex: 1;
 }
 
-/* ---------- SEARCH + FILTER + SWITCH ROW ---------- */
-.searchRow {
-  max-width: 1100px;
-  margin: 18px auto 10px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap; /* responsive for mobile */
+.searchBar {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 22px;
+  border-radius: var(--control-radius);
+  border: 1px solid #dadada;
+  background: #f8f8f8;
+  font-size: 16px;
+  outline: none;
+  box-shadow: var(--control-shadow);
 }
 
-.search {
-  flex: 1;
-  height: 44px;
-  border-radius: 24px;
-  border: 1.5px solid #bdbdbd;
-  padding: 0 16px;
-  font-size: 16px;
-  outline: none;
-  background: #fff;
+.searchBar:focus {
+  border-color: var(--brand);
+  background: #fff;
 }
 
-/* ---------- FILTER BUTTON ---------- */
-.filterBtn {
-  height: 44px;
-  padding: 0 20px;
-  background: #EE3F3C;
-  color: #fff;
-  border: none;
-  border-radius: 24px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s ease;
+.topRight {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
 }
 
-.filterBtn:hover {
-  background: #c63f3f;
+/* Filters button */
+.filterButton {
+  height: var(--control-height);
+  padding: 0 26px;
+  border-radius: var(--control-radius);
+  border: none;
+  background: #ee3f3c;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--control-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+  white-space: nowrap;
 }
 
-/* ---------- PUBLIC / MY LISTINGS SWITCH ---------- */
-.switch {
-  display: inline-flex;
-  background: #f0f0f0;
-  border-radius: 24px;
-  overflow: hidden;
-  border: 1px solid #ccc;
-  flex-shrink: 0;
+.filterButton:hover {
+  background: #d63835;
 }
 
-.switchBtn {
-  border: none;
-  padding: 8px 14px;
-  font-weight: 700;
-  color: #333;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.2s ease;
+/* Public / My toggle pills */
+.scopeToggle {
+  height: var(--control-height);
+  background: #f0f0f0;
+  border-radius: var(--control-radius);
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  box-shadow: var(--control-shadow);
+  gap: 4px;
 }
 
-.switchBtn:not(.active):hover {
-    background: rgba(0, 0, 0, 0.05);
+.scopeButton,
+.scopeButtonActive {
+  height: 100%;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: var(--control-radius);
+  border: none;
+  background: transparent;
+  color: #444;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
 }
 
-/* Active (red) state */
-.active,
-.active:hover,
-.active:focus,
-.active:active {
-  background: #EE3F3C;
-  color: #fff;
+.scopeButton:hover {
+  background: #e7e7e7;
 }
 
-/* ---------- TOOLBAR (RIGHT-ALIGNED BUTTONS) ---------- */
-.toolbar {
-  max-width: 1100px;
-  margin: 6px auto 0;
-  padding: 0 16px;
-  display: flex;
-  justify-content: flex-end;
+.scopeButtonActive {
+  background: #ee3f3c;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(238, 63, 60, 0.4);
+  font-weight: 700;
 }
 
-.postLink {
-  background: transparent;
-  border: none;
-  color: var(--ink);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* ---------- LISTINGS GRID ---------- */
+/* ---------- GRID OF LISTINGS ---------- */
 .grid {
-  max-width: 1100px;
-  margin: 10px auto 40px;
-  padding: 0 16px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  max-width: 1100px;
+  margin: 10px auto 40px;
+  padding: 0 16px 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
 }
 
 @media (max-width: 960px) {
-  .grid {
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  }
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
 }
 
-@media (max-width: 640px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
-}
-
+/* Card styling */
 .card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 10px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.2s ease;
+  cursor: pointer;
 }
 
+.card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Top price banner */
 .price {
-  font-weight: 900;
-  font-size: 18px;
-  text-decoration: underline;
-  margin: 4px 2px 8px;
+  font-weight: 900;
+  font-size: 26px;
+  padding: 14px 16px 0;
+  color: #000;
+  letter-spacing: -0.5px;
 }
 
+/* Image wrapper with fixed aspect ratio */
 .imageWrap {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 10px;
-  /* ADDED: Allows positioning of the "CLOSED" badge */
-  position: relative;
+  position: relative;
+  width: 100%;
+  padding-top: 58%;
+  overflow: hidden;
+  border-radius: 10px;
+  /* Allows positioning of the "CLOSED" badge */
+  position: relative;
 }
 
 .imageWrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  /* ADDED: For smooth grayscale transition */
-  transition: filter 0.3s ease, opacity 0.3s ease; 
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* Merged transitions for scale, grayscale, and opacity */
+  transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 /* ADDED: Grayscale filter for closed listings */
 .grayscaleClosed {
-  filter: grayscale(100%);
-  opacity: 0.75;
+  filter: grayscale(100%);
+  opacity: 0.75;
 }
 
 /* ADDED: "CLOSED" badge over the image */
 .closedOverlay {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: rgba(238, 63, 60, 0.85); /* Use var(--brand) with opacity */
-    color: white;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    pointer-events: none; /* Allows clicks to pass through to the link */
-    z-index: 5;
-    white-space: nowrap;
-    text-shadow: 0 0 4px rgba(0,0,0,0.4);
-    border: 1px solid white;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(238, 63, 60, 0.85); /* Use var(--brand) with opacity */
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    pointer-events: none; /* Allows clicks to pass through to the link */
+    z-index: 5;
+    white-space: nowrap;
+    text-shadow: 0 0 4px rgba(0,0,0,0.4);
+    border: 1px solid white;
 }
 
+.card:hover .imageWrap img {
+  transform: scale(1.05);
+}
+
+/* Meta content (title + address + analytics icon) */
 .meta {
-  padding: 8px 2px 2px;
+  padding: 12px 16px 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .title {
-  font-weight: 700;
-  margin-bottom: 2px;
+  font-weight: 700;
+  font-size: 17px;
+  color: #000;
+  line-height: 1.3;
+}
+
+.subtitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
 }
 
 .subtitle {
-  color: var(--muted);
+  font-size: 16px;
+  color: #555;
+  line-height: 1.4;
+  flex: 1;
+  font-weight: 500;
 }
 
-/* ---------- MOBILE RESPONSIVE TWEAKS ---------- */
-@media (max-width: 720px) {
-  .searchRow {
-    flex-wrap: wrap;
-    gap: 8px 10px;
-  }
-
-  .search {
-    flex: 1 1 100%;
-  }
-
-  .filterBtn {
-    flex: 1 1 100%;
-    border-radius: 22px;
-  }
-
-  .switch {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .switchBtn {
-    flex: 1 1 50%;
-    text-align: center;
-    padding: 10px 12px; /* larger tap target */
-  }
-
-  .grid {
-    gap: 14px;
-    margin-top: 6px;
-  }
-}
-
-/* ---------- MOBILE HEADER NAV FIXES ---------- */
-@media (max-width: 600px) {
-  .header {
-    flex-wrap: wrap;
-    padding: 12px 12px;
-    row-gap: 8px;
-  }
-
-  .brand {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
-
-  .nav {
-    flex: 1 1 100%;
-    justify-content: center;
-    gap: 12px;
-  }
-
-  .nav a,
-  .iconBtn {
-    font-size: 14px;
-  }
-}
-
-@media (hover: hover) {
-    .switchBtn:not(.active):hover {
-        background: rgba(0, 0, 0, 0.06);
-    }
-}
-/* Address + analytics icon row */
-.subtitleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 4px;
-}
-
+/* Analytics icon button (for "My Listings") */
 .analyticsBtn {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+  flex-shrink: 0;
 }
 
 .analyticsBtn img {
-  width: 22px;
-  height: 22px;
-  opacity: 0.85;
-  filter: grayscale(30%) brightness(0.9);
-  transition: transform 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
+  width: 20px;
+  height: 20px;
+  display: block;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.analyticsBtn:hover {
+  background: rgba(238, 63, 60, 0.1);
 }
 
 .analyticsBtn:hover img {
-  transform: scale(1.08);
-  opacity: 1;
-  filter: brightness(0) saturate(100%) invert(31%) sepia(78%) saturate(7493%) hue-rotate(353deg) brightness(99%) contrast(102%);
+  opacity: 1;
 }
 
-/* Centered modal overlay */
-/* Overlay stays the same */
+/* ---------- ANALYTICS SHEET (CENTERED POPUP) ---------- */
 .analyticsSheet {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  background: rgba(0,0,0,0.45);
-  display: flex;
-  align-items: center;         /* desktop center */
-  justify-content: center;
-  padding: 16px;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: fadeIn 0.2s ease;
 }
 
-/* Full-height, scrollable sheet with safe-area support */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .sheetContent {
-  position: relative;
-  width: min(860px, 96vw);
-  max-height: calc(100vh - env(safe-area-inset-top) - 24px);
-  margin-top: env(safe-area-inset-top); /* iOS notch */
-  background: #fff;
-  border-radius: 20px;
-  padding: 0;                 /* moved padding into body to allow sticky header */
-  box-shadow: 0 10px 40px rgba(0,0,0,0.18);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  animation: sheetPop 0.16s ease-out;
+  background: #fff;
+  border-radius: 20px;
+  max-width: 900px;
+  width: min(900px, 92%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  padding: 32px 36px;
+  animation: slideUp 0.3s ease;
 }
 
-/* Sticky header so the X never scrolls off-screen */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .sheetHeader {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: #fff;
-  padding: 16px 52px 10px 18px;
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-  box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+  margin-bottom: 28px;
+  gap: 20px;
 }
 
-.sheetTitle {
-  margin: 0;
-  font-size: clamp(18px, 2.6vw, 28px);
-  font-weight: 800;
-  color: #111;
+.sheetTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
 }
 
-/* Close button sits in header top-right, big tap target */
+.sheetListingTitle {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: #111;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.sheetTitleBig {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #666;
+  line-height: 1.3;
+}
+
+.sheetSubInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: #555;
+  flex-wrap: wrap;
+}
+
+.sheetPrice {
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.sheetAddress {
+  color: #666;
+}
+
+.dot {
+  font-weight: 700;
+  color: #ccc;
+}
+
 .closeBtn {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: 50%;
-  background: #f2f2f2;
-  color: #333;
-  font-size: 18px;
-  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f5f5f5;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 20px;
+  color: #666;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
 }
-.closeBtn:active { transform: scale(0.97); }
-.closeBtn:hover { background: #e9e9e9; }
 
-/* Body area inside the sheet */
+.closeBtn:hover {
+  background: #e8e8e8;
+  color: #000;
+}
+
 .sheetBody {
-  padding: 14px;
+  margin-top: 0;
 }
 
-/* Cards stack nicely on mobile */
-.graphContainer {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
+/* Three stats inside analytics sheet */
+.cardGrid3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
 }
 
-@media (min-width: 720px) {
-  .graphContainer {
-    grid-template-columns: repeat(2, 1fr);
-  }
+@media (max-width: 720px) {
+  .sheetContent {
+    padding: 24px 20px;
+  }
+
+  .sheetHeader {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .closeBtn {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .cardGrid3 {
+    grid-template-columns: 1fr;
+  }
 }
 
-.graphBox {
-  background: #fafafa;
-  border-radius: 14px;
-  padding: 12px;
-  box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+/* ---------- MINI STAT CARDS (used in analytics popup) ---------- */
+.miniStat {
+  background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.2s ease;
+  border: 1px solid #f0f0f0;
 }
 
-.statHeader {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 4px 4px 8px;
+.miniStat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.statHeader h4 {
-  margin: 0;
-  font-size: 16px;
-  color: #444;
-  font-weight: 800;
-  letter-spacing: .2px;
+.miniLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.statValue {
-  font-weight: 900;
-  font-size: 18px;
-  color: var(--brand);
+.miniIcon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
-/* Bar aesthetics */
-.barRect { fill: url(#barGrad); cursor: pointer; }
-.barRect:hover { opacity: .92; }
-
-/* Selected month text under each chart */
-.selectionNote {
-  margin: 6px 4px 0;
-  font-size: 13px;
-  color: #555;
+.miniLabel {
+  font-weight: 600;
+  color: #555;
+  font-size: 15px;
 }
 
 /* Tiny drag handle hint (optional) */
 .handle {
-  width: 46px;
-  height: 5px;
-  background: #e6e6e6;
-  border-radius: 999px;
-  margin: 6px auto 2px;
+  width: 46px;
+  height: 5px;
+  background: #e6e6e6;
+  border-radius: 999px;
+  margin: 6px auto 2px;
 }
-/* Sheet layout pieces used already in earlier versions */
-.sheetHeader { position: sticky; top: 0; z-index: 1; background:#fff; padding:16px 52px 10px 18px; border-top-left-radius:20px; border-top-right-radius:20px; box-shadow:0 1px 0 rgba(0,0,0,.06); }
-.sheetBody { padding:14px; }
-.cardGrid3 { display:grid; grid-template-columns:1fr; gap:12px; }
-@media (min-width:720px){ .cardGrid3{ grid-template-columns:repeat(3,1fr); } }
 
-/* Mini stat cards */
-.miniStat{
-  background:#fafafa;
-  border-radius:14px;
-  padding:14px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  box-shadow:0 1px 6px rgba(0,0,0,.06);
+.miniValue {
+  font-weight: 900;
+  font-size: 24px;
+  color: var(--brand);
 }
-.miniLeft{ display:flex; align-items:center; gap:10px; }
-.miniIcon{ width:24px; height:24px; object-fit:contain; }
-.miniLabel{ font-weight:800; color:#444; }
-.miniValue{ font-weight:900; font-size:18px; color:var(--brand); }
+
+/* Mobile responsive adjustments */
+@media (max-width: 640px) {
+  .header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .topRight {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .filterButton {
+    flex: 1;
+  }
+
+  .scopeToggle {
+    flex: 1;
+    width: 100%;
+  }
+
+  .scopeButton,
+  .scopeButtonActive {
+    flex: 1;
+  }
+}
