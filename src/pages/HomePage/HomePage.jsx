@@ -11,6 +11,9 @@ import viewsIcon from "../../assets/views.png";
 import commentsIcon from "../../assets/comments.png";
 import clickIcon from "../../assets/click.png";
 
+
+
+
 export default function HomePage() {
   const [globalLists, setGlobalLists] = useState([]);
   const [displayLists, setDisplayLists] = useState([]);
@@ -167,18 +170,11 @@ export default function HomePage() {
           return false;
       }
 
-      if (!q) return true;
-
-      const haystack = [
-        listing.address?.toLowerCase(),
-        listing.bedrooms?.toString(),
-        listing.bathrooms?.toString(),
-        ...(listing.tags || []),
-      ]
-        .filter(Boolean)
-        .join(" ");
-
-      return haystack.includes(q);
+     if (q) {
+  const addr = listing.address ? listing.address.toLowerCase() : "";
+  if (!addr.startsWith(q)) return false;
+}
+    return true; 
     });
 
     setDisplayLists(results);

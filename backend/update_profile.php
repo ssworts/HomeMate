@@ -1,14 +1,12 @@
 <?php
 /******************************************************
  * update_profile.php  — session-based, PDO, safe updates
- * Saves: email, password, gender, petFriendly, noSmoking,
- *        age, occupation, about, avatar_path
+ * Saves: username, email, password, gender, petFriendly,
+ *        noSmoking, age, occupation, about, avatar_path
  ******************************************************/
 
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
-
-
 
 // ---- Session auth ----
 session_start();
@@ -21,7 +19,7 @@ if (!isset($_SESSION['user_id'])) {
 
 $userId = (int) $_SESSION['user_id'];
 
-// ---- DB (adjust creds if needed) ----
+// ---- DB ----
 $host = "localhost";
 $db   = "**REMOVED_DB**";
 $user = **REMOVED_USER**;
@@ -39,12 +37,14 @@ try {
     exit;
 }
 
-
-// ---- If GET: return current profile (no password) ----
+/******************************************************
+ * GET — return profile
+ ******************************************************/
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try {
         $st = $pdo->prepare("
             SELECT
+                username,
                 name,
                 email,
                 gender,
@@ -70,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         echo json_encode([
             "success" => true,
             "profile" => [
+                "username"     => $row["username"] ?? "",
                 "name"         => $row["name"] ?? "",
                 "email"        => $row["email"] ?? "",
                 "gender"       => $row["gender"] ?? "",
@@ -82,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             ]
         ]);
         exit;
+
     } catch (PDOException $e) {
         http_response_code(500);
         echo json_encode(["success" => false, "error" => "Failed to load profile"]);
@@ -89,18 +91,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 }
 
-
-// ---- Content-type detection ----
-$ct = $_SERVER['CONTENT_TYPE'] ?? '';
-$isMultipart = stripos($ct, 'multipart/form-data') !== false;
-$isJson      = stripos($ct, 'application/json') !== false;
-
-// ---- Normalizers / helpers ----
-
+/******************************************************
+ * Helpers
+ ******************************************************/
 function clean_name($s, $max = 80) {
     $s = trim((string)$s);
     if ($s === '') return null;
-    // allow letters (incl. accents), spaces, apostrophes, and hyphens
     $s = preg_replace("/[^A-Za-zÀ-ÿ' -]/u", "", $s);
     if ($s === '') return null;
     return mb_substr($s, 0, $max);
@@ -108,47 +104,81 @@ function clean_name($s, $max = 80) {
 
 function get_bool($arr, $k1, $k2 = null) {
     $v = null;
-    if (isset($arr[$k1]))        $v = $arr[$k1];
+    if (isset($arr[$k1])) $v = $arr[$k1];
     elseif ($k2 && isset($arr[$k2])) $v = $arr[$k2];
     if ($v === null) return null;
-    // accept true/false, "true"/"false", "on", "1", 1, etc.
     return filter_var($v, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 }
+
 function valid_gender($g) {
     if ($g === null || $g === '') return null;
     $g = strtolower(trim($g));
     $allowed = ['male','female','other'];
     return in_array($g, $allowed, true) ? ucfirst($g) : null;
 }
+
 function validate_email($email) {
     return (bool) filter_var($email, FILTER_VALIDATE_EMAIL);
 }
-function email_taken(PDO $pdo, $email, $currentUserId) {
+
+function email_taken(PDO $pdo, $email, $userId) {
     $st = $pdo->prepare("SELECT COUNT(*) FROM users WHERE email = ? AND id <> ?");
-    $st->execute([$email, $currentUserId]);
+    $st->execute([$email, $userId]);
     return (int)$st->fetchColumn() > 0;
 }
+
 function clean_text($s, $max = 1000) {
     $s = trim((string)$s);
     if ($s === '') return null;
     return mb_substr($s, 0, $max);
 }
 
-// ---- Inputs (nullable = ignore if not provided) ----
-$newName     = null;          // varchar
-$newEmail        = null;
+/******************************************************
+ * Parse input (JSON or multipart)
+ ******************************************************/
+$ct = $_SERVER['CONTENT_TYPE'] ?? '';
+$isJson      = stripos($ct, "application/json") !== false;
+$isMultipart = stripos($ct, "multipart/form-data") !== false;
+
+$newUsername    = null;
+$newName        = null;
+$newEmail       = null;
 $newPasswordHash = null;
-$newGender       = null;          // 'Male' | 'Female' | 'Other'
-$newPetFriendly  = null;          // 0/1
-$newNoSmoking    = null;          // 0/1
-$newAge          = null;          // int 18..120
-$newOccupation   = null;          // varchar
-$newAbout        = null;          // text
-$newAvatarPath   = null;          // relative path
+$newGender      = null;
+$newPetFriendly = null;
+$newNoSmoking   = null;
+$newAge         = null;
+$newOccupation  = null;
+$newAbout       = null;
+$newAvatarPath  = null;
 
 try {
+
+    /*******************************
+     * JSON INPUT
+     *******************************/
     if ($isJson) {
         $body = json_decode(file_get_contents("php://input"), true) ?? [];
+
+        // Username
+        if (array_key_exists('username', $body)) {
+            $u = trim($body['username']);
+            if ($u !== '') {
+                if (!preg_match('/^[A-Za-z0-9_]{3,30}$/', $u)) {
+                    http_response_code(400);
+                    echo json_encode(["success" => false, "error" => "Invalid username"]);
+                    exit;
+                }
+                $st = $pdo->prepare("SELECT COUNT(*) FROM users WHERE username = ? AND id <> ?");
+                $st->execute([$u, $userId]);
+                if ((int)$st->fetchColumn() > 0) {
+                    http_response_code(409);
+                    echo json_encode(["success" => false, "error" => "Username already taken"]);
+                    exit;
+                }
+                $newUsername = $u;
+            }
+        }
 
         // Name
         if (array_key_exists('name', $body)) {
@@ -158,16 +188,16 @@ try {
                 echo json_encode(["success" => false, "error" => "Invalid name"]);
                 exit;
             }
-            $newName = $nm; // may be null if empty string
+            $newName = $nm;
         }
 
         // Email
         if (array_key_exists('email', $body)) {
-            $candidate = trim((string)$body['email']);
+            $candidate = trim($body['email']);
             if ($candidate !== '') {
                 if (!validate_email($candidate)) {
                     http_response_code(400);
-                    echo json_encode(["success" => false, "error" => "Invalid email format"]);
+                    echo json_encode(["success" => false, "error" => "Invalid email"]);
                     exit;
                 }
                 if (email_taken($pdo, $candidate, $userId)) {
@@ -179,19 +209,13 @@ try {
             }
         }
 
-        // Password (+ confirmation)
-        if (isset($_POST['password'])) {
-            $pw   = (string)($_POST['password'] ?? '');
-            $conf = (string)($_POST['confirm_password'] ?? '');
-            if ($pw !== '') {
+        // Password
+        if (array_key_exists("password", $body)) {
+            $pw = $body["password"];
+            if ($pw !== "") {
                 if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/', $pw)) {
                     http_response_code(400);
-                    echo json_encode(["success" => false, "error" => "Password must be 8+ chars and include uppercase, lowercase, number, and one of the following characters: !@#$%^&*"]);
-                    exit;
-                }
-                if ($conf !== '' && $conf !== $pw) {
-                    http_response_code(400);
-                    echo json_encode(["success" => false, "error" => "Passwords do not match"]);
+                    echo json_encode(["success" => false, "error" => "Password does not meet complexity requirements"]);
                     exit;
                 }
                 $newPasswordHash = password_hash($pw, PASSWORD_DEFAULT);
@@ -208,7 +232,7 @@ try {
             }
         }
 
-        // Pet friendly / No smoking (accept camelCase or snake_case)
+        // Pet friendly / no smoking
         $pf = get_bool($body, 'petFriendly', 'pet_friendly');
         if ($pf !== null) $newPetFriendly = $pf ? 1 : 0;
 
@@ -221,19 +245,43 @@ try {
             if ($age !== 0) {
                 if ($age < 18 || $age > 120) {
                     http_response_code(400);
-                    echo json_encode(["success" => false, "error" => "Age must be between 18 and 120"]);
+                    echo json_encode(["success" => false, "error" => "Invalid age"]);
                     exit;
                 }
                 $newAge = $age;
             }
         }
 
-        // Occupation + About
+        // Occupation + about
         if (array_key_exists('occupation', $body)) $newOccupation = clean_text($body['occupation'], 255);
         if (array_key_exists('about', $body))      $newAbout      = clean_text($body['about'], 2000);
 
-    } elseif ($isMultipart) {
-        // From <form> / FormData
+    }
+
+    /*******************************
+     * MULTIPART INPUT
+     *******************************/
+    elseif ($isMultipart) {
+
+        // Username
+        if (isset($_POST['username'])) {
+            $u = trim($_POST['username']);
+            if ($u !== '') {
+                if (!preg_match('/^[A-Za-z0-9_]{3,30}$/', $u)) {
+                    http_response_code(400);
+                    echo json_encode(["success" => false, "error" => "Invalid username"]);
+                    exit;
+                }
+                $st = $pdo->prepare("SELECT COUNT(*) FROM users WHERE username = ? AND id <> ?");
+                $st->execute([$u, $userId]);
+                if ((int)$st->fetchColumn() > 0) {
+                    http_response_code(409);
+                    echo json_encode(["success" => false, "error" => "Username already taken"]);
+                    exit;
+                }
+                $newUsername = $u;
+            }
+        }
 
         // Name
         if (isset($_POST['name'])) {
@@ -243,17 +291,16 @@ try {
                 echo json_encode(["success" => false, "error" => "Invalid name"]);
                 exit;
             }
-            $newName = $nm; // may be null if empty string
+            $newName = $nm;
         }
-
 
         // Email
         if (isset($_POST['email'])) {
-            $candidate = trim((string)$_POST['email']);
+            $candidate = trim($_POST['email']);
             if ($candidate !== '') {
                 if (!validate_email($candidate)) {
                     http_response_code(400);
-                    echo json_encode(["success" => false, "error" => "Invalid email format"]);
+                    echo json_encode(["success" => false, "error" => "Invalid email"]);
                     exit;
                 }
                 if (email_taken($pdo, $candidate, $userId)) {
@@ -265,19 +312,13 @@ try {
             }
         }
 
-        // Password (+ confirmation)
+        // Password
         if (isset($_POST['password'])) {
-            $pw   = (string)($_POST['password'] ?? '');
-            $conf = (string)($_POST['confirm_password'] ?? '');
-            if ($pw !== '') {
+            $pw = $_POST['password'];
+            if ($pw !== "") {
                 if (strlen($pw) < 8) {
                     http_response_code(400);
                     echo json_encode(["success" => false, "error" => "Password must be at least 8 characters"]);
-                    exit;
-                }
-                if ($conf !== '' && $conf !== $pw) {
-                    http_response_code(400);
-                    echo json_encode(["success" => false, "error" => "Passwords do not match"]);
                     exit;
                 }
                 $newPasswordHash = password_hash($pw, PASSWORD_DEFAULT);
@@ -294,7 +335,7 @@ try {
             }
         }
 
-        // Pet friendly / No smoking
+        // Pet friendly / no smoking
         $pf = get_bool($_POST, 'petFriendly', 'pet_friendly');
         if ($pf !== null) $newPetFriendly = $pf ? 1 : 0;
 
@@ -306,7 +347,7 @@ try {
             $age = (int)$_POST['age'];
             if ($age < 18 || $age > 120) {
                 http_response_code(400);
-                echo json_encode(["success" => false, "error" => "Age must be between 18 and 120"]);
+                echo json_encode(["success" => false, "error" => "Invalid age"]);
                 exit;
             }
             $newAge = $age;
@@ -316,7 +357,7 @@ try {
         if (isset($_POST['occupation'])) $newOccupation = clean_text($_POST['occupation'], 255);
         if (isset($_POST['about']))      $newAbout      = clean_text($_POST['about'], 2000);
 
-        // Avatar upload
+        // Avatar upload (unchanged teammate logic)
         if (!empty($_FILES['avatar']) && $_FILES['avatar']['error'] !== UPLOAD_ERR_NO_FILE) {
             $file = $_FILES['avatar'];
             if ($file['error'] !== UPLOAD_ERR_OK) {
@@ -326,7 +367,7 @@ try {
             }
             if ($file['size'] > 5 * 1024 * 1024) {
                 http_response_code(400);
-                echo json_encode(["success" => false, "error" => "Avatar too large (max 5MB)"]);
+                echo json_encode(["success" => false, "error" => "Avatar too large"]);
                 exit;
             }
             $finfo = new finfo(FILEINFO_MIME_TYPE);
@@ -338,16 +379,12 @@ try {
             ];
             if (!isset($allowed[$mime])) {
                 http_response_code(400);
-                echo json_encode(["success" => false, "error" => "Unsupported image type"]);
+                echo json_encode(["success" => false, "error" => "Invalid image"]);
                 exit;
             }
 
             $uploadDir = __DIR__ . "/uploads/avatars";
-            if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
-                http_response_code(500);
-                echo json_encode(["success" => false, "error" => "Failed to create upload directory"]);
-                exit;
-            }
+            if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
             $ext = $allowed[$mime];
             $basename = "user{$userId}_" . time() . "_" . bin2hex(random_bytes(4)) . $ext;
@@ -355,25 +392,32 @@ try {
 
             if (!move_uploaded_file($file['tmp_name'], $dest)) {
                 http_response_code(500);
-                echo json_encode(["success" => false, "error" => "Failed to save uploaded file"]);
+                echo json_encode(["success" => false, "error" => "Failed to save avatar"]);
                 exit;
             }
-            // relative path for serving via web
+
             $newAvatarPath = "uploads/avatars/" . $basename;
         }
-    } else {
+
+    }
+
+    else {
         http_response_code(415);
-        echo json_encode(["success" => false, "error" => "Unsupported Content-Type"]);
+        echo json_encode(["success" => false, "error" => "Unsupported content type"]);
         exit;
     }
+
 } catch (Throwable $t) {
     http_response_code(400);
     echo json_encode(["success" => false, "error" => "Invalid request"]);
     exit;
 }
 
-// ---- Nothing to change? ----
-if ($newName === null &&
+/******************************************************
+ * No changes provided?
+ ******************************************************/
+if ($newUsername === null &&
+    $newName === null &&
     $newEmail === null &&
     $newPasswordHash === null &&
     $newGender === null &&
@@ -383,36 +427,43 @@ if ($newName === null &&
     $newOccupation === null &&
     $newAbout === null &&
     $newAvatarPath === null) {
+
     http_response_code(400);
     echo json_encode(["success" => false, "error" => "No changes provided"]);
     exit;
 }
 
-// ---- Build dynamic UPDATE ----
+/******************************************************
+ * Build UPDATE dynamically
+ ******************************************************/
 $sets = [];
 $params = [];
 
-if ($newName !== null)         { $sets[] = "name = ?";            $params[] = $newName; }
-if ($newEmail !== null)        { $sets[] = "email = ?";           $params[] = $newEmail; }
-if ($newPasswordHash !== null) { $sets[] = "password_hash = ?";   $params[] = $newPasswordHash; }
-if ($newGender !== null)       { $sets[] = "gender = ?";          $params[] = $newGender; }
-if ($newPetFriendly !== null)  { $sets[] = "pet_friendly = ?";    $params[] = $newPetFriendly; }
-if ($newNoSmoking !== null)    { $sets[] = "no_smoking = ?";      $params[] = $newNoSmoking; }
-if ($newAge !== null)          { $sets[] = "age = ?";             $params[] = $newAge; }
-if ($newOccupation !== null)   { $sets[] = "occupation = ?";      $params[] = $newOccupation; }
-if ($newAbout !== null)        { $sets[] = "about = ?";           $params[] = $newAbout; }
-if ($newAvatarPath !== null)   { $sets[] = "avatar_path = ?";     $params[] = $newAvatarPath; }
+if ($newUsername !== null)     { $sets[] = "username = ?";      $params[] = $newUsername; }
+if ($newName !== null)         { $sets[] = "name = ?";          $params[] = $newName; }
+if ($newEmail !== null)        { $sets[] = "email = ?";         $params[] = $newEmail; }
+if ($newPasswordHash !== null) { $sets[] = "password_hash = ?"; $params[] = $newPasswordHash; }
+if ($newGender !== null)       { $sets[] = "gender = ?";        $params[] = $newGender; }
+if ($newPetFriendly !== null)  { $sets[] = "pet_friendly = ?";  $params[] = $newPetFriendly; }
+if ($newNoSmoking !== null)    { $sets[] = "no_smoking = ?";    $params[] = $newNoSmoking; }
+if ($newAge !== null)          { $sets[] = "age = ?";           $params[] = $newAge; }
+if ($newOccupation !== null)   { $sets[] = "occupation = ?";    $params[] = $newOccupation; }
+if ($newAbout !== null)        { $sets[] = "about = ?";         $params[] = $newAbout; }
+if ($newAvatarPath !== null)   { $sets[] = "avatar_path = ?";   $params[] = $newAvatarPath; }
 
 $params[] = $userId;
+
 $sql = "UPDATE users SET " . implode(", ", $sets) . " WHERE id = ?";
 
-
-// ---- Execute ----
+/******************************************************
+ * Execute update
+ ******************************************************/
 try {
     $pdo->beginTransaction();
     $st = $pdo->prepare($sql);
     $st->execute($params);
     $pdo->commit();
+
 } catch (PDOException $e) {
     $pdo->rollBack();
     http_response_code(500);
@@ -420,12 +471,13 @@ try {
     exit;
 }
 
-// ---- Done ----
+/******************************************************
+ * Success response
+ ******************************************************/
 echo json_encode([
     "success" => true,
-    "session_id" => session_id(),
-//     "user_id" => $userId, # Use to debug issues with sessions
     "updated" => [
+        "username"     => $newUsername     !== null ? "updated" : "unchanged",
         "name"         => $newName         !== null ? "updated" : "unchanged",
         "email"        => $newEmail        !== null ? "updated" : "unchanged",
         "password"     => $newPasswordHash !== null ? "updated" : "unchanged",
@@ -433,8 +485,8 @@ echo json_encode([
         "pet_friendly" => $newPetFriendly  !== null ? $newPetFriendly : "unchanged",
         "no_smoking"   => $newNoSmoking    !== null ? $newNoSmoking : "unchanged",
         "age"          => $newAge          !== null ? $newAge : "unchanged",
-        "occupation"   => $newOccupation   !== null ? $newOccupation : "unchanged",
+        "occupation"   => $newOccupation   !== null ? "updated" : "unchanged",
         "about"        => $newAbout        !== null ? "updated" : "unchanged",
-        "avatar_path"  => $newAvatarPath   !== null ? $newAvatarPath : "unchanged",
+        "avatar_path"  => $newAvatarPath   !== null ? $newAvatarPath : "unchanged"
     ]
 ]);

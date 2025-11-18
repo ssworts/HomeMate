@@ -9,9 +9,18 @@ export default function RoommateSelector({ value = [], onChange }) {
     const [open, setOpen] = useState(false);
     const abortRef = useRef(null);
 
+    // 🔥 MERGED: username-based search that requires "@"
     useEffect(() => {
         const q = query.trim();
-        if (q.length < 1) {
+
+        // Must start with "@"
+        if (!q.startsWith("@")) {
+            setSuggestions([]);
+            return;
+        }
+
+        const usernamePart = q.substring(1);
+        if (usernamePart.length < 1) {
             setSuggestions([]);
             return;
         }
@@ -27,6 +36,8 @@ export default function RoommateSelector({ value = [], onChange }) {
                     { signal: controller.signal }
                 );
                 const data = await res.json();
+
+                // Data from backend returns: { id, username }
                 setSuggestions(Array.isArray(data) ? data : []);
                 setOpen(true);
             } catch {}
@@ -38,10 +49,19 @@ export default function RoommateSelector({ value = [], onChange }) {
         };
     }, [query]);
 
+    // 🔥 Add roommate with username
     const addRoommate = (user) => {
         if (!user) return;
+
+        // Prevent duplicates
         if (value.some((r) => r.id === user.id)) return;
-        onChange([...value, user]);
+
+        // Add username + id (replacing teammates' name system)
+        onChange([
+            ...value,
+            { id: user.id, username: user.username },
+        ]);
+
         setQuery("");
         setOpen(false);
     };
@@ -50,39 +70,48 @@ export default function RoommateSelector({ value = [], onChange }) {
         onChange(value.filter((r) => r.id !== id));
     };
 
-    const serialized = value.map((r) => `${r.name}|${r.id}`).join(", ");
+    // 🔥 Backend expects "username|id"
+    const serialized = value
+        .map((r) => `${r.username}|${r.id}`)
+        .join(", ");
 
     return (
         <div className={styles.wrapper}>
             <label className={styles.label}>Current Roommates</label>
+
             <div className={styles.inputBox}>
+                {/* Chips */}
                 {value.map((r) => (
                     <span key={r.id} className={styles.chip}>
-            {r.name} (id: {r.id})
-            <button type="button" onClick={() => removeRoommate(r.id)}>×</button>
-          </span>
+                        @{r.username}
+                        <button type="button" onClick={() => removeRoommate(r.id)}>
+                            ×
+                        </button>
+                    </span>
                 ))}
+
                 <input
                     type="text"
                     value={query}
-                    placeholder="Type a name…"
+                    placeholder="Type @username…"
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => setOpen(suggestions.length > 0)}
                     onBlur={() => setTimeout(() => setOpen(false), 100)}
                 />
             </div>
 
+            {/* Dropdown */}
             {open && suggestions.length > 0 && (
                 <ul className={styles.dropdown}>
                     {suggestions.map((u) => (
                         <li key={u.id} onMouseDown={() => addRoommate(u)}>
-                            {u.name} (id: {u.id})
+                            @{u.username}
                         </li>
                     ))}
                 </ul>
             )}
 
-            {/* Hidden value for submission */}
+            {/* hidden input for backend */}
             <input type="hidden" name="roommates" value={serialized} />
         </div>
     );

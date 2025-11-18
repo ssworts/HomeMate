@@ -1,4 +1,7 @@
 <?php
+// START SESSION to access $_SESSION['user_id']
+session_start();
+
 // --- Database credentials ---
 $host = "localhost";
 $db   = "**REMOVED_DB**";
@@ -26,9 +29,16 @@ if (!isset($_GET['id'])) {
 
 $post_id = (int) $_GET['id'];
 
-// --- Fetch post with creator's name included ---
+// Get the current user ID from the session, if set
+$current_user_id = $_SESSION['user_id'] ?? null;
+
+// --- Fetch post with creator info ---
 $stmt = $pdo->prepare("
-    SELECT p.*, u.name AS creator_name, u.avatar_path AS creator_avatar
+    SELECT 
+        p.*, 
+        u.name AS creator_name, 
+        u.username AS creator_username,
+        u.avatar_path AS creator_avatar
     FROM posts p
     JOIN users u ON u.id = p.creator
     WHERE p.post_id = ?
@@ -42,8 +52,20 @@ if (!$postRow) {
     echo json_encode(["error" => "Post not found"]);
     exit;
 }
+$is_closed = $postRow['closed'] == 1;
+$is_creator = $current_user_id && ($current_user_id == $postRow['creator']);
 
-// --- Decode list-type columns for convenience (optional) ---
+if ($is_closed && !$is_creator) {
+    http_response_code(404);
+    echo json_encode(["error" => "Listing is closed and you are not the creator."]);
+    exit;
+}
+// ==========================================================
+
+// Add viewer's id to response
+$postRow['viewer_session_id'] = $current_user_id;
+
+// --- Decode list-type columns ---
 if (!empty($postRow['image_paths'])) {
     $postRow['image_paths'] = explode(',', $postRow['image_paths']);
 }
