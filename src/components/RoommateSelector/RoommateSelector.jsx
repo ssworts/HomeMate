@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { BASE_URL } from "../../App";
 import styles from "./RoommateSelector.module.css";
 
-export default function RoommateSelector({ value = [], onChange }) {
+export default function RoommateSelector({ value = [], onChange }) {    
     const [query, setQuery] = useState("");
     const [suggestions, setSuggestions] = useState([]);
     const [open, setOpen] = useState(false);

@@ -1,4 +1,7 @@
 <?php
+//Use this to be able to read session variables, cookies etc)
+session_start();
+
 // --- Database credentials ---
 $host = "localhost";
 $db   = "**REMOVED_DB**";
@@ -202,7 +205,7 @@ foreach ($allowed_fields as $field) {
         $update_fields[] = "$field = :$field";
 
         //add value to params arr for query
-        $params[":$field"] = $_POST[$value];
+        $params[":$field"] = $value;
     }
 }
 

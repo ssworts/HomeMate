@@ -20,9 +20,19 @@ import placeholder from "../../assets/placeholder_img.png";
 import { BASE_URL } from "../../App";
 import CommentSection from "../../components/CommentSection/CommentSection";
 import MapViewListing from "../../components/MapViewListing/MapViewListing";
+import EditListingButton from "../../components/EditListingButton/EditListingButton";
 
 export default function HouseListingGeneric() {
-    const { id } = useParams();
+    const { id } = useParams(); //takes out from dynamic route
+
+    //tiny fetch - get current user id
+    const [userId, setUserId] = useState(null);
+    useEffect(() => {
+        fetch(`${BASE_URL}backend/whoami.php`)
+            .then(res => res.json())
+            .then(data => setUserId(data.user_id));
+    }, []);
+  
     const navigate = useNavigate();
 
     const [listing, setListing] = useState(null);
@@ -84,6 +94,13 @@ export default function HouseListingGeneric() {
         }
     };
 
+    //for swiper mounting
+    const [ready, setReady] = useState(false);
+
+    useEffect(() => {
+        setReady(true);
+    }, []);
+  
     // -------- CLOSE / REOPEN LISTING (teammate feature) --------
     const handleUpdateListingStatus = async (newStatus) => {
         setShowClosePopup(false);
@@ -244,9 +261,15 @@ export default function HouseListingGeneric() {
 
                     {/* DESKTOP IMAGES */}
                     <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
-                        <div className={styles.carouselWrap}>
-                            {fullImageURLs.length > 1 ? (
+                    <div className={styles.imgPlusEdit}>
+                    <div className={styles.carouselWrap}>
+                            {(fullImageURLs.length > 1 && ready) ? (
                                 <Swiper
+                                    onInit={(swiper) => swiper.update()} //recalc on update
+                                    onResize={(swiper) => swiper.update()}
+                                    observer={true}
+                                    observeParents={true}
+                                    observeSlideChildren={true}
                                     modules={[Navigation, Keyboard, A11y]}
                                     slidesPerView={1}
                                     loop={true}
@@ -262,19 +285,26 @@ export default function HouseListingGeneric() {
                                                 alt={`Listing image ${i + 1}`}
                                                 className={styles.hero}
                                                 onError={(e) => (e.currentTarget.src = placeholder)}
+                                                style={{height: "100%"}}
                                             />
                                         </SwiperSlide>
                                     ))}
                                 </Swiper>
+                            ) : fullImageURLs.length === 1 ? (
+                                <div className={styles.singleImageWrap}>
+                                    <img
+                                        src={fullImageURLs[0]}
+                                        alt="Listing image"
+                                        className={styles.hero}
+                                        onError={(e) => (e.currentTarget.src = placeholder)}
+                                        style={{height: "100%"}}
+                                    />
+                                </div>
                             ) : (
-                                <img
-                                    src={fullImageURLs[0] || placeholder}
-                                    className={styles.hero}
-                                    alt="Listing"
-                                />
+                                <img className={styles.hero} src={placeholder} alt="No images available" style={{height: "100%"}}/>
                             )}
-                        </div>
-
+                        </div>  
+                    </div>
                         <MapViewListing address={listing.addr} />
                     </div>
 
@@ -403,11 +433,10 @@ export default function HouseListingGeneric() {
                                     )
                                 )}
                             </div>
-                        )}
-                    </div>
+                        ) : null}
+                    
 
-                    {/* BOTTOM */}
-                    <div className={styles.bottomSections}>
+                    {/* Landlord rating & comments */}
                         {(LLrating || LLcomments) && (
                             <div className={`${styles.section} ${styles.ratingSection}`}>
                                 {LLrating && (
@@ -435,7 +464,13 @@ export default function HouseListingGeneric() {
                             <CommentSection isClosed={closed} />
                         </div>
                     </div>
+                    
                 </section>
+                {/* edit listing button (outside card) - render conditionally only if own post */}
+                        {userId == creator && (
+                        <div className={styles.editButton}>
+                            <EditListingButton postId={post_id}/>
+                        </div>)}
             </main>
 
             {/* POPUPS FROM TEAMMATES CODE */}
