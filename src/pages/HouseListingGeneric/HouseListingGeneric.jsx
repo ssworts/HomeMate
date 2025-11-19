@@ -393,7 +393,7 @@ export default function HouseListingGeneric() {
         reviews = [
             {
                 id: 1,
-                author_name: creator_name ? `@${creator_name}` : `@User${creator}`,
+                author_name: creator_name || `User${creator}`,
                 location: "",           // optional – can be filled by backend later
                 created_at: "Recently", // placeholder text
                 stay_summary: "",       // e.g. "Lived here for one semester"
@@ -728,7 +728,7 @@ export default function HouseListingGeneric() {
                                                     />
                                                     <div className={styles.reviewMeta}>
                                                         <div className={styles.reviewName}>
-                                                            {rev.author_name || "Resident"}
+                                                            {(rev.author_name || "Resident").replace(/^@/, "")}
                                                         </div>
                                                         <div className={styles.reviewSubline}>
                                                             {rev.location && (

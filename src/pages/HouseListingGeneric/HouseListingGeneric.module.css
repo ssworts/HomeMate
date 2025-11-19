@@ -816,18 +816,21 @@
 
 .showMoreBtn {
     margin-top: 16px;
-    padding: 8px 14px;
+    padding: 8px 18px;
     border-radius: 999px;
-    border: 1px solid #d3d3d3;
-    background: #fff;
+    background: #ee3f3c;        /* website red */
+    color: #fff;
+    border: none;
     cursor: pointer;
     font-size: 14px;
     font-weight: 600;
+    transition: background 0.2s ease;
 }
 
 .showMoreBtn:hover {
-    border-color: #b4b4b4;
+    background: #d3322f;       /* darker hover red */
 }
+
 
 @media (max-width: 900px) {
     .ratingRow {
