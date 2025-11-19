@@ -94,7 +94,7 @@ export default function HouseListingGeneric() {
             setError(null);
 
             try {
-                const response = await fetch(`${BASE_URL}/backend/view_listing.php?id=${id}`, {
+                const response = await fetch(`${BASE_URL}backend/view_listing.php?id=${id}`, {
                     credentials: "include",
                 });
 
@@ -210,7 +210,7 @@ export default function HouseListingGeneric() {
 
     // Avatar path
     const avatarUrl = rawAvatar
-        ? (rawAvatar.startsWith("http") ? rawAvatar : `${BASE_URL}/backend/${rawAvatar}`)
+        ? (rawAvatar.startsWith("http") ? rawAvatar : `${BASE_URL}backend/${rawAvatar}`)
         : null;
 
     const allUtilities = [
@@ -405,7 +405,7 @@ export default function HouseListingGeneric() {
     }
 
     const totalReviews = reviews.length;
-    const MAX_INITIAL_REVIEWS = 2;
+    const MAX_INITIAL_REVIEWS = 3;
     const visibleReviews = showAllReviews ? reviews : reviews.slice(0, MAX_INITIAL_REVIEWS);
 
     const handleFormStarClick = (categoryKey, value) => {
