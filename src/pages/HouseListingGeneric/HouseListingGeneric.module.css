@@ -464,7 +464,6 @@
     font-weight: bold;
 }
 
-/* NEW: Styles for the Confirmation Popup/Modal */
 .popupOverlay {
     position: fixed;
     top: 0;
@@ -475,7 +474,26 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    z-index: 1000; /* Ensure it's on top of everything */
+    z-index: 1000;
+    /* 🔽 add these */
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.popupOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    /* 🔽 add these */
+    overflow-y: auto;
+    padding: 16px;
 }
 
 .popupContent {
@@ -886,6 +904,9 @@
     max-width: 620px;
     width: 95%;
     text-align: left;
+    /* 🔽 add these */
+    max-height: 90vh;
+    overflow-y: auto;
 }
 
 .reviewFormIntro {
@@ -1018,7 +1039,20 @@
 }
 
 .formError {
-    margin-top: 8px;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 10px 12px;
     font-size: 13px;
-    color: #d93025;
+    text-align: center;
+    margin: 12px 0;
+}
+
+@media (max-width: 600px) {
+    .reviewForm {
+        width: 100%;
+        max-height: 100vh;
+        padding: 20px 14px;
+    }
 }
