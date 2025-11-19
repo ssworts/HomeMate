@@ -1,8 +1,12 @@
 <?php
 /******************************************************
- * search_users.php — lightweight user search for autocomplete
+ * search_users.php — supports both name search (teammate)
+ * and @username search (your feature)
+ *
  * GET: ?q=<query>
- * Returns: [{ id, name }, ...]  (max 10)
+ *
+ * If q starts with '@' → username autocomplete
+ * Else → name autocomplete (legacy behavior)
  ******************************************************/
 
 ini_set('display_errors', 1);
@@ -17,13 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 $q = isset($_GET['q']) ? trim($_GET['q']) : '';
-// Frontend can be set to fetch at 1 or 2 chars; allow 1+ safely here
-if ($q === '' || strlen($q) < 1) {
+if ($q === '') {
     echo json_encode([]);
     exit;
 }
 
-// --- Same DB style as display_profile.php ---
+// --- DB creds (same as teammate’s endpoints) ---
 $host = "localhost";
 $db   = "**REMOVED_DB**";
 $user = **REMOVED_USER**;
@@ -36,8 +39,34 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
 
-    // Your users table has `id` and `name` (per display_profile.php)
-    // Use LIKE with wildcard, limit to 10 for snappy UX
+    /******************************************************
+     * YOUR FEATURE — @username autocomplete
+     ******************************************************/
+    if ($q[0] === '@') {
+        $usernamePart = substr($q, 1);
+
+        if (strlen($usernamePart) < 1) {
+            echo json_encode([]);
+            exit;
+        }
+
+        $stmt = $pdo->prepare("
+            SELECT id, username
+            FROM users
+            WHERE username LIKE :q
+            ORDER BY username ASC
+            LIMIT 10
+        ");
+        $stmt->execute([':q' => "$usernamePart%"]);
+        $rows = $stmt->fetchAll();
+        echo json_encode($rows ?: []);
+        exit;
+    }
+
+    /******************************************************
+     * TEAMMATE FEATURE — name autocomplete
+     ******************************************************/
+    // Minimum 1+ chars already validated above
     $stmt = $pdo->prepare("
         SELECT id, name
         FROM users
@@ -48,12 +77,10 @@ try {
     $stmt->execute([':q' => "%$q%"]);
     $rows = $stmt->fetchAll();
 
-    // Frontend expects a bare array of objects
     echo json_encode($rows ?: []);
     exit;
 
 } catch (Throwable $e) {
-    // On dev, you’ll see the warning above because display_errors=1
     http_response_code(500);
     echo json_encode(["error" => "search_failed"]);
     exit;

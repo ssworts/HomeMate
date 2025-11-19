@@ -36,10 +36,13 @@ $post_id = (int) $_GET['id'];
 // Get the current user ID from the session, if set
 $current_user_id = $_SESSION['user_id'] ?? null;
 
-// --- Fetch post with creator's name included ---
-// p.* includes the 'closed' column and 'creator' column
+// --- Fetch post with creator info ---
 $stmt = $pdo->prepare("
-    SELECT p.*, u.name AS creator_name, u.avatar_path AS creator_avatar
+    SELECT 
+        p.*, 
+        u.name AS creator_name, 
+        u.username AS creator_username,
+        u.avatar_path AS creator_avatar
     FROM posts p
     JOIN users u ON u.id = p.creator
     WHERE p.post_id = ?
@@ -67,11 +70,10 @@ if ($is_closed && !$is_creator) {
 }
 // ==========================================================
 
-
-// --- Add current user info to the response ---
+// Add viewer's id to response
 $postRow['viewer_session_id'] = $current_user_id;
 
-// --- Decode list-type columns for convenience (optional) ---
+// --- Decode list-type columns ---
 if (!empty($postRow['image_paths'])) {
     $postRow['image_paths'] = explode(',', $postRow['image_paths']);
 }
@@ -168,3 +170,4 @@ try {
 
 header('Content-Type: application/json');
 echo json_encode($postRow);
+?>

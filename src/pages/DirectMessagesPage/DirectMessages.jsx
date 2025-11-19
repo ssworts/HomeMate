@@ -35,7 +35,6 @@ function useDedupe() {
 }
 
 export default function DirectMessagePage() {
-    // ✅ Support both /messages/:threadId and /messages/new/:userId
     const { threadId, userId } = useParams();
     const isNew = !threadId && !!userId;
 
@@ -60,37 +59,41 @@ export default function DirectMessagePage() {
         flashTimerRef.current = setTimeout(() => setFlash({ type: "", text: "" }), ms);
     }
 
-    // Clean up any flash timer on unmount
     useEffect(() => {
         return () => {
             if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
         };
     }, []);
 
-    // ✅ Load either an existing conversation OR just the other user's profile in "new" mode
+    // -------------------------------------------------------
+    //                LOAD CONVERSATION
+    // -------------------------------------------------------
     const loadConversation = async () => {
         if (isNew) {
-            // "new DM" mode – no conversation yet.
+            // New DM mode → get profile of other user
             const res = await fetch(
-                `${BASE_URL}/backend/display_profile.php?user_id=${encodeURIComponent(
-                    userId
-                )}`
+                `${BASE_URL}/backend/display_profile.php?user_id=${encodeURIComponent(userId)}`
             );
             const data = await res.json();
+
             if (!res.ok || !data.success || !data.profile) {
                 throw new Error(data.error || "Failed to load user.");
             }
+
             setOtherUser({
                 id: data.profile.user_id,
-                name: data.profile.name,
+                // support BOTH teammate code and your username system
+                name: data.profile.name ?? null,
+                username: data.profile.username ?? null,
                 avatar_path: data.profile.avatar_path,
             });
+
             setMessages([]);
             seed([]);
             return;
         }
 
-        // Existing conversation mode – what you already had
+        // Existing conversation mode
         const res = await fetch(
             `${BASE_URL}/backend/messages/get_conversation.php?conversation_id=${encodeURIComponent(
                 threadId
@@ -98,13 +101,22 @@ export default function DirectMessagePage() {
             { credentials: "include" }
         );
         const data = await res.json();
+
         if (!res.ok || data.error)
             throw new Error(data.error || "Failed to load conversation.");
-        setOtherUser(data.other_user);
+
+        // Merge teammate + your username
+        setOtherUser({
+            id: data.other_user.id,
+            name: data.other_user.name ?? null,
+            username: data.other_user.username ?? null,
+            avatar_path: data.other_user.avatar_path,
+        });
+
         setMessages(data.messages || []);
         seed(data.messages || []);
 
-        // notify backend that this conversation was opened
+        // Mark messages read
         fetch(`${BASE_URL}/backend/messages/mark_read.php`, {
             method: "POST",
             credentials: "include",
@@ -127,16 +139,14 @@ export default function DirectMessagePage() {
         return () => {
             alive = false;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [threadId, userId]);
 
     useLayoutEffect(scrollToBottom, [messages]);
 
-    /**
-     * Visibility-aware polling
-     */
+    // -------------------------------------------------------
+    //                    POLLING
+    // -------------------------------------------------------
     useEffect(() => {
-        // ✅ No polling when there is no conversation yet
         if (!threadId) return;
 
         let alive = true;
@@ -146,14 +156,10 @@ export default function DirectMessagePage() {
         let visible = document.visibilityState === "visible";
 
         const clearPending = () => {
-            if (timerId) {
-                clearTimeout(timerId);
-                timerId = null;
-            }
-            if (controller) {
-                controller.abort();
-                controller = null;
-            }
+            if (timerId) clearTimeout(timerId);
+            timerId = null;
+            if (controller) controller.abort();
+            controller = null;
             running = false;
         };
 
@@ -165,6 +171,7 @@ export default function DirectMessagePage() {
         const pollOnce = async () => {
             if (!alive || running || !visible) return;
             running = true;
+
             controller = new AbortController();
             try {
                 const url =
@@ -181,9 +188,8 @@ export default function DirectMessagePage() {
                 if (res.ok && !data.error && Array.isArray(data.messages)) {
                     mergeById(setMessages, data.messages);
                 }
-            } catch {
-                // ignore; likely aborted due to hide/navigation
-            } finally {
+            } catch {}
+            finally {
                 running = false;
                 controller = null;
                 if (alive && visible) schedule(700);
@@ -194,19 +200,16 @@ export default function DirectMessagePage() {
             const nowVisible = document.visibilityState === "visible";
             if (nowVisible === visible) return;
             visible = nowVisible;
-            if (!visible) {
-                clearPending();
-            } else {
+            if (!visible) clearPending();
+            else {
                 clearPending();
                 pollOnce();
             }
         };
 
-        if (visible) {
-            pollOnce();
-        }
-
+        if (visible) pollOnce();
         document.addEventListener("visibilitychange", onVisibility);
+
         const stopAll = () => {
             visible = false;
             clearPending();
@@ -216,6 +219,7 @@ export default function DirectMessagePage() {
             clearPending();
             pollOnce();
         };
+
         window.addEventListener("pagehide", stopAll);
         window.addEventListener("pageshow", resumeAll);
 
@@ -226,28 +230,23 @@ export default function DirectMessagePage() {
             window.removeEventListener("pagehide", stopAll);
             window.removeEventListener("pageshow", resumeAll);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [threadId, BASE_URL]);
 
+    // -------------------------------------------------------
+    //                     SEND MESSAGE
+    // -------------------------------------------------------
     const send = async () => {
         const text = draft.trim();
         if (!text) return;
 
         if (text.length > 200) {
-            showFlash("Message too long (max 200 characters).", "error");
+            showFlash("Message too long (max 200 chars).");
             return;
         }
 
-        // ✅ Use other_user_id in "new" mode; conversation_id otherwise
         const payload = isNew
-            ? {
-                body: text,
-                other_user_id: Number(userId),
-            }
-            : {
-                body: text,
-                conversation_id: Number(threadId),
-            };
+            ? { body: text, other_user_id: Number(userId) }
+            : { body: text, conversation_id: Number(threadId) };
 
         try {
             const res = await fetch(`${BASE_URL}/backend/messages/send_message.php`, {
@@ -256,10 +255,11 @@ export default function DirectMessagePage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
             });
+
             const data = await res.json();
 
             if (!res.ok || data.error) {
-                showFlash(data.error || "Send failed.", "error");
+                showFlash(data.error || "Send failed.");
                 return;
             }
 
@@ -267,12 +267,11 @@ export default function DirectMessagePage() {
             mergeById(setMessages, [data.message]);
             bottomRef.current?.scrollIntoView({ behavior: "smooth" });
 
-            // ✅ After the first message in "new" mode, jump to the real conversation route
             if (isNew && data.conversation_id) {
                 navigate(`/messages/${data.conversation_id}`);
             }
         } catch (e) {
-            showFlash(e.message || "Network error. Please try again.", "error");
+            showFlash("Network error.");
         }
     };
 
@@ -283,50 +282,45 @@ export default function DirectMessagePage() {
         }
     };
 
+    // -------------------------------------------------------
+    //                       RENDER
+    // -------------------------------------------------------
     return (
         <div className={styles.pageWrap}>
-            {/* Sticky NavBar */}
             <div className={styles.navBarWrap}>
                 <NavBar />
             </div>
 
-            {/* Sticky conversation header */}
             <div className={styles.threadBar}>
-                <button
-                    className={styles.backBtn}
-                    onClick={() => navigate("/messages")}
-                    aria-label="Back to message list"
-                >
+                <button className={styles.backBtn} onClick={() => navigate("/messages")}>
                     <img className={styles.backIcon} src={returnIcon} alt="" />
                 </button>
 
-                {/* Conversation name + subtitle inside threadBar */}
                 <div className={styles.threadInfo}>
                     <div
                         className={styles.threadName}
                         onClick={() => {
                             if (otherUser?.id) navigate(`/profile/${otherUser.id}`);
                         }}
-                        title="View Profile"
                     >
-                        {otherUser?.name || "Direct Message"}
+                        {loading
+                            ? "Direct Message"
+                            : otherUser?.username
+                            ? `@${otherUser.username}`
+                            : otherUser?.name
+                            ? otherUser.name
+                            : "@unknown"}
                     </div>
                     <div className={styles.threadSub}>{otherUser?.subtitle || ""}</div>
                 </div>
             </div>
 
-            {/* Flash message display */}
             {flash.text && (
-                <div
-                    className={
-                        flash.type === "error" ? styles.alertError : styles.alertSuccess
-                    }
-                >
+                <div className={flash.type === "error" ? styles.alertError : styles.alertSuccess}>
                     {flash.text}
                 </div>
             )}
 
-            {/* Scrollable chat area */}
             <div className={styles.chatWrap}>
                 <div className={styles.scroller}>
                     {loading && <div>Loading…</div>}
@@ -348,7 +342,7 @@ export default function DirectMessagePage() {
                 <div className={styles.inputBar}>
                     <textarea
                         className={styles.input}
-                        placeholder="Type your message here"
+                        placeholder="Type your message…"
                         value={draft}
                         onChange={(e) => setDraft(e.target.value)}
                         onKeyDown={onKeyDown}

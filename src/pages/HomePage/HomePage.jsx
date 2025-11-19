@@ -11,6 +11,9 @@ import viewsIcon from "../../assets/views.png";
 import commentsIcon from "../../assets/comments.png";
 import clickIcon from "../../assets/click.png";
 
+
+
+
 export default function HomePage() {
   const [globalLists, setGlobalLists] = useState([]);
   const [displayLists, setDisplayLists] = useState([]);
@@ -33,8 +36,7 @@ export default function HomePage() {
     customTag: "",
   });
 
-  // Use the path to the PHP script
-  const API_URL = `${BASE_URL}/backend/get_homepage.php`;
+  const API_URL = `${BASE_URL}backend/get_homepage.php`;
 
   // Fetch homepage listings
   useEffect(() => {
@@ -44,14 +46,13 @@ export default function HomePage() {
       setIsLoading(true);
       try {
         const response = await fetch(
-          `${API_URL}?scope=${scope}&q=${searchTerm}&_=${Date.now()}`
+          `${API_URL}?scope=${scope}&_=${Date.now()}`
         );
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const data = await response.json();
 
         // ---- FLEXIBLE SHAPE HANDLING ----
-        // Handles {ok: true, data: [...]} or just [...]
         const rawListings = Array.isArray(data)
           ? data
           : Array.isArray(data.listings)
@@ -65,37 +66,22 @@ export default function HomePage() {
             ? item.image_paths
             : [];
 
-          // Use first image or placeholder/default path
-          const firstImage = imageArray[0] || item.img || item.image || "";
+          const firstImage =
+            imageArray[0] || item.img || item.image || "";
 
           const imgSrc =
             !firstImage
-              ? `${BASE_URL}uploads/postPhotos/noImage.jpg` // Default placeholder image
+              ? ""
               : firstImage.startsWith("http") || firstImage.startsWith("/")
               ? firstImage
               : `${BASE_URL}${firstImage}`;
 
-          const utils = Array.isArray(item.utils)
-            ? item.utils.map((u) => String(u).toLowerCase())
-            : String(item.utils || "")
-                .split(",")
-                .map((u) => u.trim().toLowerCase())
-                .filter((u) => u.length > 0);
-
-          const tags = Array.isArray(item.tags)
-            ? item.tags.map((t) => String(t).toLowerCase())
-            : String(item.tags || "")
-                .split(",")
-                .map((t) => t.trim().toLowerCase())
-                .filter((t) => t.length > 0);
-
           return {
             id: item.post_id,
-            // Handle multiple possible field names for author ID
+            // FIX: Handle multiple possible field names for author ID
             authorId: item.user_id || item.creator || item.owner_id || null,
             img: imgSrc,
             title: item.title || "",
-            // Use rent field if available, otherwise price
             price: Number(
               item.rent !== undefined ? item.rent : item.price || 0
             ),
@@ -106,15 +92,22 @@ export default function HomePage() {
               item.bath !== undefined ? item.bath : item.bathrooms || 0
             ),
             address: item.addr || item.address || "",
-            // Use sqFT field if available, otherwise sqft
             sqft: Number(
               item.sqFT !== undefined ? item.sqFT : item.sqft || 0
             ),
-            utils: utils,
-            tags: tags,
+            utils: Array.isArray(item.utils)
+              ? item.utils.map((u) => String(u).toLowerCase())
+              : String(item.utils || "")
+                  .split(",")
+                  .map((u) => u.trim().toLowerCase())
+                  .filter((u) => u.length > 0),
+            tags: Array.isArray(item.tags)
+              ? item.tags.map((t) => String(t).toLowerCase())
+              : String(item.tags || "")
+                  .split(",")
+                  .map((t) => t.trim().toLowerCase())
+                  .filter((t) => t.length > 0),
             pageLink: item.post_id,
-            // Added: Closed status from the backend
-            closed: item.closed == 1, 
           };
         });
 
@@ -137,12 +130,10 @@ export default function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, [scope, API_URL, searchTerm]); // Added searchTerm dependency to re-fetch when search bar is used
+  }, [scope, API_URL]);
 
-  // Filter + Search (Client-side)
+  // Filter + Search
   const applyFiltersAndSearch = (searchQuery, appliedFilters) => {
-    // Note: The main search by title/addr is handled server-side via the useEffect above.
-    // This client-side logic only handles filtering by numeric/tag fields on the already fetched `globalLists`.
     const q = searchQuery.toLowerCase();
 
     const results = globalLists.filter((listing) => {
@@ -162,46 +153,28 @@ export default function HomePage() {
         tags,
       } = appliedFilters;
 
-      // Price Filter
-      if (minPrice && price < parseFloat(minPrice)) return false;
-      if (maxPrice && price > parseFloat(maxPrice)) return false;
-
-      // Bed/Bath Filter (exact match)
+      if (minPrice && price < minPrice) return false;
+      if (maxPrice && price > maxPrice) return false;
       if (bedrooms && beds !== parseInt(bedrooms)) return false;
       if (bathrooms && baths !== parseInt(bathrooms)) return false;
+      if (minSqft && sqft < minSqft) return false;
+      if (maxSqft && sqft > maxSqft) return false;
 
-      // Sqft Filter
-      if (minSqft && sqft < parseFloat(minSqft)) return false;
-      if (maxSqft && sqft > parseFloat(maxSqft)) return false;
-
-      // Utils Filter (must include ALL selected utilities)
       if (utils.length > 0) {
         if (!utils.every((u) => listing.utils.includes(u.toLowerCase())))
           return false;
       }
 
-      // Tags Filter (must include ALL selected tags)
       if (tags.length > 0) {
         if (!tags.every((t) => listing.tags.includes(t.toLowerCase())))
           return false;
       }
 
-      // Local search filter (redundant if main fetch uses 'q' but kept for safety/fallback)
-      if (q) {
-        const haystack = [
-          listing.title?.toLowerCase(),
-          listing.address?.toLowerCase(),
-          listing.bedrooms?.toString(),
-          listing.bathrooms?.toString(),
-          ...(listing.tags || []),
-        ]
-          .filter(Boolean)
-          .join(" ");
-
-        if (!haystack.includes(q)) return false;
-      }
-
-      return true;
+     if (q) {
+  const addr = listing.address ? listing.address.toLowerCase() : "";
+  if (!addr.startsWith(q)) return false;
+}
+    return true; 
     });
 
     setDisplayLists(results);
@@ -210,9 +183,6 @@ export default function HomePage() {
   const handleSearchChange = (e) => {
     const value = e.target.value;
     setSearchTerm(value);
-    // Since the main search term is now a dependency of useEffect,
-    // the filter/search logic is mostly server-side. We still run this
-    // for client-side filters (price, beds, etc.).
     applyFiltersAndSearch(value, filters);
   };
 
@@ -248,7 +218,7 @@ export default function HomePage() {
           <input
             className={styles.searchBar}
             type="text"
-            placeholder="Search by title or address"
+            placeholder="Search by address"
             value={searchTerm}
             onChange={handleSearchChange}
           />
@@ -327,16 +297,7 @@ export default function HomePage() {
                     }
                   }}
                 >
-                  <img 
-                    src={l.img} 
-                    alt={l.title || "Listing image"} 
-                    // Conditionally apply grayscale class if closed
-                    className={l.closed ? styles.grayscaleClosed : ''}
-                  />
-                  {/* ADDED: CLOSED badge overlay if listing is closed */}
-                  {l.closed && (
-                    <div className={styles.closedOverlay}>CLOSED</div>
-                  )}
+                  <img src={l.img} alt="Listing" />
                 </Link>
               </div>
 
