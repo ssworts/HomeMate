@@ -421,7 +421,7 @@ export default function HouseListingGeneric() {
         reviews = [
             {
                 id: 1,
-                author_name: creator_name || `User${creator}`,
+                author_name: creator_username || `User${creator}`,
                 location: "",           // optional – can be filled by backend later
                 created_at: "Recently", // placeholder text
                 stay_summary: "",       // e.g. "Lived here for one semester"
@@ -693,7 +693,7 @@ export default function HouseListingGeneric() {
                                 )}
 
                             </div>
-                        ) : null}
+                        ) }
                     
 
                     <div className={styles.bottomSections}>
@@ -820,6 +820,7 @@ export default function HouseListingGeneric() {
                         <div className={styles.section}>
                             <CommentSection isClosed={closed} />
                         </div>
+                    </div>
                     </div>
                     
                 </section>
