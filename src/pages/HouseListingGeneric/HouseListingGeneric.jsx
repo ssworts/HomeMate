@@ -14,7 +14,7 @@ import amenitiesIcon from "../../assets/lightbulb.png";
 import maintenanceIcon from "../../assets/wrench.png";
 import priceTagIcon from "../../assets/price_tag.png";
 import locationMarkerIcon from "../../assets/location_marker.png";
-import messageIcon from "../../assets/message_icon.png";
+import keyIcon from "../../assets/key_icon.png";
 import emptyStarOutline from "../../assets/emptyStar.png";
 import { Link } from "react-router-dom";
 import filledStar from "../../assets/filledStar.png";
@@ -33,7 +33,7 @@ function CategoryIcon({ type }) {
         overall: emptyStarOutline,
         amenities: amenitiesIcon,
         maintenance: maintenanceIcon,
-        landlord_comm: messageIcon,
+        landlord: keyIcon,
         neighborhood: locationMarkerIcon,
         rent_price: priceTagIcon,
         wifi: wifiIcon,
@@ -77,7 +77,7 @@ export default function HouseListingGeneric() {
         overall: 0,
         amenities: 0,
         maintenance: 0,
-        landlord_comm: 0,
+        landlord: 0,
         neighborhood: 0,
         rent_price: 0,
         wifi: 0,
@@ -185,7 +185,7 @@ export default function HouseListingGeneric() {
     const size = listing.sqFT;
     const description = listing.description;
     const tags = listing.tags;
-    const roommates = listing.roomates;
+    const roommates = listing.roommates;
     const LLrating = listing.llRating;
     const LLcomments = listing.comments;
     const img_paths = listing.image_paths;
@@ -287,12 +287,12 @@ export default function HouseListingGeneric() {
                 "How quickly and thoroughly maintenance issues (repairs, broken appliances, leaks, etc.) are handled.",
         },
         {
-            key: "landlord_comm",
-            label: "Landlord Communication",
-            iconKey: "landlord_comm",
-            value: listing.landlord_comm_rating ?? null,
+            key: "landlord",
+            label: "Landlord",
+            iconKey: "landlord",
+            value: listing.landlord_rating ?? null,
             description:
-                "How clear, respectful, and responsive the landlord or property manager is when you contact them.",
+                "How clear, respectful, and responsive the landlord or property manager is when you interact with them.",
         },
         {
             key: "neighborhood",
@@ -319,6 +319,71 @@ export default function HouseListingGeneric() {
                 "Consistency and speed of the internet for classes, streaming, and calls.",
         },
     ];
+
+    // For the visual grid we want 8 slots (4 top, 4 bottom),
+    // with the 8th currently blank.
+    const ratingCategoriesDisplay = [
+        ...ratingCategories,
+        {
+            key: "blank_slot",
+            label: "",
+            iconKey: null,
+            value: null,
+            description: "",
+        },
+    ];
+
+    const firstRow = ratingCategoriesDisplay.slice(0, 4);
+    const secondRow = ratingCategoriesDisplay.slice(4, 8);
+
+    const renderRatingCard = (cat) => {
+        // Empty 8th slot: just render a blank card for layout
+        if (cat.key === "blank_slot") {
+            return (
+                <div
+                    key={cat.key}
+                    className={`${styles.ratingCard} ${styles.ratingCardEmpty}`}
+                />
+            );
+        }
+
+        return (
+            <div key={cat.key} className={styles.ratingCard}>
+                <div className={styles.ratingTopRow}>
+                    <div className={styles.ratingLabelRow}>
+                        <span className={styles.ratingIcon}>
+                            <CategoryIcon type={cat.iconKey} />
+                        </span>
+                        <span className={styles.ratingLabel}>{cat.label}</span>
+                    </div>
+
+                    <span
+                        className={
+                            cat.value != null
+                                ? styles.ratingValue
+                                : styles.ratingValueMuted
+                        }
+                    >
+                        {cat.value != null
+                            ? Number(cat.value).toFixed(1)
+                            : "—"}
+                    </span>
+                </div>
+
+                <button
+                    type="button"
+                    className={styles.infoButton}
+                    onClick={() => setActiveCategory(cat)}
+                >
+                    <span className={styles.infoIcon}>i</span>
+                    <span className={styles.srOnly}>
+                        What does this mean?
+                    </span>
+                </button>
+            </div>
+        );
+    };
+
 
     // ---- Worded reviews (fallback to old single landlord comment if that's all we have) ----
     let reviews = [];
@@ -572,22 +637,34 @@ export default function HouseListingGeneric() {
                                     <h3 className={styles.h3}>Current Residents:</h3>
                                 </div>
 
-                                {roommateItems.map((p, i) =>
-                                    p.id ? (
-                                        <Link
-                                            key={i}
-                                            to={`/profile/${p.id}`}
-                                            className={`${styles.peopleLink} ${styles.underline}`}
-                                            onClick={() => handleProfileClick(parseInt(p.id))}
-                                        >
-                                            @{p.name}
-                                        </Link>
-                                    ) : (
-                                        <span key={i} className={styles.peopleLink}>
-                                            @{p.name}
-                                        </span>
-                                    )
+                                {roommateItems.length > 0 && (
+                                    <div className={styles.section}>
+                                        <div className={styles.titleRow}>
+                                            <h3 className={styles.h3}>Current Residents:</h3>
+                                        </div>
+
+                                        {roommateItems.map((p, i) => {
+                                            const Element = p.id ? Link : "span";
+                                            const props = p.id
+                                                ? {
+                                                    to: `/profile/${p.id}`,
+                                                    className: `${styles.peopleLink} ${styles.underline}`,
+                                                    onClick: () => handleProfileClick(parseInt(p.id)),
+                                                }
+                                                : {
+                                                    className: styles.peopleLink,
+                                                };
+
+                                            return (
+                                                <Element key={i} {...props}>
+                                                    @{p.name}
+                                                    {i < roommateItems.length - 1 ? ", " : ""}
+                                                </Element>
+                                            );
+                                        })}
+                                    </div>
                                 )}
+
                             </div>
                         )}
                     </div>
@@ -618,38 +695,15 @@ export default function HouseListingGeneric() {
 
 
                             <div className={styles.ratingGrid}>
-                                {ratingCategories.map((cat) => (
-                                    <div key={cat.key} className={styles.ratingCard}>
-                                        <div className={styles.ratingTopRow}>
-                                            <div className={styles.ratingLabelRow}>
-                                                <span className={styles.ratingIcon}>
-                                                    <CategoryIcon type={cat.iconKey} />
-                                                </span>
-                                                <span className={styles.ratingLabel}>{cat.label}</span>
-                                            </div>
-
-                                            <span
-                                                className={
-                                                    cat.value != null
-                                                        ? styles.ratingValue
-                                                        : styles.ratingValueMuted
-                                                }
-                                            >
-                                                {cat.value != null ? Number(cat.value).toFixed(1) : "—"}
-                                            </span>
-                                        </div>
-
-                                        <button
-                                            type="button"
-                                            className={styles.infoButton}
-                                            onClick={() => setActiveCategory(cat)}
-                                        >
-                                            <span className={styles.infoIcon}>i</span>
-                                            <span className={styles.srOnly}>What does this mean?</span>
-                                        </button>
-                                    </div>
-                                ))}
+                                <div className={styles.ratingRow}>
+                                    {firstRow.map((cat) => renderRatingCard(cat))}
+                                </div>
+                                <div className={styles.ratingRow}>
+                                    {secondRow.map((cat) => renderRatingCard(cat))}
+                                </div>
                             </div>
+
+
                         </div>
 
                         {/* ---- Individual worded reviews ---- */}
@@ -811,11 +865,15 @@ export default function HouseListingGeneric() {
                             {ratingCategories.map((cat) => (
                                 <div key={cat.key} className={styles.reviewFormRow}>
                                     <div className={styles.reviewFormRowLabel}>
-                            <span className={styles.ratingIcon}>
-                                <CategoryIcon type={cat.iconKey} />
-                            </span>
-                                        <span>{cat.label}</span>
+                                          <span className={styles.ratingIcon}>
+                                            <CategoryIcon type={cat.iconKey} />
+                                          </span>
+                                        <div className={styles.reviewFormLabelTextBlock}>
+                                            <div className={styles.reviewFormLabelTitle}>{cat.label}</div>
+                                            <div className={styles.reviewFormLabelDesc}>{cat.description}</div>
+                                        </div>
                                     </div>
+
 
                                     <div className={styles.formStarsRow}>
                                         {[1, 2, 3, 4, 5].map((starVal) => (
