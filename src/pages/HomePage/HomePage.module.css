@@ -1,4 +1,7 @@
 Homepage css
+body {
+    background: #ffffff !important;
+}
 
 :root {
   --brand: #ee3f3c;
