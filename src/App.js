@@ -19,6 +19,7 @@ import CommentSection from './components/CommentSection/CommentSection';
 import MessagesPage from "./pages/MessagesListPage/MessagesPage";
 import DirectMessagePage from "./pages/DirectMessagesPage/DirectMessages";
 import TempConvoLauncher from "./pages/TempConvoLauncher";
+import SavedListingsPage from './pages/SavedListingsPage/SavedListingsPage';
 
 
 /*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
@@ -38,6 +39,7 @@ function App() {
         <Route path="/houseListing" element={<HouseListingPage />} />
         <Route path="/notifications" element={<NotifcationPage />} />
         <Route path="/houseListing/:id" element={<HouseListingGeneric />} />
+        <Route path="/saved" element={<SavedListingsPage />} />
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/messages/new/:userId" element={<DirectMessagePage />} />
         <Route path="/messages/:threadId" element={<DirectMessagePage />} />
