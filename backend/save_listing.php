@@ -19,8 +19,6 @@ try {
     exit;
 }
 
-$_SESSION["user_id"] = 13; // DELETE LATER
-
 // Make sure user is logged in
 if (!isset($_SESSION['user_id'])) {
     echo json_encode(["success" => false, "error" => "Not logged in"]);

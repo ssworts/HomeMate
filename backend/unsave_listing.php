@@ -20,8 +20,6 @@ try {
     exit;
 }
 
-$_SESSION["user_id"] = 13; // REMOVE LATER
-
 // Must be logged in
 if (!isset($_SESSION['user_id'])) {
     echo json_encode(["success" => false, "error" => "Not logged in"]);

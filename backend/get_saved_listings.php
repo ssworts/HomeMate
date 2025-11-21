@@ -19,8 +19,6 @@ try {
     exit;
 }
 
-$_SESSION["user_id"] = 13; // DELETE LATER
-
 //first get the list of ids from saved_posts table
 // Make sure user is logged in
 if (!isset($_SESSION['user_id'])) {
