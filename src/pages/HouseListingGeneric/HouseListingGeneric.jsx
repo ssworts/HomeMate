@@ -20,6 +20,7 @@ import placeholder from "../../assets/placeholder_img.png";
 import { BASE_URL } from "../../App";
 import CommentSection from "../../components/CommentSection/CommentSection";
 import MapViewListing from "../../components/MapViewListing/MapViewListing";
+import SaveButton from "../../components/SaveButton/SaveButton";
 
 
 export default function HouseListingGeneric() {
@@ -227,6 +228,7 @@ export default function HouseListingGeneric() {
 
                     {/* Right: details */}
                     <div className={styles.details}>
+                        <SaveButton postId={id} isSaved={true}/>
                         <h1>{title}</h1>
                         
                         {/* Price / address / specs */}

@@ -1,25 +1,30 @@
 .button {
-    width: 50%;
-    margin: 0 auto; /* centers the button inside parent */
-    display: block; /* required for margin auto on inline elements */
-    background-color: #EE3F3C;
-    color: white;
-    border-radius: 5px;
-    padding: 8px;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
-    border: none;
-    font-size: small;
-    font-weight: bold;
+    /* Reset ALL native browser button styles */
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+
+  /* Remove the default rounded rectangle look */
+  appearance: none;
+  -webkit-appearance: none;
+
+  /* Make the button exactly the size of the icon */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.button:hover {
-  background-color: #b8312f;
-  color: white;
+/* add something on hover? */
+
+.icon {
+  width: 50px;   /* or whatever size you want */
+  height: 50px;
+  display: block;
 }
 
 /* MOBILE STYLES */
 @media (max-width: 768px) {
-  .button {
-    width: 90%;
-  }
+
 }

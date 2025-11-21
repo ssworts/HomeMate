@@ -2,8 +2,8 @@ import React from "react";
 import styles from "./SaveButton.module.css";
 import filledIcon from "../../assets/filled-bookmark.png";
 import unfilledIcon from "../../assets/unfilled-bookmark.png";
-
-export default function SaveButton({postId, isSaved, onToggle}) {
+// , onToggle
+export default function SaveButton({postId, isSaved}) {
  return (
     <button className={styles.button}>
       <img 
