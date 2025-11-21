@@ -105,22 +105,22 @@ export default function HouseListingGeneric() {
                 await fetch(`${BASE_URL}backend/unsave_listing.php`, {
                     method: "POST",
                     headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({ post_id: id })
+                    body: JSON.stringify({ post_id: numericId })
                 });
 
                 setIsSaved(false);
-                setSavedIds(prev => prev.filter(i => i !== id));
+                setSavedIds(prev => prev.filter(i => i !== numericId));
 
             } else {
                 // SAVE
                 await fetch(`${BASE_URL}backend/save_listing.php`, {
                     method: "POST",
                     headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({ post_id: id })
+                    body: JSON.stringify({ post_id: numericId })
                 });
 
                 setIsSaved(true);
-                setSavedIds(prev => [...prev, id]);
+                setSavedIds(prev => [...prev, numericId]);
             }
 
         } catch (err) {
