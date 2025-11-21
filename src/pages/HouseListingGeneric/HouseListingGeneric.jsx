@@ -71,6 +71,60 @@ export default function HouseListingGeneric() {
         }
     };
 
+    //fetch user's saved posts list
+    const [savedIds, setSavedIds] = useState([]);
+    const [loadingSaved, setLoadingSaved] = useState(true);
+    useEffect(() => {
+        async function fetchSaved() {
+            const res = await fetch(`${BASE_URL}backend/get_saved_listings.php`);
+            const data = await res.json();
+
+            // json.data is an array of full posts; we only need the ids:
+            const ids = (json.data || []).map(p => p.post_id);
+            setSavedIds(ids);
+            setLoadingSaved(false);
+        }
+        fetchSaved();
+    }, []);
+
+    //local is this post saved state, syncs when savedIDs loads
+    const [isSaved, setIsSaved] = useState(false);
+    useEffect(() => {
+        if (!loadingSaved) {
+            setIsSaved(savedIds.includes(post.post_id));
+        }
+    }, [loadingSaved, savedIds]);
+
+    async function handleToggleSave() {
+        try {
+            if (isSaved) {
+                // UNSAVE
+                await fetch(`${BASE_URL}backend/unsave_listing.php`, {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({ post_id: id })
+                });
+
+                setIsSaved(false);
+                setSavedIds(prev => prev.filter(i => i !== id));
+
+            } else {
+                // SAVE
+                await fetch(`${BASE_URL}backend/save_listing.php`, {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({ post_id: id })
+                });
+
+                setIsSaved(true);
+                setSavedIds(prev => [...prev, id]);
+            }
+
+        } catch (err) {
+            console.error("Save toggle failed:", err);
+        }
+    }
+
     if (loading) return <div><NavBar /> Loading...</div>;
     if (error) return <div><NavBar /> Error: {error.message}</div>;
     if (!listing) return <div><NavBar /> No listing found</div>;
@@ -228,7 +282,9 @@ export default function HouseListingGeneric() {
 
                     {/* Right: details */}
                     <div className={styles.details}>
-                        <SaveButton postId={id} isSaved={true}/>
+                        <div className={styles.topButtons}>
+                            <SaveButton postId={id} isSaved={false}/>
+                        </div>
                         <h1>{title}</h1>
                         
                         {/* Price / address / specs */}

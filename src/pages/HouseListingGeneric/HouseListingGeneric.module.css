@@ -315,6 +315,10 @@
   padding-top: 18px;
 }
 
+.topButtons {
+  text-align: right;
+}
+
 /* --- Responsive: keep it usable on phones --- */
 @media (max-width: 900px) {
   /* 1) Nav bar icons – tighten spacing on phones (covers common class names) */
