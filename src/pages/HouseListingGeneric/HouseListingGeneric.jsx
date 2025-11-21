@@ -32,6 +32,7 @@ import placeholder from "../../assets/placeholder_img.png";
 import { BASE_URL } from "../../App";
 import CommentSection from "../../components/CommentSection/CommentSection";
 import MapViewListing from "../../components/MapViewListing/MapViewListing";
+import SaveButton from "../../components/SaveButton/SaveButton";
 import EditListingButton from "../../components/EditListingButton/EditListingButton";
 
 // Helper Component for Rating Icons
@@ -62,6 +63,7 @@ function CategoryIcon({ type }) {
 
 export default function HouseListingGeneric() {
     const { id } = useParams();
+    const numericId = Number(id);
     const navigate = useNavigate();
 
     // --- State Variables ---
@@ -157,6 +159,62 @@ export default function HouseListingGeneric() {
             console.error("Track profile view error:", err);
         }
     };
+
+    //fetch user's saved posts list
+    const [savedIds, setSavedIds] = useState([]);
+    const [loadingSaved, setLoadingSaved] = useState(true);
+    useEffect(() => {
+        async function fetchSaved() {
+            const res = await fetch(`${BASE_URL}backend/get_saved_listings.php`);
+            const json = await res.json();
+            const posts = Array.isArray(json.data) ? json.data : [];
+            const ids = posts.map(p => p.post_id); //only need ids
+            setSavedIds(ids);
+            setLoadingSaved(false);
+        }
+        fetchSaved();
+    }, []);
+
+    //local is this post saved state, syncs when savedIDs loads
+    const [isSaved, setIsSaved] = useState(false);
+    useEffect(() => {
+        if (!loadingSaved) {
+            setIsSaved(savedIds.includes(numericId));
+        }
+    }, [loadingSaved, savedIds, id]);
+    console.log("Post ID:", id);
+    console.log("Saved IDs:", savedIds);
+    console.log("Calculated:", savedIds.includes(numericId));
+
+    async function handleToggleSave() {
+        try {
+            if (isSaved) {
+                // UNSAVE
+                await fetch(`${BASE_URL}backend/unsave_listing.php`, {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({ post_id: numericId })
+                });
+
+                setIsSaved(false);
+                setSavedIds(prev => prev.filter(i => i !== numericId));
+
+            } else {
+                // SAVE
+                await fetch(`${BASE_URL}backend/save_listing.php`, {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({ post_id: numericId })
+                });
+
+                setIsSaved(true);
+                setSavedIds(prev => [...prev, numericId]);
+            }
+
+        } catch (err) {
+            console.error("Save toggle failed:", err);
+        }
+    }
 
     const handleUpdateListingStatus = async (newStatus) => {
         setShowClosePopup(false);
@@ -422,6 +480,9 @@ export default function HouseListingGeneric() {
 
                     {/* Details Column */}
                     <div className={styles.details}>
+                        <div className={styles.topButtons}>
+                            <SaveButton postId={numericId} isSaved={isSaved} onToggle={handleToggleSave}/>
+                        </div>
                         <h1>{title}</h1>
 
                         <div className={styles.topline}>

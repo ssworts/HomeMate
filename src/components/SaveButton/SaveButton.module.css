@@ -1,0 +1,30 @@
+.button {
+    /* Reset ALL native browser button styles */
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+
+  /* Remove the default rounded rectangle look */
+  appearance: none;
+  -webkit-appearance: none;
+
+  /* Make the button exactly the size of the icon */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* add something on hover? */
+
+.icon {
+  width: 50px;   /* or whatever size you want */
+  height: 50px;
+  display: block;
+}
+
+/* MOBILE STYLES */
+@media (max-width: 768px) {
+
+}

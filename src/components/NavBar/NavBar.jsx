@@ -130,6 +130,8 @@ export default function NavBar() {
 
                 <Link to="/settings" style={link} className={styles.navText}>Settings</Link>
 
+                <Link to="/saved" style={link} className={styles.navText}>Saved</Link>
+
                 <span className={styles.navShowIcon}>
                     <Link to="/settings" style={iconBtn}>
                         <img alt="Settings" height="28" width="28" src={settings_icon} />

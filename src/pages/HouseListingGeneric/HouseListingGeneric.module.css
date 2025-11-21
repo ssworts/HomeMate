@@ -826,6 +826,9 @@
     font-weight: bold;
 }
 
+.topButtons {
+  text-align: right;
+}
 
 /* --- Responsive: keep it usable on phones --- */
 @media (max-width: 900px) {
