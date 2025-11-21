@@ -25,6 +25,7 @@ import SaveButton from "../../components/SaveButton/SaveButton";
 
 export default function HouseListingGeneric() {
     const { id } = useParams();
+    const numericId = Number(id);
 
     const [listing, setListing] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -77,10 +78,9 @@ export default function HouseListingGeneric() {
     useEffect(() => {
         async function fetchSaved() {
             const res = await fetch(`${BASE_URL}backend/get_saved_listings.php`);
-            const data = await res.json();
-
-            // data is an array of full posts; we only need the ids:
-            const ids = (data || []).map(p => p.post_id);
+            const json = await res.json();
+            const posts = Array.isArray(json.data) ? json.data : [];
+            const ids = posts.map(p => p.post_id); //only need ids
             setSavedIds(ids);
             setLoadingSaved(false);
         }
@@ -91,9 +91,12 @@ export default function HouseListingGeneric() {
     const [isSaved, setIsSaved] = useState(false);
     useEffect(() => {
         if (!loadingSaved) {
-            setIsSaved(savedIds.includes(id));
+            setIsSaved(savedIds.includes(numericId));
         }
-    }, [loadingSaved, savedIds]);
+    }, [loadingSaved, savedIds, id]);
+    console.log("Post ID:", id);
+    console.log("Saved IDs:", savedIds);
+    console.log("Calculated:", savedIds.includes(numericId));
 
     async function handleToggleSave() {
         try {
@@ -283,7 +286,7 @@ export default function HouseListingGeneric() {
                     {/* Right: details */}
                     <div className={styles.details}>
                         <div className={styles.topButtons}>
-                            <SaveButton postId={id} isSaved={isSaved} onToggle={handleToggleSave}/>
+                            <SaveButton postId={numericId} isSaved={isSaved} onToggle={handleToggleSave}/>
                         </div>
                         <h1>{title}</h1>
                         

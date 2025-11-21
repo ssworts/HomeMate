@@ -37,9 +37,19 @@ export default function SavedListingsPage() {
               : [];
     
             const fetched = rawListings.map((item) => {
-              const imageArray = Array.isArray(item.image_paths)
-                ? item.image_paths
-                : [];
+              // image_paths can be array OR comma-separated string OR null
+                let imageArray;
+
+                if (Array.isArray(item.image_paths)) {
+                    imageArray = item.image_paths;
+                } else if (typeof item.image_paths === "string" && item.image_paths.length > 0) {
+                    imageArray = item.image_paths
+                        .split(",")            // split into array
+                        .map(s => s.trim())    // clean whitespace
+                        .filter(s => s.length > 0); // remove empty
+                } else {
+                    imageArray = [];
+                }
     
               const firstImage =
                 imageArray[0] || item.img || item.image || "";
