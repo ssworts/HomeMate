@@ -79,8 +79,8 @@ export default function HouseListingGeneric() {
             const res = await fetch(`${BASE_URL}backend/get_saved_listings.php`);
             const data = await res.json();
 
-            // json.data is an array of full posts; we only need the ids:
-            const ids = (json.data || []).map(p => p.post_id);
+            // data is an array of full posts; we only need the ids:
+            const ids = (data || []).map(p => p.post_id);
             setSavedIds(ids);
             setLoadingSaved(false);
         }
@@ -91,7 +91,7 @@ export default function HouseListingGeneric() {
     const [isSaved, setIsSaved] = useState(false);
     useEffect(() => {
         if (!loadingSaved) {
-            setIsSaved(savedIds.includes(post.post_id));
+            setIsSaved(savedIds.includes(id));
         }
     }, [loadingSaved, savedIds]);
 
@@ -283,7 +283,7 @@ export default function HouseListingGeneric() {
                     {/* Right: details */}
                     <div className={styles.details}>
                         <div className={styles.topButtons}>
-                            <SaveButton postId={id} isSaved={false}/>
+                            <SaveButton postId={id} isSaved={isSaved} onToggle={handleToggleSave}/>
                         </div>
                         <h1>{title}</h1>
                         
