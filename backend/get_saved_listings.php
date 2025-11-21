@@ -31,36 +31,24 @@ if (!isset($_SESSION['user_id'])) {
 //save their user id
 $user_id = $_SESSION['user_id'];
 
-//Get saved post IDs for this user
-$stmt = $conn->prepare("SELECT post_id FROM saved_posts WHERE user_id = ?");
-$stmt->bind_param("i", $user_id);
-$stmt->execute();
-$result = $stmt->get_result();
+// 1. Get saved post IDs
+$stmt = $pdo->prepare("SELECT post_id FROM saved_posts WHERE user_id = ?");
+$stmt->execute([$user_id]);
+$savedRows = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-$savedIds = [];
-while ($row = $result->fetch_assoc()) {
-    $savedIds[] = $row['post_id'];
-}
-
-if (empty($savedIds)) {
+if (empty($savedRows)) {
     echo json_encode(["success" => true, "data" => []]);
     exit;
 }
 
-//then get full post info -> fetch posts using IN (...)
-$placeholders = implode(',', array_fill(0, count($savedIds), '?'));
-$types = str_repeat("i", count($savedIds));
+// 2. Fetch full posts using IN (...)
+$placeholders = implode(',', array_fill(0, count($savedRows), '?'));
 
 $sql = "SELECT * FROM posts WHERE post_id IN ($placeholders)";
-$stmt2 = $conn->prepare($sql);
-$stmt2->bind_param($types, ...$savedIds);
-$stmt2->execute();
-$posts = $stmt2->get_result();
+$stmt2 = $pdo->prepare($sql);
+$stmt2->execute($savedRows);
 
-$data = [];
-while ($post = $posts->fetch_assoc()) {
-    $data[] = $post;
-}
+$posts = $stmt2->fetchAll();
 
-echo json_encode(["success" => true, "data" => $data]);
+echo json_encode(["success" => true, "data" => $posts]);
 ?>
