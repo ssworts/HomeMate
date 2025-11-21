@@ -4,7 +4,7 @@ require_once __DIR__ . '/_bootstrap.php';
 /**
  * list_conversations.php
  * Returns all conversations for the logged-in user with:
- *  - other_user { id, name, avatar_path }
+ *  - other_user { id, username, avatar_path }
  *  - last_message_text, last_message_time
  *  - is_unread (true if latest message is after user's last_opened)
  */
@@ -37,8 +37,11 @@ if ($rows) {
     $otherMap = [];
     if ($otherIds) {
         $in = implode(',', array_fill(0, count($otherIds), '?'));
-        $stU = $pdo->prepare("SELECT id, name, avatar_path FROM users WHERE id IN ($in)");
+
+        // ✔ YOUR CHANGE: selecting username instead of name
+        $stU = $pdo->prepare("SELECT id, username, avatar_path FROM users WHERE id IN ($in)");
         $stU->execute($otherIds);
+
         foreach ($stU->fetchAll() as $u) {
             $otherMap[(int)$u['id']] = $u;
         }
@@ -46,21 +49,25 @@ if ($rows) {
 
     foreach ($rows as $r) {
         $oid = (int)$r['other_id'];
-        $u   = $otherMap[$oid] ?? ['id' => $oid, 'name' => 'Unknown', 'avatar_path' => null];
+
+        // ✔ YOUR CHANGE: username fallback instead of name
+        $u   = $otherMap[$oid] ?? ['id' => $oid, 'username' => 'Unknown', 'avatar_path' => null];
 
         $conversations[] = [
             'conversation_id'   => (int)$r['conversation_id'],
             'other_user'        => [
                 'id'          => (int)$u['id'],
-                'name'        => $u['name'],
+
+                // ✔ YOUR CHANGE: username (kept)
+                'username'    => $u['username'],
+
                 'avatar_path' => $u['avatar_path'],
             ],
             'last_message_text' => $r['last_message_text'],
             'last_message_time' => $r['last_message_time'],
-            // Unread if there is no read record or last_opened < updated_at AND the last message came from the other user.
-            // If you want unread to ONLY mean "latest from other user", uncomment below line and remove the simpler cast:
+
+            // teammate’s unread logic preserved
             'is_unread'         => ((bool)$r['is_unread'] && (int)$r['last_sender_id'] !== $userId),
-//             'is_unread'         => (bool)$r['is_unread'],
         ];
     }
 }

@@ -18,6 +18,7 @@ import CommentSection from './components/CommentSection/CommentSection';
 
 import MessagesPage from "./pages/MessagesListPage/MessagesPage";
 import DirectMessagePage from "./pages/DirectMessagesPage/DirectMessages";
+import EditListingPage from './pages/EditListing/EditListingPage';
 import TempConvoLauncher from "./pages/TempConvoLauncher";
 import SavedListingsPage from './pages/SavedListingsPage/SavedListingsPage';
 
@@ -44,8 +45,10 @@ function App() {
         <Route path="/messages/new/:userId" element={<DirectMessagePage />} />
         <Route path="/messages/:threadId" element={<DirectMessagePage />} />
         <Route path="*" element={<div style={{padding:16}}>No route matched</div>} />
+        <Route path="/404" element={<div style={{padding:16}}>No route matched</div>} />
         <Route path="/profile/:user_id" element={<ViewProfilePage />} />
         <Route path="/dev/profiles" element={<DevProfileLauncher />} />
+        <Route path="/edit-listing/:id" element={<EditListingPage />} />
 
 
         <Route path="/houseListing/:id" element={<CommentSection />} />

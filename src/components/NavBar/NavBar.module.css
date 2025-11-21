@@ -103,9 +103,8 @@
     gap: 30px; /* roomy on desktop */
 }
 
-/* tighten icons on phones */
-@media (max-width: 600px) {
-    .navbarLinks {
-        gap: 10px !important;
-    }
+@media (max-width: 640px) {
+  .iconRow, .navIcons, .rightIcons {  /* use whatever class you have */
+    gap: 16px;            /* more space between nav icons */
+  }
 }

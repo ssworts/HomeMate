@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import styles from "./HomePage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
+import filterIcon from "../../assets/filter.png";  
 import FilterSheet from "../../components/FilterSheet/FilterSheet";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { BASE_URL } from "../../App";
+
 
 // ICONS
 import analyticsIcon from "../../assets/analytics.png";
@@ -34,8 +36,9 @@ export default function HomePage() {
   });
 
   const API_URL = `${BASE_URL}backend/get_homepage.php`;
+  const navigate = useNavigate();
 
-  // Fetch homepage listings
+  // ---------------- FETCH LISTINGS ----------------
   useEffect(() => {
     let cancelled = false;
 
@@ -49,7 +52,6 @@ export default function HomePage() {
 
         const data = await response.json();
 
-        // ---- FLEXIBLE SHAPE HANDLING ----
         const rawListings = Array.isArray(data)
           ? data
           : Array.isArray(data.listings)
@@ -63,8 +65,7 @@ export default function HomePage() {
             ? item.image_paths
             : [];
 
-          const firstImage =
-            imageArray[0] || item.img || item.image || "";
+          const firstImage = imageArray[0] || item.img || item.image || "";
 
           const imgSrc =
             !firstImage
@@ -75,7 +76,6 @@ export default function HomePage() {
 
           return {
             id: item.post_id,
-            // FIX: Handle multiple possible field names for author ID
             authorId: item.user_id || item.creator || item.owner_id || null,
             img: imgSrc,
             title: item.title || "",
@@ -129,7 +129,7 @@ export default function HomePage() {
     };
   }, [scope, API_URL]);
 
-  // Filter + Search
+  // ---------------- FILTER + SEARCH ----------------
   const applyFiltersAndSearch = (searchQuery, appliedFilters) => {
     const q = searchQuery.toLowerCase();
 
@@ -167,18 +167,12 @@ export default function HomePage() {
           return false;
       }
 
-      if (!q) return true;
+      if (q) {
+        const addr = listing.address ? listing.address.toLowerCase() : "";
+        if (!addr.startsWith(q)) return false;
+      }
 
-      const haystack = [
-        listing.address?.toLowerCase(),
-        listing.bedrooms?.toString(),
-        listing.bathrooms?.toString(),
-        ...(listing.tags || []),
-      ]
-        .filter(Boolean)
-        .join(" ");
-
-      return haystack.includes(q);
+      return true;
     });
 
     setDisplayLists(results);
@@ -213,6 +207,26 @@ export default function HomePage() {
     applyFiltersAndSearch(searchTerm, cleared);
   };
 
+  // ---------------- CARD CLICK (whole white box) ----------------
+  const handleCardClick = async (listing) => {
+    try {
+      await fetch(`${BASE_URL}backend/track_event.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event_type: "listing_click",
+          post_id: listing.pageLink,
+        }),
+      });
+      console.log(`Tracked click for listing ${listing.pageLink}`);
+    } catch (err) {
+      console.error("Track error:", err);
+    } finally {
+      navigate(`/houseListing/${listing.pageLink}`);
+    }
+  };
+
+  // ---------------- RENDER ----------------
   return (
     <div className={styles.page}>
       <NavBar />
@@ -230,11 +244,13 @@ export default function HomePage() {
 
         <div className={styles.topRight}>
           <button
-            className={styles.filterButton}
-            onClick={() => setShowFilters(true)}
-          >
-            Filters
-          </button>
+  className={styles.filterButton}
+  onClick={() => setShowFilters(true)}
+  aria-label="Filters"
+>
+  <img src={filterIcon} alt="" className={styles.filterIcon} />
+</button>
+
 
           <div className={styles.scopeToggle}>
             <button
@@ -278,44 +294,39 @@ export default function HomePage() {
       ) : (
         <section className={styles.grid}>
           {displayLists.map((l, i) => (
-            <article key={i} className={styles.card}>
-              <div className={styles.price}>${l.price}/month</div>
-
-              <div className={styles.imageWrap}>
-                <Link
-                  to={`/houseListing/${l.pageLink}`}
-                  onClick={async (e) => {
-                    // Track the click event
-                    try {
-                      await fetch(`${BASE_URL}backend/track_event.php`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          event_type: "listing_click",
-                          post_id: l.pageLink,
-                        }),
-                      });
-                      console.log(`Tracked click for listing ${l.pageLink}`);
-                    } catch (err) {
-                      console.error("Track error:", err);
-                    }
-                  }}
-                >
-                  <img src={l.img} alt="Listing" />
-                </Link>
+            <article
+              key={l.id || i}
+              className={styles.card}
+              onClick={() => handleCardClick(l)}
+            >
+              {/* TITLE AT TOP */}
+              <div className={styles.cardTitleTop}>
+                {l.title || `${l.bedrooms} bed, ${l.bathrooms} bath apartment`}
               </div>
 
+              {/* IMAGE */}
+              <div className={styles.imageWrap}>
+                <img src={l.img} alt="Listing" />
+              </div>
+
+              {/* BOTTOM META - Price, beds/baths, address */}
               <div className={styles.meta}>
-                <div className={styles.title}>
+                <div className={styles.price}>${l.price}/month</div>
+
+                <div className={styles.bedsBaths}>
                   {l.bedrooms} bed, {l.bathrooms} bath apartment
                 </div>
 
                 <div className={styles.subtitleRow}>
                   <div className={styles.subtitle}>{l.address}</div>
+
                   {scope === "mine" && (
                     <button
                       className={styles.analyticsBtn}
-                      onClick={() => setSelectedListing(l)}
+                      onClick={(e) => {
+                        e.stopPropagation(); // don't open listing
+                        setSelectedListing(l);
+                      }}
                       title="View Analytics"
                     >
                       <img src={analyticsIcon} alt="Analytics" />
@@ -348,13 +359,11 @@ function AnalyticsPanel({ listing, onClose }) {
   useEffect(() => {
     const params = new URLSearchParams();
     params.set("post_id", listing.pageLink);
-    
-    // Only add author_id if it exists
+
     if (listing.authorId) {
       params.set("author_id", listing.authorId);
     }
-    
-    // Cache-buster
+
     params.set("_ts", Date.now().toString());
 
     setIsLoading(true);
@@ -362,14 +371,12 @@ function AnalyticsPanel({ listing, onClose }) {
 
     fetch(`${BASE_URL}backend/get_listing_totals.php?${params.toString()}`)
       .then(async (r) => {
-        // Check if response is OK
         if (!r.ok) {
           throw new Error(`HTTP ${r.status}: ${r.statusText}`);
         }
-        
-        // Get response text first to handle parsing errors
+
         const text = await r.text();
-        
+
         try {
           return JSON.parse(text);
         } catch (parseErr) {
@@ -379,7 +386,7 @@ function AnalyticsPanel({ listing, onClose }) {
       })
       .then((data) => {
         console.log("Analytics totals for listing", listing.pageLink, data);
-        
+
         if (data.ok === false) {
           setError(data.error || "Unknown error from server");
           setTotals(null);
@@ -454,7 +461,7 @@ function AnalyticsPanel({ listing, onClose }) {
               <MiniStat
                 icon={viewsIcon}
                 label="Profile Views"
-                value={totals?.profile_views ?? 0}
+                value={totals?.profile_clicks ?? 0}
               />
             </div>
           )}
@@ -464,9 +471,8 @@ function AnalyticsPanel({ listing, onClose }) {
   );
 }
 
-// 👇 This is a separate, top-level component
 function MiniStat({ icon, label, value }) {
-  return (
+  return (  
     <div className={styles.miniStat}>
       <div className={styles.miniLeft}>
         <img src={icon} alt="" className={styles.miniIcon} />
