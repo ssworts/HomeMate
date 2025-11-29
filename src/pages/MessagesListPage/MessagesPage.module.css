@@ -17,6 +17,17 @@
 .unreadDot { width:10px; height:10px; border-radius:999px; background:#EE3F3C; flex:0 0 auto; }
 .loading, .empty { padding:18px; text-align:center; color:#666; }
 
+@media (max-width:600px){
+    .card{padding:12px;}
+    .row{padding:12px;}
+    .name{font-size:18px;}
+    .preview{font-size:15px;}
+}
+
+.read {
+    background: #ffffff;
+}
+
 .alertError {
   color: #991b1b;
   background-color: #fef2f2;
@@ -33,22 +44,65 @@
   margin: 0 auto 0 auto;
 }
 
-@media (max-width:600px){
-    .card{padding:12px;}
-    .row{padding:12px;}
-    .name{font-size:18px;}
-    .preview{font-size:15px;}
-}
-
-.read {
-    background: #ffffff;
-}
-
-.unread {
-    background: #f3f3f3;
+.row + .row {
+  margin-top: 10px;
 }
 
 .row:hover {
-    background: #fafafa;
-    cursor: pointer;
+  background: #fafafa;
+  transform: translateY(-1px);
+}
+
+/* UNREAD STATES */
+.unread {
+  background: #f3f3f3;
+}
+
+.unread:hover {
+  background: #eaeaea;
+}
+
+/* CONTENT */
+.rowMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.nameTime {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.name {
+  font-size: var(--name-size);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.time {
+  font-size: var(--time-size);
+  color: var(--muted);
+}
+
+.preview {
+  font-size: var(--preview-size);
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* RED DOT */
+.unreadDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #e24c4c;
+}
+
+@media(max-width: 600px){
+  .name { font-size: 18px; }
+  .preview { font-size: 15px; }
 }

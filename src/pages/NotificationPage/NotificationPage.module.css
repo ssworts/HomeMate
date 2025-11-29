@@ -1,183 +1,166 @@
-:root{
-  --brand: #e24c4c;         /* red header */
-  --ink: #111;              /* text */
-  --muted: #777;            /* secondary text */
-  --bg: #fafafa;            /* page bg */
-  --card: #fff;             /* surfaces */
-  --radius: 14px;
-  --unread-bg: #f3f3f3;     /* gray when unread */
-  --unread-bg-hover: #efefef;
+:root {
+  --ink: #111;
+  --muted: #666;
+  --card: #fff;
+  --radius: 10px;
+
+  --name-size: 20px;
+  --preview-size: 16px;
+  --time-size: 13px;
+  --brand: #e24c4c;
 }
 
-/* Fixed Red Header Bar (Kept) */
-.fixedHeaderBar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 6px; 
-    background: var(--brand); 
-    z-index: 1000; 
+/* REMOVE ALL UNDERLINES */
+.notificationLink {
+  text-decoration: none !important;
+  color: inherit !important;
 }
 
-/* --- PAGE LAYOUT (From MessagesPage.module.css) --- */
-
-/* Corresponds to .page */
-.page { 
-  min-height:100vh; 
-  background:var(--bg); 
-  display:flex; 
-  flex-direction:column; 
+.notificationLink *,
+.notificationItem *,
+.notificationMessage,
+.notificationSender {
+  text-decoration: none !important;
 }
 
-/* Corresponds to .container */
-.pageContainer { 
-  width:min(1000px,92vw); /* This is the key to the width */
-  margin:26px auto; 
+/* PAGE BACKGROUND */
+.page {
+  background: #fafafa;
+  min-height: 100vh;
+  width: 100%;
 }
 
-/* Corresponds to .card, renamed to .notificationContainer */
-.notificationContainer { 
-  background:var(--card); 
-  border:1px solid #ececec; 
-  border-radius:18px;
-  box-shadow:0 18px 40px rgba(0,0,0,.06); 
-  overflow:hidden;
+/* FULL-WIDTH WRAPPER */
+.pageContainer {
+  width: 100%;
+  padding: 16px;
+  box-sizing: border-box;
 }
 
-/* Corresponds to .header, applied to h1 */
-.header { 
-  font-size:28px; 
-  font-weight:800; 
-  padding:18px 22px; 
-  border-bottom:1px solid #eee; 
+/* FULL WIDTH CARD */
+.notificationContainer {
+  width: 100%;
+  border: 1px solid #e6e6e6;
+  background: var(--card);
+  padding: 16px;
 }
 
-.error { 
-  padding:12px 16px; 
-  color:#b00020; 
+/* TITLE */
+.header {
+  margin: 6px 8px 14px;
+  font-size: 26px;
+  font-weight: 800;
 }
 
-/* Corresponds to .list, renamed to .notificationList */
-.notificationList { 
-  display:flex; 
-  flex-direction:column; 
-  gap:14px; 
-  padding:16px; 
+/* LIST */
+.notificationList {
   list-style: none;
+  padding: 0;
   margin: 0;
 }
 
-/* --- ITEM STYLING (From MessagesPage.module.css) --- */
-
-/* Corresponds to .item, renamed to .notificationItem */
+/* ROW BOX */
 .notificationItem {
-  display:flex; 
-  flex-direction:column; 
-  gap:8px;
-  padding:16px 18px; 
-  border:1px solid #e6e6e6; 
-  border-radius:14px;
-  background:var(--card); 
-  cursor:pointer; 
-  text-align:left;
-  transition:background .15s ease, box-shadow .15s ease, transform .05s ease;
-}
-.notificationItem:hover { 
-  background:#f9f9f9; 
-  transform:translateY(-1px); 
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: background .12s ease, transform .05s ease;
+  margin-bottom: 14px;       /* spacing between boxes */
 }
 
-/* For unread notifications, use the .unread style */
-.unread { 
-  background:var(--unread-bg); 
-}             
-.unread:hover { 
-  background:var(--unread-bg-hover); 
+.notificationItem:hover {
+  background: #fafafa;
+  transform: translateY(-1px);
 }
 
-/* --- ITEM CONTENT STYLING --- */
-
-/* Corresponds to .topRow */
-.topRow { 
-  display:flex; 
-  align-items:center; 
-  justify-content:space-between; 
+/* UNREAD */
+.unread {
+  background: #f3f3f3;
 }
 
-/* ADDED: Ensures this flex item can shrink and won't expand past its bounds */
-.leftTop {
-  display:flex; 
-  align-items:center; 
-  gap:10px; 
-  min-width: 0; /* CRITICAL FIX: Allows flex item to shrink and enables text truncation */
-  flex-shrink: 1; /* Ensures it shrinks when space runs out */
+.unread:hover {
+  background: #eaeaea;
 }
 
-/* Corresponds to .dot */
-.dot { 
-  width:10px; 
-  height:10px; 
-  border-radius:50%; 
-  background:var(--brand); 
-  flex-shrink:0; 
+/* TOP ROW */
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-/* Corresponds to .name, renamed to .notificationSender */
-.notificationSender { 
-  font-size:20px; 
-  font-weight:700; 
-  color:var(--ink); 
-  white-space: nowrap; 
+.notificationSender {
+  font-size: var(--name-size);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.notificationTime {
+  font-size: var(--time-size);
+  color: var(--muted);
+}
+
+/* MESSAGE PREVIEW */
+.notificationMessage {
+  font-size: var(--preview-size);
+  color: #333 !important;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-decoration: none !important;
 }
 
-/* Corresponds to .time, renamed to .notificationTime */
-.notificationTime { 
-  font-size:14px; 
-  color:var(--muted); 
-  flex-shrink:0; 
+/* RED DOT (for unread) */
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--brand);
+  flex-shrink: 0;
 }
 
-/* Corresponds to .preview, renamed to .notificationMessage */
-.notificationMessage { 
-  font-size:16px; 
-  color:var(--muted); 
-  margin:0; 
-  overflow:hidden; 
-  white-space:nowrap; 
-  text-overflow:ellipsis; 
+/* REMOVE BLUE UNDERLINES FOR ALL LINKS */
+.notificationItem a,
+.notificationItem a:visited,
+.notificationItem a:hover,
+.notificationItem a:focus {
+  text-decoration: none !important;
+  color: inherit !important;
 }
 
-/* Corresponds to .avatar, renamed to .notificationIcon (Avatar style not used in this version) */
-.notificationIcon {
-  display: none; /* Hide the icon/avatar element */
-}
-
-/* Dismiss Button (Replacing the usual timestamp/action area) */
+/* REMOVE GREY BOX AROUND X BUTTON */
 .dismissButton {
-  background: none;
-  border: none;
-  font-size: 1.5em; /* Larger X */
-  color: var(--muted);
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  font-size: 20px;
   cursor: pointer;
-  padding: 0;
-  margin-left: 10px;
-  transition: color 0.2s;
-  flex-shrink: 0; 
+  color: #666;
 }
 
 .dismissButton:hover {
-  color: var(--brand);
+  color: #000;
 }
 
+/* CENTER "YOU'RE ALL CAUGHT UP!" */
 .noNotifications {
-    text-align: center;
-    padding: 30px;
-    color: #888;
-    font-style: italic;
-    font-size: 1.1em;
+   list-style: none;
+  text-align: center !important;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 40px 0;
+
+    width: 100%;
+  display: flex;
+  justify-content: center;
+
 }
 
 .notificationLink {

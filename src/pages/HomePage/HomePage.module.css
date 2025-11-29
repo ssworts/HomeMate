@@ -1,5 +1,3 @@
-Homepage css
-
 :root {
   --brand: #ee3f3c;
   --ink: #111;
@@ -17,34 +15,39 @@ Homepage css
   background: var(--bg);
   min-height: 100vh;
   overflow-x: hidden;
+  position: relative;
+  width: 100%;
+  max-width: 100vw;
 }
 
-/* ---------- HEADER: SEARCH + FILTERS + TOGGLE ---------- */
+/* HEADER */
 .header {
-  max-width: 1100px;
-  margin: 20px auto 16px;
-  padding: 0 24px;
+  width: 100%;
+  max-width: none;
+  margin: 20px 0 16px;
+  padding: 0 10px;
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 16px;
-}
-
-.searchBarWrap {
-  flex: 1;
-}
-
-.searchBar {
-  width: 100%;
-  height: 48px !important;          /* force the tall pill */
-  padding: 0 24px;
-  border-radius: 999px !important;  /* perfectly round ends */
-  border: 1px solid #e3e3e3 !important;
-  background: #fafafa;
-  font-size: 16px;
-  outline: none;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
   box-sizing: border-box;
+}
+
+.searchBarWrap { 
+  flex: 1; 
+}
+
+.searchBar { 
+  width: 100%; 
+  height: 48px !important;
+  padding: 0 24px; 
+  border-radius: 999px !important;
+  border: 1px solid #e3e3e3 !important; 
+  background: #fafafa; 
+  font-size: 16px; 
+  outline: none; 
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08); 
+  box-sizing: border-box; 
 }
 
 .searchBar::placeholder {
@@ -56,15 +59,15 @@ Homepage css
   background: #ffffff;
 }
 
-.topRight {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10px;
+.topRight { 
+  display: flex; 
+  justify-content: flex-end; 
+  align-items: center; 
+  gap: 10px; 
 }
 
 .filterButton {
-  background: none;       /* <-- remove red circle */
+  background: none;
   border: none;
   padding: 0;
   margin: 0;
@@ -73,6 +76,7 @@ Homepage css
   align-items: center;
   justify-content: center;
 }
+
 .filterIcon {
   width: 28px;
   height: 28px;
@@ -80,11 +84,10 @@ Homepage css
   display: block;
 }
 
-/* Public / My toggle pills */
 .scopeToggle {
-  height: 48px !important;          /* force correct height */
+  height: 48px !important;
   background: #f3f3f3;
-  border-radius: 999px !important;  /* large pill shape */
+  border-radius: 999px !important;
   display: flex;
   align-items: center;
   padding: 4px;
@@ -95,11 +98,11 @@ Homepage css
 
 .scopeButton,
 .scopeButtonActive {
-  height: 40px !important;          /* inner pill height */
+  height: 40px !important;
   padding: 0 24px !important;
   font-size: 16px;
   font-weight: 600;
-  border-radius: 999px !important;  /* fully rounded */
+  border-radius: 999px !important;
   border: none;
   background: transparent;
   color: #555;
@@ -122,18 +125,15 @@ Homepage css
   box-shadow: 0 2px 6px rgba(238, 63, 60, 0.35);
 }
 
-
 /* ---------- GRID OF LISTINGS ---------- */
 .grid {
-  width: 100vw;                                /* ignore parent padding */
-  margin-left: calc(-50vw + 50%);
-  margin-right: calc(-50vw + 50%);
-  margin-top: 10px;
-  margin-bottom: 40px;
-  padding: 0 0 40px;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 23px 40px;
+  margin: 10px auto 40px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;                                   /* space between cards only */
+  gap: 24px;
 }
 
 @media (max-width: 960px) {
@@ -163,7 +163,7 @@ Homepage css
 
 .cardTitleTop {
   font-weight: 800;
-  font-size: 26px;        /* bigger title */
+  font-size: 26px;
   color: #000;
   line-height: 1.3;
   padding: 14px 16px;
@@ -173,16 +173,22 @@ Homepage css
 }
 
 .bedsBaths {
-  font-size: 20px;        /* bigger beds/baths text */
+  font-size: 20px;
   color: #555;
   font-weight: 500;
 }
 
 .subtitle {
-  font-size: 18px;        /* bigger address text */
+  font-size: 18px;
   color: #666;
   line-height: 1.4;
   flex: 1;
+}
+
+.subtitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ---------- IMAGE WRAPPER ---------- */
@@ -433,37 +439,132 @@ Homepage css
 
 /* ---------- MOBILE ---------- */
 @media (max-width: 640px) {
+  /* CRITICAL: Force page to respect viewport width */
+  .page {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+    position: relative !important;
+  }
+
   .header {
     flex-direction: column;
     gap: 14px;
+    padding: 0 16px !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+
+  .searchBarWrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .searchBar {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
 
   .topRight {
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: center; /* center them on mobile */
-    gap: 30px;               /* <-- more space between icons */
+    justify-content: space-between !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
   }
 
-  /* filter button stays normal size, no flex:1 */
   .filterButton {
-    flex: none !important;   /* prevent stretching */
+    flex: none;
   }
 
-  /* toggle stays its natural width */
   .scopeToggle {
-    flex: none !important;
+    flex: 1 !important;
+    max-width: none !important;
+    min-width: 0 !important;
   }
 
   .scopeButton,
   .scopeButtonActive {
-    flex: none !important;   /* don't force equal widths */
+    flex: 1 !important;
+    padding: 0 16px !important;
+    font-size: 15px;
+    min-width: 0 !important;
   }
 
-  /* 2-column grid for listings */
+  /* CRITICAL: Grid must stay within viewport */
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr !important;
+    padding: 0 16px 40px 16px !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    margin: 10px 0 40px 0 !important;
+  }
+
+  /* CRITICAL: Card must not overflow */
+  .card {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+  }
+
+  /* CRITICAL: Image wrapper must be contained */
+  .imageWrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-top: 58% !important;
+    position: relative !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+  }
+
+  /* CRITICAL: Image must stay within bounds */
+  .imageWrap img {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    object-fit: cover !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .cardTitleTop {
+    font-size: 22px;
+    padding: 12px 14px;
+    min-height: 50px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .price {
+    font-size: 20px;
+  }
+
+  .bedsBaths {
+    font-size: 16px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+  }
+
+  .meta {
+    padding: 12px 14px 14px;
+    width: 100%;
+    box-sizing: border-box;
   }
 }
