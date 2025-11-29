@@ -888,3 +888,18 @@
   .amenitiesList { row-gap: 6px; }
   .tagsWrap { margin: 6px 0; }
 }
+.roommateRatingRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.roommateComment {
+  font-size: 18px;
+  margin-top: 8px;
+  color: #333;
+}
+.roommateRatingBlock {
+  margin-top: 10px;
+}
