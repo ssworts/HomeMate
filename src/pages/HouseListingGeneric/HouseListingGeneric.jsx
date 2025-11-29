@@ -560,25 +560,56 @@ export default function HouseListingGeneric() {
                             </div>
                         )}
 
-                        {/* Roommates */}
-                        {roommateItems.length > 0 && (
-                            <div className={styles.section}>
-                                <h3 className={styles.h3}>Current Residents:</h3>
-                                {roommateItems.map((p, i) => {
-                                    const Element = p.id ? Link : "span";
-                                    const props = p.id
-                                        ? { to: `/profile/${p.id}`, className: `${styles.peopleLink} ${styles.underline}`, onClick: () => handleProfileClick(parseInt(p.id)) }
-                                        : { className: styles.peopleLink };
-                                    return (
-                                        <Element key={i} {...props}>
-                                            @{p.username}{i < roommateItems.length - 1 ? ", " : ""}
-                                        </Element>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </div>
+{/* Roommates + Roommates Rating (always together in the details column) */}
+{(roommateItems.length > 0 || LLrating) && (
+    <div className={styles.section}>
+        {roommateItems.length > 0 && (
+            <>
+                <h3 className={styles.h3}>Current Residents:</h3>
+                {roommateItems.map((p, i) => {
+                    const Element = p.id ? Link : "span";
+                    const props = p.id
+                        ? {
+                            to: `/profile/${p.id}`,
+                            className: `${styles.peopleLink} ${styles.underline}`,
+                            onClick: () => handleProfileClick(parseInt(p.id)),
+                          }
+                        : { className: styles.peopleLink };
 
+                    return (
+                        <Element key={i} {...props}>
+                            @{p.username}{i < roommateItems.length - 1 ? ", " : ""}
+                        </Element>
+                    );
+                })}
+            </>
+        )}
+
+        {LLrating && (
+            <div className={styles.roommateRatingBlock}>
+                <h4 className={styles.h3}>Roommates Rating:</h4>
+
+                <div className={styles.roommateRatingRow}>
+                    {[1, 2, 3, 4, 5].map((i) => (
+                        <img
+                            key={i}
+                            src={i <= LLrating ? filledStar : emptyStar}
+                            className={styles.reviewStarIcon}
+                            alt=""
+                        />
+                    ))}
+                </div>
+
+                {LLcomments && (
+                    <p className={styles.roommateComment}>
+                        {decodeHtml(LLcomments)}
+                    </p>
+                )}
+            </div>
+        )}
+    </div>
+)}
+                    </div>
                     {/* Bottom Section: Reviews & Comments */}
                     <div className={styles.bottomSections}>
                         
