@@ -17,6 +17,22 @@
 .unreadDot { width:10px; height:10px; border-radius:999px; background:#EE3F3C; flex:0 0 auto; }
 .loading, .empty { padding:18px; text-align:center; color:#666; }
 
+.alertError {
+  color: #991b1b;
+  background-color: #fef2f2;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 500;
+  border-style: solid;
+  border-color: #fecaca;
+  border-width: 1px;
+  /*width: 100%;*/
+  max-width: 300px;
+  box-sizing: border-box;
+  margin: 0 auto 0 auto;
+}
+
 @media (max-width:600px){
     .card{padding:12px;}
     .row{padding:12px;}

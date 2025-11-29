@@ -5,7 +5,7 @@ import profilePic from "../../assets/profile.png";
 
 // Your backend path
 const API_BASE_URL =
-  "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/yuktha/backend/";
+  "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/";
 
 // =======================================================
 // USER TAG UTILS
@@ -207,8 +207,10 @@ export default function CommentSection({ isClosed = false }) {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState("");
   const [userMap, setUserMap] = useState({});
-
   const [currentUserId, setCurrentUserId] = useState(0);
+
+  // NEW: Error state
+  const [errorMsg, setErrorMsg] = useState("");
 
   const { id } = useParams();
   const POST_ID = id;
@@ -220,14 +222,30 @@ export default function CommentSection({ isClosed = false }) {
     "commentId"
   );
 
+  // NEW: Clear error message after 5 seconds
+  useEffect(() => {
+    if (errorMsg) {
+      const timer = setTimeout(() => {
+        setErrorMsg("");
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [errorMsg]);
+
   // Fetch comments
   const fetchComments = useCallback(() => {
     if (!POST_ID) return;
 
     fetch(`${API_BASE_URL}get_comments.php?post_id=${POST_ID}`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error("Failed to load comments");
+        return r.json();
+      })
       .then(setComments)
-      .catch((err) => console.error("Comment Fetch Error:", err));
+      .catch((err) => {
+        console.error("Comment Fetch Error:", err);
+        setErrorMsg("Unable to retrieve comments. Please try again later.");
+      });
   }, [POST_ID]);
 
   // Initial load
@@ -235,7 +253,7 @@ export default function CommentSection({ isClosed = false }) {
     fetch(`${API_BASE_URL}get_user_info.php`)
       .then((r) => r.json())
       .then((d) => setCurrentUserId(d.user_id || 0))
-      .catch(() => {});
+      .catch(() => {}); // Silently fail for user info, not critical for viewing
 
     fetchComments();
   }, [fetchComments]);
@@ -266,7 +284,7 @@ export default function CommentSection({ isClosed = false }) {
   // Post comment
   const postCommentToBackend = (parentId, text) => {
     if (!text.trim() || !POST_ID || currentUserId === 0) {
-      alert("You must be logged in.");
+      setErrorMsg("You must be logged in to post a comment.");
       return;
     }
 
@@ -280,27 +298,53 @@ export default function CommentSection({ isClosed = false }) {
         parent_id: parentId,
       }),
     })
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error("Network response was not ok");
+        return r.json();
+      })
       .then((res) => {
-        if (!res.id) return;
+        // Handle logical backend errors
+        if (res.error) {
+          setErrorMsg(res.error);
+          return;
+        }
+        
+        if (!res.id) {
+          setErrorMsg("An unknown error occurred.");
+          return;
+        }
+
         fetchComments();
 
         if (location.search) {
           navigate(location.pathname, { replace: true });
         }
+      })
+      .catch((err) => {
+        console.error("Post Error:", err);
+        setErrorMsg("Failed to post comment. Please try again.");
       });
   };
 
   const handleAddComment = async () => {
     if (!newComment.trim()) return;
-    const processed = await convertMentionsToUserIds(newComment);
-    postCommentToBackend(0, processed);
-    setNewComment("");
+    
+    try {
+      const processed = await convertMentionsToUserIds(newComment);
+      postCommentToBackend(0, processed);
+      setNewComment("");
+    } catch (e) {
+      setErrorMsg("Error processing comment.");
+    }
   };
 
   const handleAddReply = async (parentId, txt) => {
-    const processed = await convertMentionsToUserIds(txt);
-    postCommentToBackend(parentId, processed);
+    try {
+      const processed = await convertMentionsToUserIds(txt);
+      postCommentToBackend(parentId, processed);
+    } catch (e) {
+      setErrorMsg("Error processing reply.");
+    }
   };
 
   return (
@@ -350,6 +394,13 @@ export default function CommentSection({ isClosed = false }) {
           />
         ))}
       </div>
+
+      {/* ERROR MESSAGE CONTAINER AT BOTTOM */}
+      {errorMsg && (
+        <div className={styles.errorContainer}>
+          <div className={styles.alertError}>{errorMsg}</div>
+        </div>
+      )}
     </div>
   );
 }

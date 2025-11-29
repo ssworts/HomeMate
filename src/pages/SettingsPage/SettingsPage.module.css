@@ -305,9 +305,9 @@
 .alertSuccess,
 .alertError {
     margin: 14px auto 0;
-    max-width: 480px;           /* matches ForgotPassword */
+    max-width: 300px;           /* matches ForgotPassword */
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 10px 12px; /*decide if we want this padding on all of the messges */
     font-size: 13px;
     text-align: center;
 }

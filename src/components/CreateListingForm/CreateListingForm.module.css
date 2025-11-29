@@ -1,4 +1,5 @@
 label {
+    /* Kept only for elements not inside a global .input-group */
     font-weight: bold;
 }
 
@@ -6,22 +7,15 @@ label {
     font-weight: normal;
 }
 
-.inputGroup {
+/* Renamed to a generic class since .inputGroup is now global .input-group */
+.formGroup {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     margin: 10px 20px;
 }
 
-.inputGroup input,
-.inputGroup textarea {
-    width: 100%;
-    padding: 0.6rem;
-    background-color: #f3e2d7;
-    border: none;
-    border-radius: 5px;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
-}
+/* Removed styling for input/textarea */
 
 .formActions {
     display: flex;
@@ -30,24 +24,24 @@ label {
 }
 
 .formActions button {
-    width: auto;
-    height: auto;
-    align-self: flex-end;
-    line-height: 1.2;
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
-    font-weight: bold;
+    /* Updated to match .confirmBtn style from SettingsPage */
+    background-color: #EE3F3C;
+    color: var(--nav-text); /* White text is a CSS variable in SettingsPage */
     border: none;
-    border-radius: 6px;
-    background-color: #EC221F;
-    color: white;
-    box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    padding: 12px 28px;
+    font-size: 18px;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    margin: 35px auto 0;
+    display: block;
+    width: fit-content;
+    transition: opacity 0.2s ease;
 }
 
 .formActions button:hover {
-    background-color: #c41c19;
+    opacity: 0.9;
+    background-color: #EE3F3C; /* Ensure color doesn't change on hover */
 }
 
 .component {
@@ -72,19 +66,16 @@ label {
 }
 
 /* Reset checkboxes so they’re not stretched */
-.inputGroup input[type="checkbox"] {
+.formGroup input[type="checkbox"] {
     width: auto;
     height: auto;
     margin-right: 0.5rem;
     transform: scale(1);
 }
 
-.inputGroup.fullWidth {
-    grid-column: span 2;
-}
 
 /* Per-field error text (kept small) */
-.inputGroup p,
+.formGroup p,
 .fieldError {
     color: #d93025; /* Google-red style */
     font-size: 0.85rem;
@@ -141,7 +132,7 @@ input[type="file"]::file-selector-button:hover {
     .component {
         grid-template-columns: 1fr;
     }
-    .inputGroup {
+    .formGroup { /* Updated class name */
         margin: 0;
     }
 }
@@ -159,7 +150,7 @@ input[type="file"]::file-selector-button:hover {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 6px;
-    background-color: #f3e2d7;
+    background-color: #f3e2d7; /* Keep original background for file list */
     padding: 6px 10px;
     border-radius: 6px;
 }
@@ -176,4 +167,49 @@ input[type="file"]::file-selector-button:hover {
 
 .removeButton:hover {
     background: #c51c18;
+}
+
+/* NEW: Styles for textarea and rating wrapper to fit the input-group styling */
+.descriptionTextarea,
+.commentsTextarea {
+    /* Use the global input styling for the textarea */
+    width: 100%;
+    font-size: 22px;
+    padding: 14px 18px;
+    border: 3px solid #bdbdbd;
+    border-radius: 16px;
+    background: #e6e6e6;
+    outline: none;
+    box-sizing: border-box; /* To respect padding within the width */
+}
+.descriptionTextarea:focus,
+.commentsTextarea:focus {
+    border-color: #999;
+    background: #f0f0f0;
+}
+
+/* Wrapper for the rating to give it margin similar to an input group */
+.ratingGroup {
+    margin: 18px 0; /* Matches global input-group margin */
+}
+
+/* Shared row for two inputs, pulled from SettingsPage.module.css */
+/* Add the missing row/half styles here as we need them in this file */
+.row {
+    display: flex;
+    gap: 24px;
+    margin: 18px 0;
+}
+
+.half {
+    flex: 1;
+}
+
+/* Adjustments for mobile view of the row */
+@media (max-width: 640px) {
+    .row {
+        flex-direction: column;
+        gap: 0;
+        margin: 12px 0;
+    }
 }

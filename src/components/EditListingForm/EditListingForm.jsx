@@ -62,14 +62,15 @@ export default function EditListingPage() {
         }
     }, [listing, reset]);
 
+    // UPDATED: Clear field-level validation errors after 5 seconds (was 3000)
     useEffect(() => {
         if (Object.keys(errors).length > 0) {
             const timer = setTimeout(() => {
                 clearErrors();
-            }, 3000);
+            }, 5000);
             return () => clearTimeout(timer);
         }
-    }, [submitCount, errors]);
+    }, [submitCount, errors, clearErrors]);
 
     //fetch post data to prefill form
     const { id } = useParams(); // get post id from previous page via dynamic routing (it's in the url)
@@ -132,6 +133,18 @@ export default function EditListingPage() {
     // 🔔 Same pattern as SettingsPage: flash banner (success/error)
     const [flash, setFlash] = useState({ type: "", text: "" });
     const showFlash = (text, type = "error") => setFlash({ type, text });
+
+    // NEW: useEffect hook to dismiss flash error messages after 5 seconds
+    useEffect(() => {
+        if (flash.text && flash.type === "error") {
+            const timer = setTimeout(() => {
+                setFlash({ type: "", text: "" }); // Clear the message
+            }, 5000);
+
+            // Cleanup function to clear the timeout if the component unmounts or flash changes
+            return () => clearTimeout(timer);
+        }
+    }, [flash]);
 
     const onError = () => {
         showFlash("Please fill out all required fields", "error");

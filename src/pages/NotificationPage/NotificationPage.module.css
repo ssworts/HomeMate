@@ -186,6 +186,38 @@
     display: block;      /* Ensures the link block covers the entire notification item */
 }
 
+.alertSuccess {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  margin: 12px 16px 0 16px; /* Aligned with container padding */
+}
+
+/* Using the specific style found at the bottom of RegisterPage.module.css */
+.alertError {
+  color: #991b1b;
+  background-color: #fef2f2;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  /*margin: 12px 16px 0 16px; /* Aligned with container padding */
+  margin: 12px auto 0 auto;
+  font-weight: 500;
+  max-width: 300px; /*Same as other page */
+  border-style: solid;
+  border-color: #fecaca;
+  border-width: 1px;
+}
+
+/* Ensure the paragraph inside doesn't add extra spacing */
+.alertSuccess p, 
+.alertError p {
+    margin: 0;
+}
+
 
 /* --- MOBILE RESPONSIVENESS (From MessagesPage.module.css) --- */
 

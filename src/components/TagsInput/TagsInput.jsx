@@ -42,6 +42,7 @@ export default function TagInput({ control, name, label }) {
             ))}
             <input
               type="text"
+              style={{ flexGrow: 1, minWidth: '100px' }}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={(e) => {
@@ -52,7 +53,7 @@ export default function TagInput({ control, name, label }) {
                 }
               }}
               placeholder="Type and press Enter"
-              style={{ border: "1px solid #ccc", padding: "4px 8px", borderRadius: "6px" }}
+              
             />
           </div>
         </div>
