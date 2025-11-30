@@ -172,7 +172,7 @@ export default function EditListingPage() {
         }
         const address =
             data.addressLine1 + (data.addressLine2 ? " " + data.addressLine2 : "");
-        formData.append("address", address);
+        formData.append("addr", address);
 
         for (const key in data) {
             if (key === "addressLine1" || key === "addressLine2" || key === "images") continue;
