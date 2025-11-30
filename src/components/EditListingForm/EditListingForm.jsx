@@ -33,8 +33,8 @@ export default function EditListingPage() {
             const arrRoommates = Array.isArray(listing.roommates) ? listing.roommates : [];
             const roommates = arrRoommates.map(r => {
                 if (typeof r === "string") {
-                    const [name, id] = r.split("|");
-                    return { name, id };
+                    const [username, id] = r.split("|");
+                    return { username, id };
                 }
                 return r;
             });
