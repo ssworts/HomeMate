@@ -319,6 +319,12 @@ export default function HouseListingGeneric() {
         ? (rawAvatar.startsWith("http") ? rawAvatar : `${BASE_URL}backend/${rawAvatar}`)
         : null;
 
+    // Helper for review avatars
+    const buildAvatarUrl = (path) => {
+        if (!path) return null;
+        return path.startsWith("http") ? path : `${BASE_URL}backend/${path}`;
+    };
+
     // Images
     const imgPathsArr = Array.isArray(img_paths)
         ? img_paths.filter(Boolean)
@@ -410,7 +416,10 @@ export default function HouseListingGeneric() {
     // Reviews List (Fallback to LLcomments if no modern reviews exist)
     let reviews = [];
     if (Array.isArray(listing.reviews)) {
-        reviews = listing.reviews;
+        reviews = listing.reviews.map((rev) => ({
+            ...rev,
+            avatar_url: buildAvatarUrl(rev.avatar_url),
+        }));
     } else if (LLcomments) {
         reviews = [{
             id: 1,
@@ -421,7 +430,7 @@ export default function HouseListingGeneric() {
             avatar_url: avatarUrl || profilePic,
         }];
     }
-    
+
     const totalReviews = reviews.length;
     const MAX_INITIAL_REVIEWS = 3;
     const visibleReviews = showAllReviews ? reviews : reviews.slice(0, MAX_INITIAL_REVIEWS);
@@ -655,21 +664,37 @@ export default function HouseListingGeneric() {
                                         {visibleReviews.map((rev) => (
                                             <article key={rev.id} className={styles.reviewCard}>
                                                 <header className={styles.reviewHeader}>
-                                                    <img className={styles.reviewAvatar} src={rev.avatar_url || profilePic} alt="User" onError={(e) => e.currentTarget.src = profilePic} />
-                                                    <div className={styles.reviewMeta}>
-                                                        <div className={styles.reviewName}>{(rev.author_name || "Resident").replace(/^@/, "")}</div>
-                                                        <div className={styles.reviewSubline}>
-                                                            {rev.location && <span>{rev.location} • </span>}
-                                                            {rev.created_at && <span>{rev.created_at}</span>}
-                                                        </div>
-                                                        {rev.stars != null && (
-                                                            <div className={styles.reviewStarsRow}>
-                                                                {[...Array(5)].map((_, i) => (
-                                                                    <img key={i} src={i < rev.stars ? filledStar : emptyStar} className={styles.reviewStarIcon} alt="" />
-                                                                ))}
+                                                    <div className={styles.reviewTopRow}>
+                                                        <img
+                                                            className={styles.reviewAvatar}
+                                                            src={rev.avatar_url || profilePic}
+                                                            alt="User"
+                                                            onError={(e) => (e.currentTarget.src = profilePic)}
+                                                        />
+
+                                                        <div className={styles.reviewMeta}>
+                                                            <div className={styles.reviewName}>
+                                                                {(rev.author_name || "Resident").replace(/^@/, "")}
                                                             </div>
-                                                        )}
+                                                            <div className={styles.reviewSubline}>
+                                                                {rev.location && <span>{rev.location} • </span>}
+                                                                {rev.created_at && <span>{rev.created_at}</span>}
+                                                            </div>
+                                                        </div>
                                                     </div>
+
+                                                    {rev.stars != null && (
+                                                        <div className={styles.reviewStarsRow}>
+                                                            {[...Array(5)].map((_, i) => (
+                                                                <img
+                                                                    key={i}
+                                                                    src={i < rev.stars ? filledStar : emptyStar}
+                                                                    className={styles.reviewStarIcon}
+                                                                    alt=""
+                                                                />
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                 </header>
                                                 <p className={styles.reviewText}>{rev.text}</p>
                                             </article>
@@ -677,7 +702,7 @@ export default function HouseListingGeneric() {
                                     </div>
                                     {totalReviews > MAX_INITIAL_REVIEWS && (
                                         <button type="button" className={styles.showMoreBtn} onClick={() => setShowAllReviews(prev => !prev)}>
-                                            {showAllReviews ? "Show fewer reviews" : `Show all ${totalReviews} reviews`}
+                                            {showAllReviews ? "Show less" : `Show all ${totalReviews} reviews`}
                                         </button>
                                     )}
                                 </>
