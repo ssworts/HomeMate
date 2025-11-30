@@ -181,7 +181,7 @@ export default function EditListingPage() {
                 if (Array.isArray(data.roommates)) {
                     data.roommates.forEach((r) => {
                         if (r && typeof r === "object" && "id" in r) {
-                            formData.append("roommates[]", `${r.name}|${r.id}`);
+                            formData.append("roommates[]", `${r.username}|${r.id}`);
                         } else if (typeof r === "string") {
                             formData.append("roommates[]", r.trim());
                         }
