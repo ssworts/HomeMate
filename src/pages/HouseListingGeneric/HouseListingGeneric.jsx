@@ -45,6 +45,7 @@ function CategoryIcon({ type }) {
         neighborhood: locationMarkerIcon,
         rent_price: priceTagIcon,
         wifi: wifiIcon,
+        parking: parkingUtilities,
     };
 
     const src = icons[type];
@@ -93,6 +94,7 @@ export default function HouseListingGeneric() {
         neighborhood: 0,
         rent_price: 0,
         wifi: 0,
+        parking: 0,
     });
     const [reviewText, setReviewText] = useState("");
     const [submittingReview, setSubmittingReview] = useState(false);
@@ -369,33 +371,41 @@ export default function HouseListingGeneric() {
         { key: "neighborhood", label: "Neighborhood", iconKey: "neighborhood", value: listing.neighborhood_rating ?? null, description: "Safety, cleanliness, and convenience of the area." },
         { key: "rent_price", label: "Rent Price", iconKey: "rent_price", value: listing.rent_price_rating ?? null, description: "Fairness of rent for the value provided." },
         { key: "wifi", label: "Wi-Fi", iconKey: "wifi", value: listing.wifi_rating ?? null, description: "Internet reliability and speed." },
+        {key: "parking", label: "Parking", iconKey: "parking", value: listing.parking_rating ?? null, description: "Availability, proximity, and ease of parking.",},
     ];
 
-    // Split categories for Grid Layout (4 top, 4 bottom - 1 empty)
-    const ratingCategoriesDisplay = [...ratingCategories, { key: "blank_slot" }];
-    const firstRow = ratingCategoriesDisplay.slice(0, 4);
-    const secondRow = ratingCategoriesDisplay.slice(4, 8);
+    // Split categories for Grid Layout (4 top, 4 bottom)
+    const firstRow = ratingCategories.slice(0, 4);
+    const secondRow = ratingCategories.slice(4, 8);
 
-    const renderRatingCard = (cat) => {
-        if (cat.key === "blank_slot") return <div key={cat.key} className={`${styles.ratingCard} ${styles.ratingCardEmpty}`} />;
-        
-        return (
-            <div key={cat.key} className={styles.ratingCard}>
-                <div className={styles.ratingTopRow}>
-                    <div className={styles.ratingLabelRow}>
-                        <span className={styles.ratingIcon}><CategoryIcon type={cat.iconKey} /></span>
-                        <span className={styles.ratingLabel}>{cat.label}</span>
-                    </div>
-                    <span className={cat.value != null ? styles.ratingValue : styles.ratingValueMuted}>
-                        {cat.value != null ? Number(cat.value).toFixed(1) : "—"}
-                    </span>
+    const renderRatingCard = (cat) => (
+        <div key={cat.key} className={styles.ratingCard}>
+            <div className={styles.ratingTopRow}>
+                <div className={styles.ratingLabelRow}>
+                <span className={styles.ratingIcon}>
+                    <CategoryIcon type={cat.iconKey} />
+                </span>
+                    <span className={styles.ratingLabel}>{cat.label}</span>
                 </div>
-                <button type="button" className={styles.infoButton} onClick={() => setActiveCategory(cat)}>
-                    <span className={styles.infoIcon}>i</span>
-                </button>
+                <span
+                    className={
+                        cat.value != null
+                            ? styles.ratingValue
+                            : styles.ratingValueMuted
+                    }
+                >
+                {cat.value != null ? Number(cat.value).toFixed(1) : "—"}
+            </span>
             </div>
-        );
-    };
+            <button
+                type="button"
+                className={styles.infoButton}
+                onClick={() => setActiveCategory(cat)}
+            >
+                <span className={styles.infoIcon}>i</span>
+            </button>
+        </div>
+    );
 
     // Reviews List (Fallback to LLcomments if no modern reviews exist)
     let reviews = [];
