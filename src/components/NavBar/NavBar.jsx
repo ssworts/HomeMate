@@ -6,7 +6,8 @@ import { Link } from "react-router-dom";
 import styles from "./NavBar.module.css";
 import home_icon from "../../assets/navbar-home.png";
 import settings_icon from "../../assets/settings-icon.png";
-import notif_icon from "../../assets/notificationWhite.png"
+import notif_icon from "../../assets/notificationWhite.png";
+import saved_icon from "../../assets/saved_icon.png";
 
 const API_BASE_URL = "https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/";
 
@@ -135,6 +136,12 @@ export default function NavBar() {
                 <span className={styles.navShowIcon}>
                     <Link to="/settings" style={iconBtn}>
                         <img alt="Settings" height="28" width="28" src={settings_icon} />
+                    </Link>
+                </span>
+
+                <span className={styles.navShowIcon}>
+                    <Link to="/saved" style={iconBtn}>
+                        <img alt="Saved" height="28" width="28" src={saved_icon} />
                     </Link>
                 </span>
 

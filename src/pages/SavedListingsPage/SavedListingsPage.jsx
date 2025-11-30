@@ -120,6 +120,7 @@ export default function SavedListingsPage() {
     return (
         <div className={styles.page}>
             <NavBar />
+            <h1 style={{textAlign: "center", margin: "24px 0",}}>Saved Listings</h1>
             {/* LISTINGS */}
       {isLoading ? (
         <div className="container">Loading…</div>
