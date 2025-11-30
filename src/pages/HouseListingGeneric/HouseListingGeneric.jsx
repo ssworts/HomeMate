@@ -33,7 +33,6 @@ import { BASE_URL } from "../../App";
 import CommentSection from "../../components/CommentSection/CommentSection";
 import MapViewListing from "../../components/MapViewListing/MapViewListing";
 import SaveButton from "../../components/SaveButton/SaveButton";
-import EditListingButton from "../../components/EditListingButton/EditListingButton";
 
 // Helper Component for Rating Icons
 function CategoryIcon({ type }) {
@@ -442,25 +441,6 @@ export default function HouseListingGeneric() {
 
             <main className={styles.page}>
                 <section className={styles.card}>
-
-                    {/* Top Actions (Close/Reopen) */}
-                    {isCreator && (
-                        <div className={styles.topActions}>
-                            <button
-                                className={closed ? styles.reopenButton : styles.closeButton}
-                                onClick={() => setShowClosePopup(true)}
-                            >
-                                {closed ? "Re-open" : "Close"} Listing
-                            </button>
-                        </div>
-                    )}
-
-                    {closed === 1 && !isCreator && (
-                        <div className={styles.topActions}>
-                            <span className={styles.closedStatus}>LISTING CLOSED</span>
-                        </div>
-                    )}
-
                     {/* Desktop Image Carousel + Map */}
                     <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
                         <div className={styles.imgPlusEdit}>
@@ -716,12 +696,25 @@ export default function HouseListingGeneric() {
                     </div>
                 </section>
 
-                {/* Edit Button (Conditional) */}
+                {/* Edit and close listing buttons */}
                 {userId == creator && (
-                    <div className={styles.editButton}>
-                        <EditListingButton postId={post_id} />
+                    <div className={styles.bottomActionRow}>
+                        <button
+                            className={styles.editListingBtn}
+                            onClick={() => navigate(`/edit-listing/${post_id}`)}
+                        >
+                            Edit Listing
+                        </button>
+
+                        <button
+                            className={styles.closeListingBtn}
+                            onClick={() => setShowClosePopup(true)}
+                        >
+                            {closed ? "Re-open Listing" : "Close Listing"}
+                        </button>
                     </div>
                 )}
+
             </main>
 
             {/* --- POPUPS --- */}
