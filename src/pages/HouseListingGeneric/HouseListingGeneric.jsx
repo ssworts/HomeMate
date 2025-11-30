@@ -386,29 +386,28 @@ export default function HouseListingGeneric() {
     const renderRatingCard = (cat) => (
         <div key={cat.key} className={styles.ratingCard}>
             <div className={styles.ratingTopRow}>
-                <div className={styles.ratingLabelRow}>
-                <span className={styles.ratingIcon}>
-                    <CategoryIcon type={cat.iconKey} />
-                </span>
-                    <span className={styles.ratingLabel}>{cat.label}</span>
+                <div
+                    className={styles.ratingLabelRowClickable}
+                    onClick={() => setActiveCategory(cat)}
+                >
+        <span className={styles.ratingIcon}>
+          <CategoryIcon type={cat.iconKey} />
+        </span>
+
+                    {/* Make label clickable */}
+                    <span className={styles.ratingLabelClickable}>
+          {cat.label}
+        </span>
                 </div>
+
                 <span
                     className={
-                        cat.value != null
-                            ? styles.ratingValue
-                            : styles.ratingValueMuted
+                        cat.value != null ? styles.ratingValue : styles.ratingValueMuted
                     }
                 >
-                {cat.value != null ? Number(cat.value).toFixed(1) : "—"}
-            </span>
+        {cat.value != null ? Number(cat.value).toFixed(1) : "—"}
+      </span>
             </div>
-            <button
-                type="button"
-                className={styles.infoButton}
-                onClick={() => setActiveCategory(cat)}
-            >
-                <span className={styles.infoIcon}>i</span>
-            </button>
         </div>
     );
 

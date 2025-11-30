@@ -369,7 +369,7 @@
 
 .ratingCard {
     border-right: 1px solid #f1f1f1;
-    padding-right: 12px;
+    padding: 8px 12px 10px 0;   /* top | right | bottom | left */
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -387,7 +387,7 @@
 
 .ratingLabelRow {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
 }
 
@@ -399,9 +399,23 @@
     justify-content: center;
 }
 
-.ratingLabel {
+.ratingLabelClickable {
     font-size: 20px;
     font-weight: 700;
+    cursor: pointer;
+    color: inherit;
+}
+
+.ratingLabelRowClickable {
+    display: flex;
+    align-items: center;   /* match original */
+    gap: 8px;              /* match original */
+    cursor: pointer;
+}
+
+.ratingLabelRowClickable:hover .ratingLabelClickable {
+    text-decoration: underline;
+    color: #ee3f3c;   /* website red */
 }
 
 .ratingValue {
@@ -434,23 +448,27 @@
 .ratingImgIcon_parking { transform: scale(1.3);}
 
 .infoButton {
-    align-self: flex-start;
     border: none;
     background: transparent;
     padding: 0;
     cursor: pointer;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
+    margin-left: 4px;
+    transform: translateY(-4px);  /* bump it up like a superscript */
 }
 
+
 .infoIcon {
-    width: 16px;
-    height: 16px;
+    width: 14px;              /* a bit smaller */
+    height: 14px;
     border-radius: 50%;
     background: #1d73e8;
     color: #fff;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
