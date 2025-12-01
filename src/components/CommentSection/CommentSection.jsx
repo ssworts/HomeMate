@@ -47,7 +47,8 @@ const parseCommentText = (text, userMap) => {
       parts.push(text.substring(lastIndex, offset));
     }
 
-    const displayName = userMap[userId] || `user${userId}`;
+    // UPDATED: Use the map, or fallback gracefully, but do not assume 'userX'
+    const displayName = userMap[userId] || `unknown`; //unkown should not be possible on new version
 
     parts.push(
       <Link
@@ -68,24 +69,6 @@ const parseCommentText = (text, userMap) => {
   }
 
   return parts;
-};
-
-// Extract all [USER_ID:x] tags
-const extractTaggedUserIds = (comments) => {
-  const ids = new Set();
-
-  const walk = (items) => {
-    items.forEach((item) => {
-      if (item.text) {
-        const matches = [...item.text.matchAll(USER_ID_TAG_REGEX)];
-        matches.forEach((m) => ids.add(m[1]));
-      }
-      if (item.replies?.length) walk(item.replies);
-    });
-  };
-
-  walk(comments);
-  return [...ids];
 };
 
 // =======================================================
@@ -128,6 +111,7 @@ function CommentItem({
 
   const profileSrc = comment.user.avatarPath || profilePic;
 
+  // Pass the userMap to the parser
   const parsed = parseCommentText(comment.text, userMap);
 
   const isHighlighted = String(comment.id) === highlightedCommentId;
@@ -208,8 +192,6 @@ export default function CommentSection({ isClosed = false }) {
   const [newComment, setNewComment] = useState("");
   const [userMap, setUserMap] = useState({});
   const [currentUserId, setCurrentUserId] = useState(0);
-
-  // NEW: Error state
   const [errorMsg, setErrorMsg] = useState("");
 
   const { id } = useParams();
@@ -222,7 +204,6 @@ export default function CommentSection({ isClosed = false }) {
     "commentId"
   );
 
-  // NEW: Clear error message after 5 seconds
   useEffect(() => {
     if (errorMsg) {
       const timer = setTimeout(() => {
@@ -232,7 +213,7 @@ export default function CommentSection({ isClosed = false }) {
     }
   }, [errorMsg]);
 
-  // Fetch comments
+  // UPDATED: Fetch comments AND the map of mentioned users in one go
   const fetchComments = useCallback(() => {
     if (!POST_ID) return;
 
@@ -241,7 +222,16 @@ export default function CommentSection({ isClosed = false }) {
         if (!r.ok) throw new Error("Failed to load comments");
         return r.json();
       })
-      .then(setComments)
+      .then((data) => {
+        // Handle legacy array response just in case, or new object response
+        if (Array.isArray(data)) {
+            setComments(data);
+        } else {
+            setComments(data.comments || []);
+            // Merge the new map from backend with any existing map
+            setUserMap(prev => ({ ...prev, ...data.userMap }));
+        }
+      })
       .catch((err) => {
         console.error("Comment Fetch Error:", err);
         setErrorMsg("Unable to retrieve comments. Please try again later.");
@@ -253,33 +243,13 @@ export default function CommentSection({ isClosed = false }) {
     fetch(`${API_BASE_URL}get_user_info.php`)
       .then((r) => r.json())
       .then((d) => setCurrentUserId(d.user_id || 0))
-      .catch(() => {}); // Silently fail for user info, not critical for viewing
+      .catch(() => {}); 
 
     fetchComments();
   }, [fetchComments]);
 
-  // Fetch usernames for tags
-  useEffect(() => {
-    if (!comments.length) return;
-
-    const ids = extractTaggedUserIds(comments);
-    if (!ids.length) return;
-
-    fetch(`${API_BASE_URL}get_usernames_by_id.php`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_ids: ids }),
-    })
-      .then((r) => r.json())
-      .then((rows) => {
-        const m = {};
-        rows.forEach((u) => {
-          m[String(u.id)] = u.username;
-        });
-        setUserMap(m);
-      })
-      .catch((err) => console.error("Tag fetch:", err));
-  }, [comments]);
+  // NOTE: Removed the useEffect that called `get_usernames_by_id.php`. 
+  // It is no longer needed because get_comments.php returns the data.
 
   // Post comment
   const postCommentToBackend = (parentId, text) => {
@@ -303,7 +273,6 @@ export default function CommentSection({ isClosed = false }) {
         return r.json();
       })
       .then((res) => {
-        // Handle logical backend errors
         if (res.error) {
           setErrorMsg(res.error);
           return;
@@ -328,7 +297,6 @@ export default function CommentSection({ isClosed = false }) {
 
   const handleAddComment = async () => {
     if (!newComment.trim()) return;
-    
     try {
       const processed = await convertMentionsToUserIds(newComment);
       postCommentToBackend(0, processed);
@@ -395,7 +363,6 @@ export default function CommentSection({ isClosed = false }) {
         ))}
       </div>
 
-      {/* ERROR MESSAGE CONTAINER AT BOTTOM */}
       {errorMsg && (
         <div className={styles.errorContainer}>
           <div className={styles.alertError}>{errorMsg}</div>

@@ -21,6 +21,9 @@ export default function HomePage() {
   const [showFilters, setShowFilters] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedListing, setSelectedListing] = useState(null);
+  // NEW: State to hold the current logged-in user's ID
+  const [currentUserId, setCurrentUserId] = useState(null); 
+
 
   const [filters, setFilters] = useState({
     minPrice: "",
@@ -38,10 +41,21 @@ export default function HomePage() {
   const API_URL = `${BASE_URL}backend/get_homepage.php`;
   const navigate = useNavigate();
 
-  // ---------------- FETCH LISTINGS ----------------
+  // ---------------- FETCH LISTINGS & CURRENT USER ----------------
   useEffect(() => {
     let cancelled = false;
 
+    // Fetch current logged-in user ID
+    fetch(`${BASE_URL}backend/get_user_info.php`)
+      .then((r) => r.json())
+      .then((d) => {
+        // Assuming the backend returns { user_id: 123 }
+        if (!cancelled) {
+            setCurrentUserId(d.user_id || null);
+        }
+      })
+      .catch((err) => console.error("Could not fetch user info:", err));
+      
     async function fetchListings() {
       setIsLoading(true);
       try {
@@ -76,7 +90,8 @@ export default function HomePage() {
 
           return {
             id: item.post_id,
-            authorId: item.user_id || item.creator || item.owner_id || null,
+            // Ensure authorId is consistently a number/string for comparison
+            authorId: String(item.user_id || item.creator || item.owner_id || ''),
             img: imgSrc,
             title: item.title || "",
             price: Number(
@@ -105,6 +120,7 @@ export default function HomePage() {
                   .map((t) => t.trim().toLowerCase())
                   .filter((t) => t.length > 0),
             pageLink: item.post_id,
+            closed: item.closed == 1, 
           };
         });
 
@@ -128,6 +144,7 @@ export default function HomePage() {
       cancelled = true;
     };
   }, [scope, API_URL]);
+
 
   // ---------------- FILTER + SEARCH ----------------
   const applyFiltersAndSearch = (searchQuery, appliedFilters) => {
@@ -209,6 +226,16 @@ export default function HomePage() {
 
   // ---------------- CARD CLICK (whole white box) ----------------
   const handleCardClick = async (listing) => {
+    // Check if the current user is the owner of the listing (Case 1)
+    const isOwner = currentUserId && (String(currentUserId) === listing.authorId);
+
+    // If the listing is closed AND the user is NOT the owner, block navigation (Case 2)
+    if (listing.closed && !isOwner) {
+      console.log(`Listing ${listing.pageLink} is closed. Navigation blocked for non-owner.`);
+      return; 
+    }
+    
+    // Proceed with click tracking and navigation for public or owner access
     try {
       await fetch(`${BASE_URL}backend/track_event.php`, {
         method: "POST",
@@ -244,12 +271,12 @@ export default function HomePage() {
 
         <div className={styles.topRight}>
           <button
-  className={styles.filterButton}
-  onClick={() => setShowFilters(true)}
-  aria-label="Filters"
->
-  <img src={filterIcon} alt="" className={styles.filterIcon} />
-</button>
+            className={styles.filterButton}
+            onClick={() => setShowFilters(true)}
+            aria-label="Filters"
+          >
+            <img src={filterIcon} alt="" className={styles.filterIcon} />
+          </button>
 
 
           <div className={styles.scopeToggle}>
@@ -306,7 +333,14 @@ export default function HomePage() {
 
               {/* IMAGE */}
               <div className={styles.imageWrap}>
-                <img src={l.img} alt="Listing" />
+                <img 
+                  src={l.img} 
+                  alt="Listing" 
+                  className={l.closed ? styles.grayscaleClosed : ''} 
+                />
+                {l.closed && (
+                  <div className={styles.closedOverlay}>CLOSED</div>
+                )}
               </div>
 
               {/* BOTTOM META - Price, beds/baths, address */}

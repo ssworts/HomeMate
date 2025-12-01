@@ -342,6 +342,29 @@
   font-weight: 700;
 }
 
+.grayscaleClosed {
+	filter: grayscale(100%);
+	opacity: 0.75;
+}
+
+.closedOverlay {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	background-color: rgba(238, 63, 60, 0.85);
+	color: white;
+	padding: 6px 12px;
+	border-radius: 6px;
+	font-weight: 700;
+	font-size: 0.95rem;
+	pointer-events: none;
+	z-index: 5;
+	white-space: nowrap;
+	text-shadow: 0 0 4px rgba(0,0,0,0.4);
+	border: 1px solid white;
+}
+
 .closeBtn {
   width: 40px;
   height: 40px;
