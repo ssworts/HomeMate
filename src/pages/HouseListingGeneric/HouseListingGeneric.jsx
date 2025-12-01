@@ -486,7 +486,7 @@ export default function HouseListingGeneric() {
                         <div className={styles.topline}>
                             {rent && bed && (
                                 <h1 className={styles.price}>
-                                    ${rent}/month <span className={styles.sub}>(${Math.ceil(rent / bed)}/room)</span>
+                                    ${rent}/month
                                 </h1>
                             )}
                             {addr && <p className={styles.addr}>{addr}</p>}
