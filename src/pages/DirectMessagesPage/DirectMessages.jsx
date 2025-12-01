@@ -52,8 +52,9 @@ export default function DirectMessagePage() {
 
     const [flash, setFlash] = useState({ type: "", text: "" });
     const flashTimerRef = useRef(null);
+    const errTimerRef = useRef(null); // Ref for the error message timeout
 
-    function showFlash(text, type = "error", ms = 4000) {
+    function showFlash(text, type = "error", ms = 5000) {
         setFlash({ type, text });
         if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
         flashTimerRef.current = setTimeout(() => setFlash({ type: "", text: "" }), ms);
@@ -62,6 +63,7 @@ export default function DirectMessagePage() {
     useEffect(() => {
         return () => {
             if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+            if (errTimerRef.current) clearTimeout(errTimerRef.current); // Clear on unmount
         };
     }, []);
 
@@ -77,7 +79,7 @@ export default function DirectMessagePage() {
             const data = await res.json();
 
             if (!res.ok || !data.success || !data.profile) {
-                throw new Error(data.error || "Failed to load user.");
+                throw new Error("Failed to load conversation. Please try again later");
             }
 
             setOtherUser({
@@ -103,7 +105,7 @@ export default function DirectMessagePage() {
         const data = await res.json();
 
         if (!res.ok || data.error)
-            throw new Error(data.error || "Failed to load conversation.");
+            throw new Error("Failed to load conversation. Please try again later");
 
         // Merge teammate + your username
         setOtherUser({
@@ -127,17 +129,33 @@ export default function DirectMessagePage() {
 
     useEffect(() => {
         let alive = true;
+        
+        // Clear previous error timer
+        if (errTimerRef.current) clearTimeout(errTimerRef.current);
+        setErr(""); // Clear any previous error message
+
         (async () => {
             try {
                 await loadConversation();
             } catch (e) {
-                if (alive) setErr(e.message);
+                if (alive) {
+                    const errorMsg = "Failed to load conversation. Please try again later";
+                    setErr(errorMsg);
+                    
+                    // NEW: Set timeout to clear the error after 5000ms (5 seconds)
+                    errTimerRef.current = setTimeout(() => {
+                        setErr("");
+                        errTimerRef.current = null;
+                    }, 5000);
+                }
             } finally {
                 if (alive) setLoading(false);
             }
         })();
         return () => {
             alive = false;
+            // Also clear the error timer on effect cleanup
+            if (errTimerRef.current) clearTimeout(errTimerRef.current);
         };
     }, [threadId, userId]);
 
@@ -259,7 +277,7 @@ export default function DirectMessagePage() {
             const data = await res.json();
 
             if (!res.ok || data.error) {
-                showFlash(data.error || "Send failed.");
+                showFlash("Error sending message. Please try again later");
                 return;
             }
 
@@ -271,7 +289,7 @@ export default function DirectMessagePage() {
                 navigate(`/messages/${data.conversation_id}`);
             }
         } catch (e) {
-            showFlash("Network error.");
+            showFlash("Error sending message. Please try again later");
         }
     };
 
@@ -324,7 +342,7 @@ export default function DirectMessagePage() {
             <div className={styles.chatWrap}>
                 <div className={styles.scroller}>
                     {loading && <div>Loading…</div>}
-                    {err && <div style={{ color: "crimson" }}>{err}</div>}
+                    {err && <div className={styles.alertError}>{err}</div>} {/* Use {err} here */}
 
                     {messages.map((m) => (
                         <div key={m.id} className={m.is_me ? styles.rowMe : styles.rowThem}>

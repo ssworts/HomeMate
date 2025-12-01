@@ -150,13 +150,94 @@
 
 /* CENTER "YOU'RE ALL CAUGHT UP!" */
 .noNotifications {
-  list-style: none;
+   list-style: none;
   text-align: center !important;
   font-size: 20px;
   font-weight: 600;
   color: var(--muted);
   padding: 40px 0;
-  width: 100%;
+
+    width: 100%;
   display: flex;
   justify-content: center;
+
+}
+
+.notificationLink {
+    text-decoration: none; /* Removes the default underline */
+    color: inherit;      /* Inherits the text color from the parent (e.g., black or current color) */
+    display: block;      /* Ensures the link block covers the entire notification item */
+}
+
+.alertSuccess {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  margin: 12px 16px 0 16px; /* Aligned with container padding */
+}
+
+/* Using the specific style found at the bottom of RegisterPage.module.css */
+.alertError {
+  color: #EE3F3C;
+  background-color: #fef2f2;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  /*margin: 12px 16px 0 16px; /* Aligned with container padding */
+  margin: 12px auto 0 auto;
+  font-weight: 500;
+  max-width: 300px; /*Same as other page */
+  border-style: solid;
+  border-color: #fecaca;
+  border-width: 1px;
+}
+
+/* Ensure the paragraph inside doesn't add extra spacing */
+.alertSuccess p, 
+.alertError p {
+    margin: 0;
+}
+
+
+/* --- MOBILE RESPONSIVENESS (From MessagesPage.module.css) --- */
+
+@media (max-width: 600px) {
+  .pageContainer {
+    width: 100%;
+    margin: 0;
+  }
+  
+  .notificationContainer {
+    border-radius: 0;
+    box-shadow: none;
+    border-left: none;
+    border-right: none;
+  }
+
+  .header {
+    font-size: 24px;
+    padding: 14px 16px;
+  }
+
+  .notificationList {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+
+  .notificationItem {
+    padding: 12px 14px;
+    border-radius: 12px;
+    gap: 6px;
+  }
+
+  .notificationSender {
+    font-size: 18px;
+  }
+
+  .notificationMessage {
+    font-size: 14px;
+  }
 }

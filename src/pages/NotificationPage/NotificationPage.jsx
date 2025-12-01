@@ -33,16 +33,9 @@ const parseNotificationData = (message) => {
     } else if (part.startsWith('comment_id=')) {
       commentId = part.split('=')[1].trim();
     } else if (part.startsWith('comment_content=')) { 
-      // Get the URL-encoded content string after 'comment_content='
       let rawEncodedContent = part.split('=').slice(1).join('=').trim();
-      
-      // 🔑 FIX START: Replace '+' (used by PHP's urlencode for spaces) with '%20' 
-      // so JavaScript's decodeURIComponent can correctly interpret it as a space.
       let correctedEncodedContent = rawEncodedContent.replace(/\+/g, '%20');
-
-      // Decode the corrected string
       commentContent = decodeURIComponent(correctedEncodedContent);
-      // 🔑 FIX END
     }
   }
 
@@ -57,7 +50,6 @@ const parseNotificationData = (message) => {
 
   // --- Robust Sender/Action Split Logic ---
   const colonIndex = humanMessage.indexOf(':');
-
   let sender;
   let rawActionText;
 
@@ -65,44 +57,29 @@ const parseNotificationData = (message) => {
     sender = humanMessage.substring(0, colonIndex).trim();
     rawActionText = humanMessage.substring(colonIndex + 1).trim();
   } else {
-    // If no explicit sender name is found, use a fallback
     sender = "Someone"; 
     rawActionText = humanMessage;
   }
   
   const lowerAction = rawActionText.toLowerCase();
+  let topRowContent; 
+  let bottomRowContent; 
 
-  let topRowContent; // The new content for note.sender (the bold line)
-  let bottomRowContent; // The content for note.preview (the regular line)
-
-  // 3. Determine and standardize the action for both rows
   if (lowerAction.includes("commented on your post")) {
-    
-    // TOP ROW: Set to name-specific action
     topRowContent = `${sender} commented on your post.`;
-
-    // BOTTOM ROW: Set to comment content (maintains previous change)
     bottomRowContent = commentContent || `${sender} commented on your post.`;
-
   } else if (lowerAction.includes("replied to your comment")) {
-    
-    // TOP ROW: Set to name-specific action
     topRowContent = `${sender} replied to your comment.`;
-    
-    // BOTTOM ROW: Set to comment content (maintains previous change)
     bottomRowContent = commentContent || `${sender} replied to your comment.`;
-
   } else {
-    // Fallback: For unknown messages/system updates
     topRowContent = "System Update"; 
     bottomRowContent = rawActionText;
   }
-  // --- END UPDATED LOGIC ---
 
   return {
     targetUrl,
-    sender: topRowContent,     // Name-specific Action (becomes the bold line)
-    preview: bottomRowContent, // Comment Content (or fallback)
+    sender: topRowContent,    
+    preview: bottomRowContent, 
   };
 };
 
@@ -110,10 +87,13 @@ const parseNotificationData = (message) => {
 const NotificationList = () => {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  
+  // 1. New State for Error Messages (Matches RegisterPage.jsx)
+  const [msg, setMsg] = useState({ type: "", text: "" });
 
   useEffect(() => {
     const fetchNotifications = async () => {
-      try { //make sure thi link is always to the correct version. ie. aptitude or cattle
+      try { 
         const response = await fetch('https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/get_notifications.php', {
           method: 'GET',
           headers: { 'Content-Type': 'application/json' },
@@ -123,18 +103,16 @@ const NotificationList = () => {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
 
-        // Data is now correctly expected to be an array of objects: [{id: 1, message: "...", is_read: 0}, ...]
         const data = await response.json(); 
 
         const formatted = data.map((note) => {
           const fullMessage = note.message || ""; 
-          const parsedData = parseNotificationData(fullMessage); // Uses updated logic
+          const parsedData = parseNotificationData(fullMessage);
 
           return {
-            id: note.id, // USE BACKEND ID for React 'key' and dismissal filter
-            message: fullMessage, // Full message text
+            id: note.id, 
+            message: fullMessage,
             ...parsedData, 
-            // Force read state (is_unread: false) for visual purposes
             is_unread: false, 
             time: getSimulatedTime(),
             type: "listing", 
@@ -144,6 +122,8 @@ const NotificationList = () => {
         setNotifications(formatted);
       } catch (error) {
         console.error("Failed to fetch notifications:", error);
+        // 2. Trigger Error Message on Fetch Fail
+        setMsg({ type: "error", text: "Invalid session. Please login again" });
       } finally {
         setLoading(false);
       }
@@ -152,83 +132,93 @@ const NotificationList = () => {
     fetchNotifications();
   }, []);
 
-  // FRONTEND DISMISSAL: Optimistically updates the frontend state and calls the backend to update DB
+  // 3. Effect hook to dismiss messages after 5 seconds (Matches RegisterPage.jsx)
+  useEffect(() => {
+      if (msg.text && msg.type === "error") {
+          const timer = setTimeout(() => {
+              setMsg({ type: "", text: "" }); 
+          }, 5000); 
+          return () => clearTimeout(timer);
+      }
+  }, [msg]);
+
   const dismissNotification = async (id) => {
-    // 1. Optimistically update the frontend state immediately
     setNotifications((prev) => prev.filter(note => note.id !== id));
 
     try {
-      // 2. Call the backend to mark the notification as read/dismissed
       const response = await fetch('https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/backend/dismiss_notification.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notification_id: id }), // Send the ID
+        body: JSON.stringify({ notification_id: id }), 
       });
 
       if (!response.ok) {
-        console.error(`Failed to dismiss notification ID ${id} on the server. Status: ${response.status}`);
+        // 4. Trigger Error Message on Dismiss Fail
+        setMsg({ type: "error", text: "Failed to sync with server. Refresh page." });
+        console.error(`Failed to dismiss notification ID ${id}.`);
       }
     } catch (error) {
+       // 5. Trigger Error Message on Network Error
+      setMsg({ type: "error", text: "Network error. Please check your connection." });
       console.error("Network error while dismissing notification:", error);
     }
   };
 
 
   return (
-    // Outer container (Corresponds to .page)
     <div className={styles.page}> 
-
-      {/* Fixed Red Bar at the top (Kept) */}
       <div className={styles.fixedHeaderBar} /> 
-
       <NavBar /> 
 
-      {/* Container (Corresponds to .container) - defines max width and centering */}
       <div className={styles.pageContainer}> 
-
-        {/* Card (Corresponds to .card, renamed to .notificationContainer) */}
         <div className={styles.notificationContainer}>
 
-          {/* Header (Corresponds to .header, using the new class) */}
           <div className={styles.header}>
             Notifications ({notifications.length})
           </div>
+
+          {/* 6. Render the Alert Box (Matches RegisterPage.jsx) */}
+          {msg.text && (
+              <div
+                  className={
+                      msg.type === "success"
+                          ? styles.alertSuccess
+                          : styles.alertError
+                  }
+                  role="status"
+              >
+                  <p>{msg.text}</p>
+              </div>
+          )}
 
           <div className={styles.contentHolder}>
             <ul className={styles.notificationList}>
               {loading ? (
                 <li className={styles.noNotifications}>Fetching data...</li>
               ) : notifications.length > 0 ? (
+                /* 1. SHOW NOTIFICATIONS IF THEY EXIST */
                 notifications.map(note => (
                   <Link 
                     key={note.id} 
                     to={note.targetUrl || '#'} 
                     className={styles.notificationLink} 
-                    // Call dismissNotification on link click/open 
                     onClick={(e) => {
-                      // Only dismiss if we have a valid link to navigate to
                       if (note.targetUrl && note.targetUrl !== '#') {
                         dismissNotification(note.id);
                       } else {
-                         // If no valid link, prevent default navigation
                          e.preventDefault(); 
                       }
                     }}
                   >
-                    <li 
-                      className={styles.notificationItem} 
-                    >
-                      {/* Top Row: Now contains the name-specific action text (in bold) */}
+                    <li className={styles.notificationItem}>
                       <div className={styles.topRow}>
                         <div className={styles.leftTop}>
                           <span className={styles.notificationSender}>{note.sender}</span>
                         </div>
 
-                        {/* Dismiss button (for explicit manual dismissal) */}
                         <button
                           className={styles.dismissButton}
                           onClick={(e) => {
-                            // CRITICAL: Stop propagation/default to prevent <Link> navigation
                             e.preventDefault(); 
                             e.stopPropagation(); 
                             dismissNotification(note.id);
@@ -239,14 +229,17 @@ const NotificationList = () => {
                         </button>
                       </div>
 
-                      {/* Bottom Row: Contains the comment content (preview) */}
                       <div>
                         <p className={styles.notificationMessage}>{note.preview}</p>
                       </div>
                     </li>
                   </Link>
                 ))
+              ) : msg.type === "error" ? (
+                /* 2. IF EMPTY + ERROR: RENDER NOTHING (HIDE 'CAUGHT UP') */
+                null
               ) : (
+                /* 3. IF EMPTY + NO ERROR: SHOW 'CAUGHT UP' */
                 <li className={styles.noNotifications}>🎉 You're all caught up!</li>
               )}
             </ul>
