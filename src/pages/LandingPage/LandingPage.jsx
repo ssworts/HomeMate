@@ -33,7 +33,7 @@ export default function LandingPage() {
           <p>All your subleasing needs. All in one app.</p>
           <p>📸 Post. 🤝 Match. 🏠 Move in.</p>
           <p>
-            Verified listings, roommate matching, easy chat — subleasing without the stress.
+            Detail-rich listings, roommate matching, effortless messaging — subleasing without the stress.
           </p>
 
           <div className={styles.links}>

@@ -33,8 +33,8 @@ export default function EditListingPage() {
             const arrRoommates = Array.isArray(listing.roommates) ? listing.roommates : [];
             const roommates = arrRoommates.map(r => {
                 if (typeof r === "string") {
-                    const [name, id] = r.split("|");
-                    return { name, id };
+                    const [username, id] = r.split("|");
+                    return { username, id };
                 }
                 return r;
             });
@@ -172,7 +172,7 @@ export default function EditListingPage() {
         }
         const address =
             data.addressLine1 + (data.addressLine2 ? " " + data.addressLine2 : "");
-        formData.append("address", address);
+        formData.append("addr", address);
 
         for (const key in data) {
             if (key === "addressLine1" || key === "addressLine2" || key === "images") continue;
@@ -181,7 +181,7 @@ export default function EditListingPage() {
                 if (Array.isArray(data.roommates)) {
                     data.roommates.forEach((r) => {
                         if (r && typeof r === "object" && "id" in r) {
-                            formData.append("roommates[]", `${r.name}|${r.id}`);
+                            formData.append("roommates[]", `${r.username}|${r.id}`);
                         } else if (typeof r === "string") {
                             formData.append("roommates[]", r.trim());
                         }
