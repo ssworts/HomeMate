@@ -4,6 +4,7 @@
     justify-content: space-between;
     gap: 20px;
     width: 100%;
+    text-align: center;
 }
 
 .field {
@@ -90,12 +91,46 @@ h2 {
     gap: 0.5rem; /* spacing between button and message */
 }
 
+.forgot a {
+  color: black; /*set text color to black for all states */
+  text-decoration: underline;
+}
+
+.signup a {
+  color: white; /*set text color to white for all states */
+  text-decoration: underline;
+}
+
 /* optional: keep the capsule narrow & centered */
-.alertError {
-    margin-top: 0;
+.alertError { /*Just change wdith of this probably*/
+    /*width: 80%;*/
     max-width: 460px;
+    margin: 0.5rem auto 0;
+    padding: 10px 15px;
+    font-size: 1rem;
+    font-weight: 500;
+    border-radius: 8px;
+    text-align: center;
+     font-size: small;
+    /* Styles matching RegisterPage */
+    background-color: #fef2f2; 
+    color:#991b1b; 
+    border:1px solid #fecaca; 
+}
+
+.alertSuccess {
     width: 80%;
+    max-width: 460px;
+    margin: 0.5rem auto 0;
+    padding: 10px 15px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 6px;
     text-align: left;
+    /* Styles matching RegisterPage */
+    background-color: #e6ffed; 
+    color: #1a7431; 
+    border: 1px solid #b7e8c0; 
 }
 
 

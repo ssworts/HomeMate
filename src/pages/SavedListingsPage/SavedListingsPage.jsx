@@ -1,19 +1,15 @@
 import React, { useEffect, useState } from "react";
 import styles from "../HomePage/HomePage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../../App";
-// ICONS
-import analyticsIcon from "../../assets/analytics.png";
-import viewsIcon from "../../assets/views.png";
-import commentsIcon from "../../assets/comments.png";
-import clickIcon from "../../assets/click.png";
 
 export default function SavedListingsPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [selectedListing, setSelectedListing] = useState(null);
     const [globalLists, setGlobalLists] = useState([]);
     const [displayLists, setDisplayLists] = useState([]);
+    const navigate = useNavigate();
 
     // Fetch homepage listings
       useEffect(() => {
@@ -117,9 +113,29 @@ export default function SavedListingsPage() {
         };
       }, []);
 
+      // ---------------- CARD CLICK (whole white box) ----------------
+      const handleCardClick = async (listing) => {
+          try {
+            await fetch(`${BASE_URL}backend/track_event.php`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                event_type: "listing_click",
+                post_id: listing.pageLink,
+              }),
+            });
+            console.log(`Tracked click for listing ${listing.pageLink}`);
+          } catch (err) {
+            console.error("Track error:", err);
+          } finally {
+            navigate(`/houseListing/${listing.pageLink}`);
+          }
+        };
+
     return (
         <div className={styles.page}>
             <NavBar />
+            <h1 style={{textAlign: "center", margin: "24px 0",}}>Saved Listings</h1>
             {/* LISTINGS */}
       {isLoading ? (
         <div className="container">Loading…</div>
@@ -128,38 +144,28 @@ export default function SavedListingsPage() {
       ) : (
         <section className={styles.grid}>
           {displayLists.map((l, i) => (
-            <article key={i} className={styles.card}>
-              <div className={styles.price}>${l.price}/month</div>
-
-              <div className={styles.imageWrap}>
-                <Link
-                  to={`/houseListing/${l.pageLink}`}
-                  onClick={async (e) => {
-                    // Track the click event
-                    try {
-                      await fetch(`${BASE_URL}backend/track_event.php`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          event_type: "listing_click",
-                          post_id: l.pageLink,
-                        }),
-                      });
-                      console.log(`Tracked click for listing ${l.pageLink}`);
-                    } catch (err) {
-                      console.error("Track error:", err);
-                    }
-                  }}
-                >
-                  <img src={l.img} alt="Listing" />
-                </Link>
+            <article key={i} className={styles.card} onClick={() => handleCardClick(l)}>
+              {/* TITLE AT TOP */}
+              <div className={styles.cardTitleTop}>
+                {l.title || `${l.bedrooms} bed, ${l.bathrooms} bath apartment`}
               </div>
 
+              {/* IMAGE */}
+              <div className={styles.imageWrap}>
+                <img src={l.img} alt="Listing" />
+              </div>
+
+              {/* BOTTOM META - Price, beds/baths, address */}
               <div className={styles.meta}>
-                <div className={styles.title}>
+                <div className={styles.price}>${l.price}/month</div>
+
+                <div className={styles.bedsBaths}>
                   {l.bedrooms} bed, {l.bathrooms} bath apartment
                 </div>
 
+                <div className={styles.subtitleRow}>
+                  <div className={styles.subtitle}>{l.address}</div>
+                </div>
               </div>
             </article>
           ))}

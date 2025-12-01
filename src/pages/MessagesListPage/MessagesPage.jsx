@@ -1,8 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./MessagesPage.module.css";
 import NavBar from "../../components/NavBar/NavBar";
 import { BASE_URL } from "../../App";
+
+// Define the timeout duration in milliseconds
+const ERROR_TIMEOUT_MS = 5000;
 
 export default function MessagesPage() {
     const navigate = useNavigate();
@@ -10,6 +13,12 @@ export default function MessagesPage() {
     const [loading, setLoading] = useState(true);
     const [err, setErr] = useState("");
 
+    // Function to clear the error state
+    const clearErr = useCallback(() => {
+        setErr("");
+    }, []);
+
+    // 1. Effect for fetching data
     useEffect(() => {
         let alive = true;
 
@@ -24,18 +33,38 @@ export default function MessagesPage() {
 
                 const data = await res.json();
                 if (!alive) return;
-                if (!res.ok || data.error) throw new Error(data.error || "Failed to load.");
+                if (!res.ok || data.error) throw new Error("Failed to load conversations. Please try again later");
 
                 setThreads(data.conversations || []);
+                // Clear any previous error on success
+                clearErr();
             } catch (e) {
-                setErr(e.message);
+                // Set the error message on failure
+                setErr("Invalid session. Please login again");
             } finally {
                 if (alive) setLoading(false);
             }
         })();
 
         return () => { alive = false; };
-    }, []);
+    }, [clearErr]); // Added clearErr to dependency array
+
+    // 2. Effect for clearing the error after a timeout
+    useEffect(() => {
+        let timer;
+        if (err) {
+            // Set a timer to clear the error after the defined duration
+            timer = setTimeout(clearErr, ERROR_TIMEOUT_MS);
+        }
+
+        // Cleanup function: Clear the timeout if the component unmounts
+        // or if 'err' changes before the timeout fires (e.g., successful fetch)
+        return () => {
+            if (timer) {
+                clearTimeout(timer);
+            }
+        };
+    }, [err, clearErr]); // Run this effect whenever 'err' or 'clearErr' changes
 
     return (
         <div className={styles.pageWrap}>
@@ -46,7 +75,8 @@ export default function MessagesPage() {
                     <h1 className={styles.title}>Messages</h1>
 
                     {loading && <div className={styles.loading}>Loading…</div>}
-                    {err && <div className={styles.loading} style={{ color: "#c33" }}>{err}</div>}
+                    {/*The error message will now disappear after 5 seconds*/}
+                    {err && <div className={styles.alertError} style={{ color: "#c33" }}>{err}</div>}
 
                     {!loading && !err && (
                         <ul className={styles.list}>

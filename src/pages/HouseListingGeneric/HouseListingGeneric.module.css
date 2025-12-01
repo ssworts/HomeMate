@@ -844,7 +844,7 @@
 .topActions {
     display: flex;
     justify-content: flex-end;
-    width: 100%;
+    /*width: 100%;*/
     margin-bottom: 15px;
 }
 
@@ -858,6 +858,8 @@
     font-size: 1rem;
     font-weight: bold;
     transition: background-color 0.2s;
+    margin-top: 20px;
+    margin-left: 5px;
 }
 .closeButton:hover { background-color: #c0392b; }
 
@@ -871,6 +873,8 @@
     font-size: 1rem;
     font-weight: bold;
     transition: background-color 0.2s;
+    margin-top: 20px;
+    margin-left: 5px;
 }
 .reopenButton:hover { background-color: #27ae60; }
 

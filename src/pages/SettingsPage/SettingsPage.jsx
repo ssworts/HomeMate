@@ -21,6 +21,24 @@ export default function SettingsPage() {
         setFlash({ type, text });
     };
 
+
+// --- NEW: Effect to automatically dismiss flash messages after 5 seconds ---
+    useEffect(() => {
+        // Only proceed if there is a message to show
+        if (flash.text) {
+            const timer = setTimeout(() => {
+                // Clear the message
+                setFlash({ type: "", text: "" });
+            }, 5000); // 5000 milliseconds = 5 seconds
+
+            // Cleanup function to clear the timer if the component unmounts
+            // or the flash state changes before the timeout fires
+            return () => clearTimeout(timer);
+        }
+    }, [flash.text]); // Dependency array: run this effect whenever flash.text changes
+    // ------------------------------------------------------------------------
+
+
     useEffect(() => {
         let isCancelled = false;
         (async () => {
