@@ -443,13 +443,13 @@ export default function CreateListingPage() {
                 />
 
                 <div className="input-group">
-                    <label htmlFor="comments">Comments</label>
+                    <label htmlFor="comments">Roommate Comments</label>
                     <textarea
                         id="comments"
                         {...register("comments", {
                             maxLength: { value: 500, message: "Comments cannot exceed 500 characters" },
                         })}
-                        placeholder="Landlord comments"
+                        placeholder="Tell us what your roommates are like (lifestyle, cleanliness, noise habits, schedules, personalities, etc.)"
                         aria-invalid={!!errors.comments}
                         className={styles.commentsTextarea}
                         rows={4}
