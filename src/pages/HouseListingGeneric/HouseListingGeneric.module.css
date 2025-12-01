@@ -971,3 +971,21 @@
 .roommateRatingBlock {
   margin-top: 10px;
 }
+
+/* Remove card shadow specifically behind Amenities section */
+.section h2.h2 {
+    box-shadow: none !important;
+}
+
+/* --- add a consistent top divider for each section in the details column --- */
+.details .section {
+    border-top: 2px solid #f0f0f0;
+    padding-top: 18px;
+}
+
+/* Divider between Current Residents and Roommates Rating */
+.roommateRatingBlock {
+    border-top: 2px solid #f0f0f0;
+    margin-top: 18px;
+    padding-top: 18px;
+}

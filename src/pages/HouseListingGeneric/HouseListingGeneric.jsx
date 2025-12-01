@@ -531,12 +531,17 @@ export default function HouseListingGeneric() {
                             </div>
                         )}
 
-                        {description && <p className={styles.blurb}>{decodeHtml(description)}</p>}
+                        {description && (
+                            <div className={styles.section}>
+                                <h3 className={styles.h3}>Description:</h3>
+                                <p className={styles.blurb}>{decodeHtml(description)}</p>
+                            </div>
+                        )}
 
                         {/* Utilities */}
                         {utils && (
                             <div className={styles.section}>
-                                <h2 className={styles.h2}>Amenities/Utilities included:</h2>
+                                <h3 className={styles.h3}>Amenities/Utilities included:</h3>
                                 <div className={styles.amenitiesList}>
                                     {activeUtilities.map(u => (
                                         <div key={u.key} className={styles.amenItem}>
