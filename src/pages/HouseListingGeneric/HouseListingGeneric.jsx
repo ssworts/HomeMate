@@ -35,6 +35,9 @@ import MapViewListing from "../../components/MapViewListing/MapViewListing";
 import SaveButton from "../../components/SaveButton/SaveButton";
 import EditListingButton from "../../components/EditListingButton/EditListingButton";
 
+import ShareButton from "../../components/ShareButton/ShareButton";
+
+
 // Helper Component for Rating Icons
 function CategoryIcon({ type }) {
     const icons = {
@@ -481,8 +484,20 @@ export default function HouseListingGeneric() {
                     {/* Details Column */}
                     <div className={styles.details}>
                         <div className={styles.topButtons}>
-                            <SaveButton postId={numericId} isSaved={isSaved} onToggle={handleToggleSave}/>
-                        </div>
+    <SaveButton
+        postId={numericId}
+        isSaved={isSaved}
+        onToggle={handleToggleSave}
+    />
+
+    <ShareButton
+        postId={numericId}
+        title={title}
+        firstImage={fullImageURLs[0] || placeholder}
+    />
+</div>
+
+
                         <h1>{title}</h1>
 
                         <div className={styles.topline}>

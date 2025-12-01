@@ -1,0 +1,149 @@
+ 
+.shareBtn {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* MATCH SHARE BUTTON SIZE */
+.icon {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    display: block;
+}
+
+
+
+/* POPUP OVERLAY */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 4000;
+}
+
+.popup {
+    background: #fff;
+    border-radius: 14px;
+    width: 380px;
+    padding: 24px;
+    position: relative;
+    box-shadow: 0 5px 16px rgba(0,0,0,0.25);
+}
+.popup h2 {
+    margin-top: 0;
+    margin-bottom: 20px;   /* <-- adds breathing room */
+    font-size: 32px;
+    font-weight: 800;
+}
+
+
+/* CLOSE BUTTON */
+.close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-size: 26px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+/* SEARCH */
+.search {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+/* SEARCH RESULTS */
+.results {
+    max-height: 120px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+}
+
+.resultItem {
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+.resultItem:hover {
+    background: #f8f8f8;
+}
+
+/* SELECTED USERS */
+.selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+}
+
+.chip {
+    padding: 6px 10px;
+    background: #ffe3e3;
+    border-radius: 999px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.x {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* SEND BUTTON */
+.sendBtn {
+    width: 100%;
+    background: #ee3f3c;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.sendBtn:disabled {
+    opacity: 0.6;
+}
+
+.shareBtn:hover .icon {
+    opacity: 0.8;
+    transition: opacity 0.15s;
+}
+
+.sentMsg {
+    text-align: center;
+    color: #2ecc71;
+    font-weight: 700;
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+.noResults {
+    padding: 10px;
+    text-align: center;
+    color: #888;
+    font-size: 15px;
+}
+

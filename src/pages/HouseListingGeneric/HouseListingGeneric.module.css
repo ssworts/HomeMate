@@ -827,8 +827,14 @@
 }
 
 .topButtons {
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;          /* space between Save + Share */
+  width: 100%;        /* makes alignment correct */
+  margin-bottom: 8px; /* optional */
 }
+
 
 /* --- Responsive: keep it usable on phones --- */
 @media (max-width: 900px) {
@@ -887,4 +893,22 @@
   .section { margin-top: 6px; }
   .amenitiesList { row-gap: 6px; }
   .tagsWrap { margin: 6px 0; }
+}
+
+.actionRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;   /* spacing between buttons */
+}
+
+.actionRow button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rightIcons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }

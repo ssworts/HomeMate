@@ -5,6 +5,14 @@ import styles from "./DirectMessages.module.css";
 import returnIcon from "../../assets/returnIcon.png";
 import { BASE_URL } from "../../App";
 
+function linkify(text) {
+    if (!text) return "";
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    return text.replace(urlRegex, (url) => {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+    });
+}
+
 function useDedupe() {
     const lastIdRef = useRef(0);
     const seenIdsRef = useRef(new Set());
@@ -329,11 +337,16 @@ export default function DirectMessagePage() {
                     {messages.map((m) => (
                         <div key={m.id} className={m.is_me ? styles.rowMe : styles.rowThem}>
                             <div className={styles.bubble}>
-                                <div>{m.body}</div>
-                                <div style={{ fontSize: 12, opacity: 0.7, marginTop: 6 }}>
-                                    {new Date(m.created_at).toLocaleString()}
-                                </div>
-                            </div>
+    <div
+        className={styles.msgBody}
+        dangerouslySetInnerHTML={{ __html: linkify(m.body) }}
+    ></div>
+
+    <div style={{ fontSize: 12, opacity: 0.7, marginTop: 6 }}>
+        {new Date(m.created_at).toLocaleString()}
+    </div>
+</div>
+
                         </div>
                     ))}
                     <div ref={bottomRef} />
