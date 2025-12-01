@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styles from "./ForgotPassword.module.css";
 import logo from "../../assets/house-icon-red.png";
@@ -9,23 +9,48 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [msg, setMsg] = useState({ type: "", text: "" });
-  const [sendOk, setSendOk] = useState(false);   // <- enable "I have a code" only after success
+  // msg state structure: { type: "error" | "success" | "", text: string }
+  const [msg, setMsg] = useState({ type: "", text: "" }); 
+  const [sendOk, setSendOk] = useState(false);
   const navigate = useNavigate();
 
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  // useEffect to automatically clear error messages after 5 seconds
+  useEffect(() => {
+    // Only set a timer if there is an error message visible
+    if (msg.text && msg.type === "error") {
+      const timer = setTimeout(() => {
+        setMsg({ type: "", text: "" }); // Clear the message
+      }, 5000); // 5000 milliseconds = 5 seconds
+
+      // Cleanup function to clear the timer if the component unmounts
+      // or if the message state changes before 5s (e.g., user types)
+      return () => clearTimeout(timer);
+    }
+  }, [msg]); // Re-run effect whenever the message state changes
+
+  // Function to wrap setMsg and handle the clear-on-input logic
+  const handleSetMsg = (newMsg) => {
+      setMsg(newMsg);
+      // If setting a new message, stop clearing timer if it was running for previous message
+      // (The useEffect above handles the new timeout logic)
+  }
 
   async function onSubmit(e) {
     e.preventDefault();
     setTouched(true);
     setSendOk(false);
+    
+    // Validate email client-side first
     if (!validEmail) {
-      setMsg({ type: "error", text: "Please enter a valid email address." });
+      handleSetMsg({ type: "error", text: "Please enter a valid email address." });
       return;
     }
+
     try {
       setSubmitting(true);
-      setMsg({ type: "", text: "" });
+      handleSetMsg({ type: "", text: "" }); // Clear previous message before submission
 
       const res = await fetch(`${BASE_URL}backend/forgot_password/request.php`, {
         method: "POST",
@@ -35,19 +60,30 @@ export default function ForgotPassword() {
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data?.ok) {
-        setMsg({ type: "success", text: data.message || "OTP has been sent to your email." });
+        handleSetMsg({ type: "success", text: data.message || "OTP has been sent to your email." });
         setSendOk(true);
       } else {
-        setMsg({ type: "error", text: data?.error || "Something went wrong." });
+        // Clear message immediately if we set a new error, relying on useEffect to clear it after 5s
+        handleSetMsg({ type: "error", text: data?.error || "Something went wrong. Please try again." });
         setSendOk(false);
       }
     } catch {
-      setMsg({ type: "error", text: "Something went wrong. Please try again." });
+      handleSetMsg({ type: "error", text: "Something went wrong. Please check your network connection." });
       setSendOk(false);
     } finally {
       setSubmitting(false);
     }
   }
+
+  // Clear message when email input changes, only if the current message is an error
+  const handleEmailChange = (e) => {
+    setEmail(e.target.value);
+    // Clear error message instantly if user starts fixing the input
+    if (msg.type === "error") {
+      setMsg({ type: "", text: "" });
+    }
+  };
+
 
   return (
     <div className={styles.page}>
@@ -79,7 +115,7 @@ export default function ForgotPassword() {
                 touched && !validEmail ? styles.inputError : "",
               ].join(" ")}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={handleEmailChange} // Use the new handler
               onBlur={() => setTouched(true)}
               aria-invalid={touched && !validEmail}
             />
@@ -89,17 +125,6 @@ export default function ForgotPassword() {
             </button>
           </form>
 
-          {msg.text && (
-            <div
-              className={
-                msg.type === "success" ? styles.alertSuccess : styles.alertError
-              }
-              role="status"
-            >
-              {msg.text}
-            </div>
-          )}
-
           {/* Proceed button only after a successful send */}
           <div style={{ maxWidth: 480, margin: "16px auto 0" }}>
             <button
@@ -107,12 +132,23 @@ export default function ForgotPassword() {
               style={{ background: "#1f2937" }}
               disabled={!sendOk}
               onClick={() => { window.location.hash = `#/reset-password?email=${encodeURIComponent(email)}`; }}
-
             >
               I have a code
             </button>
           </div>
         </div>
+
+        {/* Message Display - This is where the error/success message appears */}
+        {msg.text && (
+          <div
+            className={
+              msg.type === "success" ? styles.alertSuccess : styles.alertError
+            }
+            role="status"
+          >
+            {msg.text}
+          </div>
+        )}
 
         <div
           className={styles.cityStrip}

@@ -97,8 +97,8 @@ export default function HouseListingPage() {
     </div>
 
     <div className={styles.amenItem}>
-      <img src={laundryUtilities} alt="Laundry/drier" className={styles.amenIcon} />
-      <span>Laundry/drier</span>
+      <img src={laundryUtilities} alt="Laundry/dryer" className={styles.amenIcon} />
+      <span>Laundry/dryer</span>
     </div>
 
     <div className={styles.amenItem}>

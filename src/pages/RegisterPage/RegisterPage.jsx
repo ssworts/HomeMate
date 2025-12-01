@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import styles2 from "./RegisterPage.module.css";
@@ -119,7 +119,10 @@ export default function LoginPage() {
                 } else if (result.message !== "OK") {
                     setMsg({ type: "error", text: result.message });
                 } else {
-                    navigate("/login");
+                    // Success message before redirecting
+                    setMsg({ type: "success", text: "Registration successful! Redirecting to login..." });
+                    // Give a moment for the user to see the success message before navigating
+                    setTimeout(() => navigate("/login"), 1000); 
                 }
             } else {
                 setMsg({ type: "error", text: result.message });
@@ -131,6 +134,19 @@ export default function LoginPage() {
             });
         }
     };
+
+    // NEW: useEffect hook to dismiss messages after 5 seconds
+    useEffect(() => {
+        if (msg.text && msg.type === "error") {
+            const timer = setTimeout(() => {
+                setMsg({ type: "", text: "" }); // Clear the message
+            }, 5000); // 5000 milliseconds = 5 seconds
+
+            // Cleanup function to clear the timeout if the component unmounts or msg changes
+            return () => clearTimeout(timer);
+        }
+        // Note: Success messages are handled within handleSubmit with a 1-second delay before navigation.
+    }, [msg]);
 
     return (
         <div className={styles2.component}>

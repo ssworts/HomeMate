@@ -16,6 +16,7 @@ export default function ViewProfilePage() {
 
     useEffect(() => {
         let cancelled = false;
+        let flashTimeout = null; // Variable to hold the timeout ID
 
         async function load() {
             setLoading(true);
@@ -33,14 +34,30 @@ export default function ViewProfilePage() {
                 if (json?.success && json?.profile) {
                     setProfile(json.profile);
                 } else {
+                    const errorMsg = json?.error || "Could not load profile. Please try again later.";
                     setFlash({
                         type: "error",
-                        msg: json?.error || "Could not load profile. Please try again.",
+                        msg: errorMsg,
                     });
+                    
+                    // Set a timeout to clear the error message after 5000ms (5 seconds)
+                    flashTimeout = setTimeout(() => {
+                        if (!cancelled) {
+                            setFlash({ type: "", msg: "" });
+                        }
+                    }, 5000);
                 }
             } catch {
                 if (!cancelled) {
-                    setFlash({ type: "error", msg: "Network error. Please try again." });
+                    const errorMsg = "Could not load profile. Please try again later.";
+                    setFlash({ type: "error", msg: errorMsg });
+
+                    // Set a timeout to clear the error message after 5000ms (5 seconds)
+                    flashTimeout = setTimeout(() => {
+                        if (!cancelled) {
+                            setFlash({ type: "", msg: "" });
+                        }
+                    }, 5000);
                 }
             } finally {
                 if (!cancelled) setLoading(false);
@@ -48,7 +65,14 @@ export default function ViewProfilePage() {
         }
 
         load();
-        return () => { cancelled = true; };
+        
+        // Cleanup function to clear the cancelled flag and the timeout
+        return () => { 
+            cancelled = true; 
+            if (flashTimeout) {
+                clearTimeout(flashTimeout);
+            }
+        };
     }, [user_id]);
 
     const avatarSrc = profile?.avatar_path
@@ -69,7 +93,7 @@ export default function ViewProfilePage() {
                     {loading && <div className={styles.details}>Loading…</div>}
 
                     {!loading && flash.type === "error" && (
-                        <div className={styles.details} style={{ color: "#c33" }}>
+                        <div className={styles.alertError}>
                             {flash.msg}
                         </div>
                     )}
