@@ -24,7 +24,7 @@ import SavedListingsPage from './pages/SavedListingsPage/SavedListingsPage';
 
 
 /*Package.json should always have path "/CSE442/2025-Fall/cse-442d/" */
-const BASE_URL = "/CSE442/2025-Fall/cse-442d/yuktha/";
+const BASE_URL = "/CSE442/2025-Fall/cse-442d/";
 function App() {
   return (
     <Router>
