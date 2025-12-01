@@ -95,11 +95,12 @@ $landlord     = sanitize_rating($ratings, 'landlord');
 $neighborhood = sanitize_rating($ratings, 'neighborhood');
 $rent_price   = sanitize_rating($ratings, 'rent_price');
 $wifi         = sanitize_rating($ratings, 'wifi');
+$parking      = sanitize_rating($ratings, 'parking');
 
 // At least one rating or some text must be present
 $hasAnyRating = $overall !== null || $amenities !== null || $maintenance !== null ||
                 $landlord !== null || $neighborhood !== null || $rent_price !== null ||
-                $wifi !== null;
+                $wifi !== null || $parking !== null;
 
 if (!$hasAnyRating && $text === "") {
     http_response_code(400);
@@ -127,6 +128,7 @@ try {
                 maintenance = :maintenance,
                 landlord = :landlord,
                 neighborhood = :neighborhood,
+                parking = :parking,
                 rent_price = :rent_price,
                 wifi = :wifi,
                 review_text = :review_text,
@@ -140,6 +142,7 @@ try {
             ':maintenance'  => $maintenance,
             ':landlord'     => $landlord,
             ':neighborhood' => $neighborhood,
+            ':parking'      => $parking,      // NEW
             ':rent_price'   => $rent_price,
             ':wifi'         => $wifi,
             ':review_text'  => $text !== "" ? $text : null,
@@ -156,25 +159,27 @@ try {
                 maintenance,
                 landlord,
                 neighborhood,
+                parking,
                 rent_price,
                 wifi,
                 review_text,
                 created_at,
                 updated_at
             ) VALUES (
-                :post_id,
-                :user_id,
-                :overall,
-                :amenities,
-                :maintenance,
-                :landlord,
-                :neighborhood,
-                :rent_price,
-                :wifi,
-                :review_text,
-                NOW(),
-                NOW()
-            )
+                 :post_id,
+                 :user_id,
+                 :overall,
+                 :amenities,
+                 :maintenance,
+                 :landlord,
+                 :neighborhood,
+                 :parking,
+                 :rent_price,
+                 :wifi,
+                 :review_text,
+                 NOW(),
+                 NOW()
+             )
         ");
 
         $insertStmt->execute([
@@ -185,6 +190,7 @@ try {
             ':maintenance'  => $maintenance,
             ':landlord'     => $landlord,
             ':neighborhood' => $neighborhood,
+            ':parking'      => $parking,        // NEW
             ':rent_price'   => $rent_price,
             ':wifi'         => $wifi,
             ':review_text'  => $text !== "" ? $text : null,

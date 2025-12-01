@@ -100,6 +100,7 @@ try {
             AVG(maintenance)  AS maintenance_rating,
             AVG(landlord)     AS landlord_rating,
             AVG(neighborhood) AS neighborhood_rating,
+            AVG(parking)      AS parking_rating,
             AVG(rent_price)   AS rent_price_rating,
             AVG(wifi)         AS wifi_rating,
             COUNT(*)          AS review_count
@@ -116,6 +117,7 @@ try {
         $postRow['maintenance_rating']  = $avgRow['maintenance_rating']  !== null ? (float) $avgRow['maintenance_rating']  : null;
         $postRow['landlord_rating']     = $avgRow['landlord_rating']     !== null ? (float) $avgRow['landlord_rating']     : null;
         $postRow['neighborhood_rating'] = $avgRow['neighborhood_rating'] !== null ? (float) $avgRow['neighborhood_rating'] : null;
+        $postRow['parking_rating']      = $avgRow['parking_rating']      !== null ? (float) $avgRow['parking_rating']      : null;  // NEW
         $postRow['rent_price_rating']   = $avgRow['rent_price_rating']   !== null ? (float) $avgRow['rent_price_rating']   : null;
         $postRow['wifi_rating']         = $avgRow['wifi_rating']         !== null ? (float) $avgRow['wifi_rating']         : null;
 
@@ -126,6 +128,7 @@ try {
         $postRow['maintenance_rating']  = null;
         $postRow['landlord_rating']     = null;
         $postRow['neighborhood_rating'] = null;
+        $postRow['parking_rating']      = null;  // NEW
         $postRow['rent_price_rating']   = null;
         $postRow['wifi_rating']         = null;
         $postRow['review_count']        = 0;
@@ -160,6 +163,7 @@ try {
     $postRow['maintenance_rating']  = null;
     $postRow['landlord_rating']     = null;
     $postRow['neighborhood_rating'] = null;
+    $postRow['parking_rating']      = null;   // NEW
     $postRow['rent_price_rating']   = null;
     $postRow['wifi_rating']         = null;
     $postRow['review_count']        = 0;

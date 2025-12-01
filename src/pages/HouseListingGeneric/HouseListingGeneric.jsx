@@ -33,7 +33,6 @@ import { BASE_URL } from "../../App";
 import CommentSection from "../../components/CommentSection/CommentSection";
 import MapViewListing from "../../components/MapViewListing/MapViewListing";
 import SaveButton from "../../components/SaveButton/SaveButton";
-import EditListingButton from "../../components/EditListingButton/EditListingButton";
 
 // Helper Component for Rating Icons
 function CategoryIcon({ type }) {
@@ -45,6 +44,7 @@ function CategoryIcon({ type }) {
         neighborhood: locationMarkerIcon,
         rent_price: priceTagIcon,
         wifi: wifiIcon,
+        parking: parkingUtilities,
     };
 
     const src = icons[type];
@@ -93,6 +93,7 @@ export default function HouseListingGeneric() {
         neighborhood: 0,
         rent_price: 0,
         wifi: 0,
+        parking: 0,
     });
     const [reviewText, setReviewText] = useState("");
     const [submittingReview, setSubmittingReview] = useState(false);
@@ -317,6 +318,12 @@ export default function HouseListingGeneric() {
         ? (rawAvatar.startsWith("http") ? rawAvatar : `${BASE_URL}backend/${rawAvatar}`)
         : null;
 
+    // Helper for review avatars
+    const buildAvatarUrl = (path) => {
+        if (!path) return null;
+        return path.startsWith("http") ? path : `${BASE_URL}backend/${path}`;
+    };
+
     // Images
     const imgPathsArr = Array.isArray(img_paths)
         ? img_paths.filter(Boolean)
@@ -330,7 +337,7 @@ export default function HouseListingGeneric() {
         { key: "trash", icon: trashUtilities, label: "Trash Removal" },
         { key: "electricity", icon: electricUtilities, label: "Electricity" },
         { key: "parking", icon: parkingUtilities, label: "Parking" },
-        { key: "laundry", icon: laundryUtilities, label: "Washer/Drier" },
+        { key: "laundry", icon: laundryUtilities, label: "Washer/Dryer" },
     ];
     const utilsList = Array.isArray(utils) ? utils : (typeof utils === "string" ? utils.split(",").map(s => s.trim()) : []);
     const activeUtilities = allUtilities.filter(u => utilsList.includes(u.key));
@@ -369,38 +376,48 @@ export default function HouseListingGeneric() {
         { key: "neighborhood", label: "Neighborhood", iconKey: "neighborhood", value: listing.neighborhood_rating ?? null, description: "Safety, cleanliness, and convenience of the area." },
         { key: "rent_price", label: "Rent Price", iconKey: "rent_price", value: listing.rent_price_rating ?? null, description: "Fairness of rent for the value provided." },
         { key: "wifi", label: "Wi-Fi", iconKey: "wifi", value: listing.wifi_rating ?? null, description: "Internet reliability and speed." },
+        {key: "parking", label: "Parking", iconKey: "parking", value: listing.parking_rating ?? null, description: "Availability, proximity, and ease of parking.",},
     ];
 
-    // Split categories for Grid Layout (4 top, 4 bottom - 1 empty)
-    const ratingCategoriesDisplay = [...ratingCategories, { key: "blank_slot" }];
-    const firstRow = ratingCategoriesDisplay.slice(0, 4);
-    const secondRow = ratingCategoriesDisplay.slice(4, 8);
+    // Split categories for Grid Layout (4 top, 4 bottom)
+    const firstRow = ratingCategories.slice(0, 4);
+    const secondRow = ratingCategories.slice(4, 8);
 
-    const renderRatingCard = (cat) => {
-        if (cat.key === "blank_slot") return <div key={cat.key} className={`${styles.ratingCard} ${styles.ratingCardEmpty}`} />;
-        
-        return (
-            <div key={cat.key} className={styles.ratingCard}>
-                <div className={styles.ratingTopRow}>
-                    <div className={styles.ratingLabelRow}>
-                        <span className={styles.ratingIcon}><CategoryIcon type={cat.iconKey} /></span>
-                        <span className={styles.ratingLabel}>{cat.label}</span>
-                    </div>
-                    <span className={cat.value != null ? styles.ratingValue : styles.ratingValueMuted}>
-                        {cat.value != null ? Number(cat.value).toFixed(1) : "—"}
-                    </span>
+    const renderRatingCard = (cat) => (
+        <div key={cat.key} className={styles.ratingCard}>
+            <div className={styles.ratingTopRow}>
+                <div
+                    className={styles.ratingLabelRowClickable}
+                    onClick={() => setActiveCategory(cat)}
+                >
+        <span className={styles.ratingIcon}>
+          <CategoryIcon type={cat.iconKey} />
+        </span>
+
+                    {/* Make label clickable */}
+                    <span className={styles.ratingLabelClickable}>
+          {cat.label}
+        </span>
                 </div>
-                <button type="button" className={styles.infoButton} onClick={() => setActiveCategory(cat)}>
-                    <span className={styles.infoIcon}>i</span>
-                </button>
+
+                <span
+                    className={
+                        cat.value != null ? styles.ratingValue : styles.ratingValueMuted
+                    }
+                >
+        {cat.value != null ? Number(cat.value).toFixed(1) : "—"}
+      </span>
             </div>
-        );
-    };
+        </div>
+    );
 
     // Reviews List (Fallback to LLcomments if no modern reviews exist)
     let reviews = [];
     if (Array.isArray(listing.reviews)) {
-        reviews = listing.reviews;
+        reviews = listing.reviews.map((rev) => ({
+            ...rev,
+            avatar_url: buildAvatarUrl(rev.avatar_url),
+        }));
     } else if (LLcomments) {
         reviews = [{
             id: 1,
@@ -411,7 +428,7 @@ export default function HouseListingGeneric() {
             avatar_url: avatarUrl || profilePic,
         }];
     }
-    
+
     const totalReviews = reviews.length;
     const MAX_INITIAL_REVIEWS = 3;
     const visibleReviews = showAllReviews ? reviews : reviews.slice(0, MAX_INITIAL_REVIEWS);
@@ -423,7 +440,6 @@ export default function HouseListingGeneric() {
 
             <main className={styles.page}>
                 <section className={styles.card}>
-
                     {/* Desktop Image Carousel + Map */}
                     <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
                         <div className={styles.imgPlusEdit}>
@@ -462,15 +478,21 @@ export default function HouseListingGeneric() {
 
                     {/* Details Column */}
                     <div className={styles.details}>
-                        <div className={styles.topButtons}>
-                            <SaveButton postId={numericId} isSaved={isSaved} onToggle={handleToggleSave}/>
+                        <div className={styles.titleRow}>
+                            <h1>{title}</h1>
+                            <div className={styles.topButtons}>
+                                <SaveButton
+                                    postId={numericId}
+                                    isSaved={isSaved}
+                                    onToggle={handleToggleSave}
+                                />
+                            </div>
                         </div>
-                        <h1>{title}</h1>
 
                         <div className={styles.topline}>
                             {rent && bed && (
                                 <h1 className={styles.price}>
-                                    ${rent}/month <span className={styles.sub}>(${Math.ceil(rent / bed)}/room)</span>
+                                    ${rent}/month
                                 </h1>
                             )}
                             {addr && <p className={styles.addr}>{addr}</p>}
@@ -515,12 +537,17 @@ export default function HouseListingGeneric() {
                             </div>
                         )}
 
-                        {description && <p className={styles.blurb}>{decodeHtml(description)}</p>}
+                        {description && (
+                            <div className={styles.section}>
+                                <h3 className={styles.h3}>Description:</h3>
+                                <p className={styles.blurb}>{decodeHtml(description)}</p>
+                            </div>
+                        )}
 
                         {/* Utilities */}
                         {utils && (
                             <div className={styles.section}>
-                                <h2 className={styles.h2}>Amenities/Utilities included:</h2>
+                                <h3 className={styles.h3}>Amenities/Utilities included:</h3>
                                 <div className={styles.amenitiesList}>
                                     {activeUtilities.map(u => (
                                         <div key={u.key} className={styles.amenItem}>
@@ -627,21 +654,37 @@ export default function HouseListingGeneric() {
                                         {visibleReviews.map((rev) => (
                                             <article key={rev.id} className={styles.reviewCard}>
                                                 <header className={styles.reviewHeader}>
-                                                    <img className={styles.reviewAvatar} src={rev.avatar_url || profilePic} alt="User" onError={(e) => e.currentTarget.src = profilePic} />
-                                                    <div className={styles.reviewMeta}>
-                                                        <div className={styles.reviewName}>{(rev.author_name || "Resident").replace(/^@/, "")}</div>
-                                                        <div className={styles.reviewSubline}>
-                                                            {rev.location && <span>{rev.location} • </span>}
-                                                            {rev.created_at && <span>{rev.created_at}</span>}
-                                                        </div>
-                                                        {rev.stars != null && (
-                                                            <div className={styles.reviewStarsRow}>
-                                                                {[...Array(5)].map((_, i) => (
-                                                                    <img key={i} src={i < rev.stars ? filledStar : emptyStar} className={styles.reviewStarIcon} alt="" />
-                                                                ))}
+                                                    <div className={styles.reviewTopRow}>
+                                                        <img
+                                                            className={styles.reviewAvatar}
+                                                            src={rev.avatar_url || profilePic}
+                                                            alt="User"
+                                                            onError={(e) => (e.currentTarget.src = profilePic)}
+                                                        />
+
+                                                        <div className={styles.reviewMeta}>
+                                                            <div className={styles.reviewName}>
+                                                                {(rev.author_name || "Resident").replace(/^@/, "")}
                                                             </div>
-                                                        )}
+                                                            <div className={styles.reviewSubline}>
+                                                                {rev.location && <span>{rev.location} • </span>}
+                                                                {rev.created_at && <span>{rev.created_at}</span>}
+                                                            </div>
+                                                        </div>
                                                     </div>
+
+                                                    {rev.stars != null && (
+                                                        <div className={styles.reviewStarsRow}>
+                                                            {[...Array(5)].map((_, i) => (
+                                                                <img
+                                                                    key={i}
+                                                                    src={i < rev.stars ? filledStar : emptyStar}
+                                                                    className={styles.reviewStarIcon}
+                                                                    alt=""
+                                                                />
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                 </header>
                                                 <p className={styles.reviewText}>{rev.text}</p>
                                             </article>
@@ -649,7 +692,7 @@ export default function HouseListingGeneric() {
                                     </div>
                                     {totalReviews > MAX_INITIAL_REVIEWS && (
                                         <button type="button" className={styles.showMoreBtn} onClick={() => setShowAllReviews(prev => !prev)}>
-                                            {showAllReviews ? "Show fewer reviews" : `Show all ${totalReviews} reviews`}
+                                            {showAllReviews ? "Show less" : `Show all ${totalReviews} reviews`}
                                         </button>
                                     )}
                                 </>
@@ -663,37 +706,24 @@ export default function HouseListingGeneric() {
                     </div>
                 </section>
 
-                
-
-
-
-                {/* Top Actions (Close/Reopen) */}
-                    {isCreator && (
-                        <div className={styles.topActions}>
-
-                        {/* Edit Button (Conditional) */}
+                {/* Edit and close listing buttons */}
                 {userId == creator && (
-                    <div className={styles.editButton}>
-                        <EditListingButton postId={post_id} />
+                    <div className={styles.bottomActionRow}>
+                        <button
+                            className={styles.editListingBtn}
+                            onClick={() => navigate(`/edit-listing/${post_id}`)}
+                        >
+                            Edit Listing
+                        </button>
+
+                        <button
+                            className={styles.closeListingBtn}
+                            onClick={() => setShowClosePopup(true)}
+                        >
+                            {closed ? "Re-open Listing" : "Close Listing"}
+                        </button>
                     </div>
                 )}
-
-
-                            <button
-                                className={closed ? styles.reopenButton : styles.closeButton}
-                                onClick={() => setShowClosePopup(true)}
-                            >
-                                {closed ? "Re-open" : "Close"} Listing
-                            </button>
-                        </div>
-                    )}
-
-                    {closed === 1 && !isCreator && (
-                        <div className={styles.topActions}>
-                            <span className={styles.closedStatus}>LISTING CLOSED</span>
-                        </div>
-                    )}
-
 
             </main>
 
