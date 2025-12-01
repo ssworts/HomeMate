@@ -895,7 +895,9 @@
 }
 
 .topButtons {
-  text-align: right;
+    margin-left: auto;          /* pushes bookmark to the far right */
+    display: flex;
+    align-items: center;
 }
 
 /* --- Responsive: keep it usable on phones --- */

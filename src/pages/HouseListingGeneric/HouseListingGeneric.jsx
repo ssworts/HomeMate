@@ -478,10 +478,16 @@ export default function HouseListingGeneric() {
 
                     {/* Details Column */}
                     <div className={styles.details}>
-                        <div className={styles.topButtons}>
-                            <SaveButton postId={numericId} isSaved={isSaved} onToggle={handleToggleSave}/>
+                        <div className={styles.titleRow}>
+                            <h1>{title}</h1>
+                            <div className={styles.topButtons}>
+                                <SaveButton
+                                    postId={numericId}
+                                    isSaved={isSaved}
+                                    onToggle={handleToggleSave}
+                                />
+                            </div>
                         </div>
-                        <h1>{title}</h1>
 
                         <div className={styles.topline}>
                             {rent && bed && (
