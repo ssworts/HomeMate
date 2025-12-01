@@ -337,7 +337,7 @@ export default function HouseListingGeneric() {
         { key: "trash", icon: trashUtilities, label: "Trash Removal" },
         { key: "electricity", icon: electricUtilities, label: "Electricity" },
         { key: "parking", icon: parkingUtilities, label: "Parking" },
-        { key: "laundry", icon: laundryUtilities, label: "Washer/Drier" },
+        { key: "laundry", icon: laundryUtilities, label: "Washer/Dryer" },
     ];
     const utilsList = Array.isArray(utils) ? utils : (typeof utils === "string" ? utils.split(",").map(s => s.trim()) : []);
     const activeUtilities = allUtilities.filter(u => utilsList.includes(u.key));
