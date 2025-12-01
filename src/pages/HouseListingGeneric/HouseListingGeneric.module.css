@@ -984,3 +984,27 @@
     margin-top: 18px;
     padding-top: 18px;
 }
+/* Share Button */
+.shareButton {
+    background: #ee3f3c;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.shareButton:hover {
+    background: #d3322f;
+}
+
+.shareIcon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}

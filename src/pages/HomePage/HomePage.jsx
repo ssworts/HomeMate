@@ -181,9 +181,41 @@ export default function HomePage() {
         if (!tags.every((t) => listing.tags.includes(t.toLowerCase()))) return false;
       }
       if (q) {
-        const addr = listing.address ? listing.address.toLowerCase() : "";
-        if (!addr.startsWith(q)) return false;
-      }
+  const addr = listing.address ? listing.address.toLowerCase() : "";
+
+  const safe = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  // -----------------------------------------
+  // CASE 1: USER SEARCHED NUMBERS ONLY
+  // -----------------------------------------
+  if (/^\d+$/.test(q)) {
+    const firstToken = addr.split(/\s+/)[0]; // house number only
+
+    // must start with the digits typed
+    const numRegex = new RegExp(`^${safe}`, "i");
+
+    if (!numRegex.test(firstToken)) return false;
+
+    return true;
+  }
+
+  // -----------------------------------------
+  // CASE 2: USER SEARCHED LETTERS
+  // -----------------------------------------
+
+  // Split all words
+  const words = addr.split(/\s+/);
+
+  // Find FIRST word beginning with a letter (skip house numbers)
+  const firstRealWord = words.find(w => /^[a-z]/i.test(w)) || "";
+
+  // must start with the letters typed
+  const letterRegex = new RegExp(`^${safe}`, "i");
+
+  if (!letterRegex.test(firstRealWord)) return false;
+}
+
+
       return true;
     });
 
