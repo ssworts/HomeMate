@@ -123,7 +123,7 @@ const NotificationList = () => {
       } catch (error) {
         console.error("Failed to fetch notifications:", error);
         // 2. Trigger Error Message on Fetch Fail
-        setMsg({ type: "error", text: "Unable to load notifications. Please try again later." });
+        setMsg({ type: "error", text: "Invalid session. Please login again" });
       } finally {
         setLoading(false);
       }

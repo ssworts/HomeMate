@@ -347,6 +347,24 @@
 	opacity: 0.75;
 }
 
+.alertError {
+  color: #EE3F3C;
+  background-color: #fef2f2;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  margin: 12px auto 0 auto;
+  font-weight: 500;
+  max-width: 300px;
+  border-style: solid;
+  border-color: #fecaca;
+  border-width: 1px;
+}
+
+.alertError p {
+  margin: 0;
+}
+
 .closedOverlay {
 	position: absolute;
 	top: 50%;

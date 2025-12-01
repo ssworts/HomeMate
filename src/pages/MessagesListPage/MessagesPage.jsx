@@ -40,7 +40,7 @@ export default function MessagesPage() {
                 clearErr();
             } catch (e) {
                 // Set the error message on failure
-                setErr("Failed to load conversations. Please try again later");
+                setErr("Invalid session. Please login again");
             } finally {
                 if (alive) setLoading(false);
             }

@@ -424,24 +424,6 @@ export default function HouseListingGeneric() {
             <main className={styles.page}>
                 <section className={styles.card}>
 
-                    {/* Top Actions (Close/Reopen) */}
-                    {isCreator && (
-                        <div className={styles.topActions}>
-                            <button
-                                className={closed ? styles.reopenButton : styles.closeButton}
-                                onClick={() => setShowClosePopup(true)}
-                            >
-                                {closed ? "Re-open" : "Close"} Listing
-                            </button>
-                        </div>
-                    )}
-
-                    {closed === 1 && !isCreator && (
-                        <div className={styles.topActions}>
-                            <span className={styles.closedStatus}>LISTING CLOSED</span>
-                        </div>
-                    )}
-
                     {/* Desktop Image Carousel + Map */}
                     <div className={`${styles.heroWrap} ${styles.desktopOnly}`}>
                         <div className={styles.imgPlusEdit}>
@@ -681,12 +663,38 @@ export default function HouseListingGeneric() {
                     </div>
                 </section>
 
-                {/* Edit Button (Conditional) */}
+                
+
+
+
+                {/* Top Actions (Close/Reopen) */}
+                    {isCreator && (
+                        <div className={styles.topActions}>
+
+                        {/* Edit Button (Conditional) */}
                 {userId == creator && (
                     <div className={styles.editButton}>
                         <EditListingButton postId={post_id} />
                     </div>
                 )}
+
+
+                            <button
+                                className={closed ? styles.reopenButton : styles.closeButton}
+                                onClick={() => setShowClosePopup(true)}
+                            >
+                                {closed ? "Re-open" : "Close"} Listing
+                            </button>
+                        </div>
+                    )}
+
+                    {closed === 1 && !isCreator && (
+                        <div className={styles.topActions}>
+                            <span className={styles.closedStatus}>LISTING CLOSED</span>
+                        </div>
+                    )}
+
+
             </main>
 
             {/* --- POPUPS --- */}
