@@ -46,6 +46,14 @@ function SharePopup({ postId, title, firstImage, onClose }) {
         const res = await fetch(`${BASE_URL}/backend/search_users.php?q=@${q}`, {
             credentials: "include",
         });
+
+        // 🔥 ADDED — check unauthorized
+        if (res.status === 401) {
+            setSentMsg("You must be logged in to search users.");
+            setTimeout(() => setSentMsg(""), 3000);
+            return;
+        }
+
         const data = await res.json();
         setResults(data || []);
     };
@@ -69,7 +77,8 @@ function SharePopup({ postId, title, firstImage, onClose }) {
         setSending(true);
 
         for (const receiver of selected) {
-            // 1. Ensure conversation exists
+
+            // -------- 1. Ensure conversation exists --------
             const convRes = await fetch(`${BASE_URL}/backend/messages/ensure_conversation.php`, {
                 method: "POST",
                 credentials: "include",
@@ -77,16 +86,24 @@ function SharePopup({ postId, title, firstImage, onClose }) {
                 body: JSON.stringify({ other_user_id: receiver.id })
             });
 
+            // 🔥 ADDED — handle unauthorized user
+            if (convRes.status === 401) {
+                setSending(false);
+                setSentMsg("You must be logged in to share listings.");
+                setTimeout(() => setSentMsg(""), 3000);
+                return;
+            }
+
             const convData = await convRes.json();
             if (!convData.conversation_id) continue;
 
-            // 2. Build message
+            // -------- 2. Build message --------
             const msgBody =
 `Shared Listing: ${title}
 https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/houseListing/${postId}`;
 
-            // 3. Send message
-            await fetch(`${BASE_URL}/backend/messages/send_message.php`, {
+            // -------- 3. Send message --------
+            const sendRes = await fetch(`${BASE_URL}/backend/messages/send_message.php`, {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
@@ -96,7 +113,15 @@ https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/houseListing/${post
                 })
             });
 
-            // 4. Notification
+            // 🔥 ADDED — handle unauthorized case
+            if (sendRes.status === 401) {
+                setSending(false);
+                setSentMsg("You must be logged in to share listings.");
+                setTimeout(() => setSentMsg(""), 3000);
+                return;
+            }
+
+            // -------- 4. Notification --------
             await fetch(`${BASE_URL}/backend/add_notification.php`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -108,9 +133,7 @@ https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/houseListing/${post
         }
 
         setSending(false);
-        setSentMsg("Message sent ✔️");
-
-        // clear after 3 seconds
+        setSentMsg("Message sent");
         setTimeout(() => setSentMsg(""), 3000);
     };
 
@@ -171,7 +194,7 @@ https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/houseListing/${post
                     {sending ? "Sending…" : "Send"}
                 </button>
 
-                {/* SUCCESS MESSAGE */}
+                {/* SUCCESS / ERROR MESSAGE */}
                 {sentMsg && <div className={styles.sentMsg}>{sentMsg}</div>}
             </div>
         </div>
