@@ -87,10 +87,16 @@ for (const receiver of selected) {
     });
 
     if (convRes.status === 401) {
-        setSending(false);
-        setSentMsg("LOGIN_REQUIRED");
-        return;
-    }
+    setSending(false);
+    setSentMsg("LOGIN_REQUIRED");
+
+    setTimeout(() => {
+        setSentMsg("");
+    }, 3000);
+
+    return;
+}
+
 
     const convData = await convRes.json();
     if (!convData.conversation_id) continue;
@@ -194,10 +200,16 @@ https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/houseListing/${post
 
                 {/* SUCCESS / ERROR MESSAGE */}
 {sentMsg && (
-    <div className={styles.sentMsg}>
+    <div
+        className={
+            sentMsg === "LOGIN_REQUIRED"
+                ? styles.errorMsg
+                : styles.sentMsg
+        }
+    >
         {sentMsg === "LOGIN_REQUIRED" ? (
             <>
-                 Please log in to share listings —{" "}
+                Please log in to share listings —{" "}
                 <span
                     className={styles.loginLink}
                     onClick={() =>
@@ -213,6 +225,7 @@ https://aptitude.cse.buffalo.edu/CSE442/2025-Fall/cse-442d/#/houseListing/${post
         )}
     </div>
 )}
+
 
 
 
