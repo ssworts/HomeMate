@@ -146,13 +146,26 @@
     color: #888;
     font-size: 15px;
 }
+.errorMsg {
+    background: #fde2e2;       /* light red background */
+    color: #d0342c;            /* red text */
+    border: 1px solid #f5b5b5; /* border tone */
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    margin-top: 12px;
+    text-align: center;
+}
+
 .loginLink {
-    color: #ee3f3c;
-    font-weight: 700;
+    color: #ee3f3c;           /* brand red */
     text-decoration: underline;
+    font-weight: 700;
     cursor: pointer;
 }
+
 .loginLink:hover {
-    color: #c73632;
+    color: #c02c29;           /* darker on hover */
 }
 
