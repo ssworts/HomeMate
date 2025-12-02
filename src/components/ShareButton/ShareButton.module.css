@@ -146,4 +146,13 @@
     color: #888;
     font-size: 15px;
 }
+.loginLink {
+    color: #ee3f3c;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.loginLink:hover {
+    color: #c73632;
+}
 
