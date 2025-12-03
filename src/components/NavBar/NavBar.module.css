@@ -1,4 +1,4 @@
-/* --- ADDED: Desktop Layout Styles --- */
+/* --- Desktop Layout Styles --- */
 .headerWrap {
     display: flex;
     align-items: center;
@@ -19,11 +19,42 @@
     align-items: center;
     gap: 10px;
 }
-/* --- End of Desktop Styles --- */
-
 
 .navShowIcon {
     display: none;
+}
+
+/* --- Notification Badge Styles --- */
+.notificationBadge {
+    position: absolute;
+    top: 0px;
+    right: -8px;
+    background-color: #004080;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 10px;
+    min-width: 10px;
+    text-align: center;
+    box-shadow: 0 0 0 2px #EE3F3C; /* Red ring for visibility on red bar */
+}
+
+/* --- NEW: Messages unread dot --- */
+.messageIconWrap {
+    position: relative;
+}
+
+.unreadMessageDot {
+    position: absolute;
+    top: 0px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #004080;
+    box-shadow: 0 0 0 2px #EE3F3C;
 }
 
 /* --- UPDATED: Media Query --- */
@@ -32,28 +63,38 @@
         display: none;
     }
 
-    /* This is the key fix: */
     .headerWrap {
-        flex-direction: column; /* Stacks logo and nav vertically */
-        align-items: center;    /* Centers both items horizontally */
+        flex-direction: column;
+        align-items: center;
         padding: 10px 14px;
-        gap: 10px;              /* Space between logo row and icon row */
+        gap: 10px;
     }
 
     .brand {
-        margin-left: 0; /* Remove negative margin on mobile */
+        margin-left: 0;
     }
 
     .navShowIcon {
         display: inline-block;
     }
+
     .homeLinkIcon {
         margin-left: 16px;
     }
-    .navbarLinks {
-        gap: 20px !important;  /* slightly more space between icons */
+
+    /* Mobile-specific badge adjustment */
+    .notificationBadge {
+        top: -2px;
+        right: -8px;
+    }
+
+    /* Slight tweak if you want the dot a bit higher on mobile */
+    .unreadMessageDot {
+        top: -2px;
+        right: -2px;
     }
 }
+
 /* desktop spacing */
 .navbarLinks {
     display: flex;
@@ -61,9 +102,8 @@
     gap: 30px; /* roomy on desktop */
 }
 
-/* tighten icons on phones */
-@media (max-width: 600px) {
-    .navbarLinks {
-        gap: 10px !important;
-    }
+@media (max-width: 640px) {
+  .iconRow, .navIcons, .rightIcons {  /* use whatever class you have */
+    gap: 16px;            /* more space between nav icons */
+  }
 }

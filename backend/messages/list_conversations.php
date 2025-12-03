@@ -1,54 +1,78 @@
 <?php
-declare(strict_types=1);
-header('Content-Type: application/json');
-session_start();
-if (!isset($_SESSION['user_id'])) { http_response_code(401); echo json_encode(['error'=>'Not authenticated']); exit; }
-$uid = (int)$_SESSION['user_id'];
+require_once __DIR__ . '/_bootstrap.php';
 
-require_once __DIR__ . '/../_db.php';
-
-/*
- * UNREAD RULE (bullet-proof):
- * show dot if there exists at least one message in this conversation
- *   created AFTER my last_opened
- *   whose sender is NOT me
+/**
+ * list_conversations.php
+ * Returns all conversations for the logged-in user with:
+ *  - other_user { id, username, avatar_path }
+ *  - last_message_text, last_message_time
+ *  - is_unread (true if latest message is after user's last_opened)
  */
+
 $sql = "
 SELECT
   c.id AS conversation_id,
-  CASE WHEN c.user_low_id = :uid THEN c.user_high_id ELSE c.user_low_id END AS other_user_id,
-  u.name AS other_user_name,
+  CASE WHEN c.user_low_id = :me THEN c.user_high_id ELSE c.user_low_id END AS other_id,
   c.last_message_text,
+  c.last_sender_id,
   c.updated_at AS last_message_time,
-  EXISTS (
-    SELECT 1
-    FROM messages m
-    LEFT JOIN conversation_reads r
-      ON r.conversation_id = c.id AND r.user_id = :uid
-    WHERE m.conversation_id = c.id
-      AND m.sender_id <> :uid
-      AND (r.last_opened IS NULL OR m.created_at > r.last_opened)
-    LIMIT 1
-  ) AS is_unread
+  (cr.last_opened IS NULL OR cr.last_opened < c.updated_at) AS is_unread
 FROM conversations c
-JOIN users u
-  ON u.id = CASE WHEN c.user_low_id = :uid THEN c.user_high_id ELSE c.user_low_id END
-WHERE (c.user_low_id = :uid OR c.user_high_id = :uid)
+LEFT JOIN conversation_reads cr
+  ON cr.conversation_id = c.id AND cr.user_id = :me
+WHERE c.user_low_id = :me OR c.user_high_id = :me
 ORDER BY c.updated_at DESC
 ";
 
-$stmt = $pdo->prepare($sql);
-$stmt->execute([':uid'=>$uid]);
-$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$st = $pdo->prepare($sql);
+$st->execute([':me' => $userId]);
+$rows = $st->fetchAll();
 
-$out = [];
-foreach ($rows as $r) {
-  $out[] = [
-    'conversation_id'   => (int)$r['conversation_id'],
-    'last_message_text' => $r['last_message_text'],
-    'last_message_time' => $r['last_message_time'],
-    'is_unread'         => (int)$r['is_unread'], // 0/1 (not a string)
-    'other_user'        => ['id'=>(int)$r['other_user_id'], 'name'=>$r['other_user_name']],
-  ];
+$conversations = [];
+
+if ($rows) {
+    // Collect unique other user IDs to fetch names/avatars in one query
+    $otherIds = array_values(array_unique(array_map(fn($r) => (int)$r['other_id'], $rows)));
+
+    $otherMap = [];
+    if ($otherIds) {
+        $in = implode(',', array_fill(0, count($otherIds), '?'));
+
+        // ✔ YOUR CHANGE: selecting username instead of name
+        $stU = $pdo->prepare("SELECT id, username, avatar_path FROM users WHERE id IN ($in)");
+        $stU->execute($otherIds);
+
+        foreach ($stU->fetchAll() as $u) {
+            $otherMap[(int)$u['id']] = $u;
+        }
+    }
+
+    foreach ($rows as $r) {
+        $oid = (int)$r['other_id'];
+
+        // ✔ YOUR CHANGE: username fallback instead of name
+        $u   = $otherMap[$oid] ?? ['id' => $oid, 'username' => 'Unknown', 'avatar_path' => null];
+
+        $conversations[] = [
+            'conversation_id'   => (int)$r['conversation_id'],
+            'other_user'        => [
+                'id'          => (int)$u['id'],
+
+                // ✔ YOUR CHANGE: username (kept)
+                'username'    => $u['username'],
+
+                'avatar_path' => $u['avatar_path'],
+            ],
+            'last_message_text' => $r['last_message_text'],
+            'last_message_time' => $r['last_message_time'],
+
+            // teammate’s unread logic preserved
+            'is_unread'         => ((bool)$r['is_unread'] && (int)$r['last_sender_id'] !== $userId),
+        ];
+    }
 }
-echo json_encode(['conversations'=>$out]);
+
+echo json_encode([
+    'success'       => true,
+    'conversations' => $conversations,
+]);

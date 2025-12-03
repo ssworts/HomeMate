@@ -43,6 +43,18 @@
   background-color: #d72c2a;
 }
 
+/* ------- COMMENTS LOCKED MESSAGE (KEEP FROM TEAMMATES) ------- */
+.lockedMessage {
+  padding: 12px 15px;
+  background-color: #ffeaea;
+  border: 1px solid #ee3f3c;
+  color: #a02825;
+  border-radius: 8px;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
 /* Each comment card */
 .commentCard {
   display: flex;
@@ -100,30 +112,28 @@
 /* ------- THREAD INDENTATION (VERTICAL SPREAD) ------- */
 .replyBlock {
   position: relative;
-  margin-left: 18px;              /* slight indent */
-  padding-left: 14px;
-  border-left: 2px solid #e2e2e2;
-  max-width: calc(100% - 20px);
+  margin-left: 0;
+  padding-left: 0;
+  border-left: none;
+  max-width: 100%;
   box-sizing: border-box;
 }
 
-/* Stop deep nesting from pushing right — spread downwards instead */
 .replyBlock .replyBlock {
-  margin-left: 0;                 /* no extra horizontal push */
-  padding-left: 18px;
-  border-left: 1.5px solid #e5e5e5;
-  margin-top: 14px;               /* stack vertically */
+  margin-left: 0;
+  padding-left: 0;
+  border-left: none;
+  margin-top: 14px;
   max-width: 100%;
 }
 
-/* Keep cards from overflowing */
+/* Prevent overflow */
 .commentCard {
   max-width: 100%;
   word-wrap: break-word;
-  box-sizing: border-box;
 }
 
-/* Keep reply input aligned within boundaries */
+/* Reply Input */
 .replyInputRow {
   display: flex;
   gap: 10px;
@@ -139,15 +149,54 @@
   border-radius: 10px;
   border: 1.5px solid #ccc;
   font-size: 15px;
-  box-sizing: border-box;
 }
 
-/* Light alternating background to visually separate levels */
-.replyBlock[data-depth="1"] .commentCard { background: #fcfcfc; }
-.replyBlock[data-depth="2"] .commentCard { background: #f9f9f9; }
-.replyBlock[data-depth="3"] .commentCard { background: #f6f6f6; }
+/* Highlight selected comment */
+.highlighted {
+  border: 2px solid #1ca7f7;
+  background-color: #b1dffa;
+  box-shadow: 0 0 8px rgba(0, 110, 255, 0.5);
+  transition: all 0.3s ease-in-out;
+}
 
-/* Responsive behavior */
+.replyBlock .highlighted {
+  background-color: #b1dffa !important;
+}
+
+/* === YOUR CUSTOM STYLES FOR MENTION LINKS === */
+.underline {
+  text-decoration: underline;
+  color: #ee3f3c;
+  cursor: pointer;
+}
+
+.commentProfileLink {
+  color: #ee3f3c;
+  font-weight: 600;
+}
+
+.errorContainer {
+  margin-top: 20px;
+  width: 100%;
+}
+
+.alertError {
+  color: #991b1b;
+  background-color: #fef2f2;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 500;
+  border-style: solid;
+  border-color: #fecaca;
+  border-width: 1px;
+  /*width: 100%;*/
+  max-width: 300px;
+  box-sizing: border-box;
+  margin: 0 auto 0 auto;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
   .replyBlock {
     margin-left: 12px;
@@ -161,7 +210,6 @@
     padding-left: 12px;
     border-left: 1px solid #eee;
     margin-top: 10px;
-    max-width: 100%;
   }
 
   .replyInputRow {

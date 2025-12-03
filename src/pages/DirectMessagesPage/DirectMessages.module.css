@@ -1,3 +1,4 @@
+
 /* keep this as-is from before */
 .pageWrap {
     height: 100vh;
@@ -30,49 +31,49 @@
 
 
 .backBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  transition: transform 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    transition: transform 0.1s ease;
 }
 .backBtn:hover {
-  transform: scale(1.05);
+    transform: scale(1.05);
 }
 .backIcon {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  filter: brightness(0) saturate(100%) invert(9%) sepia(0%) saturate(0%)
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    filter: brightness(0) saturate(100%) invert(9%) sepia(0%) saturate(0%)
     hue-rotate(204deg) brightness(92%) contrast(91%);
 }
 .backBtn:hover .backIcon {
-  filter: brightness(0) saturate(100%) invert(36%) sepia(67%) saturate(5369%)
+    filter: brightness(0) saturate(100%) invert(36%) sepia(67%) saturate(5369%)
     hue-rotate(342deg) brightness(100%) contrast(95%);
 }
 
 .threadInfo {
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 }
 .threadName {
-  font-size: 22px;
-  font-weight: 700;
-  color: #111;
-  line-height: 1.1;
-  cursor: pointer;
+    font-size: 22px;
+    font-weight: 700;
+    color: #111;
+    line-height: 1.1;
+    cursor: pointer;
 }
 .threadName:hover {
-  text-decoration: underline;
-  color: #ee3f3c;
+    text-decoration: underline;
+    color: #ee3f3c;
 }
 .threadSub {
-  font-size: 14px;
-  color: #555;
-  margin-top: 2px;
+    font-size: 14px;
+    color: #555;
+    margin-top: 2px;
 }
 
 .chatWrap {
@@ -114,6 +115,11 @@
     border: 1px solid rgba(0, 0, 0, 0.08);
     font-size: 18px;
     color: #1a1a1a;
+
+    /* 👇 add these 👇 */
+    white-space: pre-wrap;        /* keep line breaks, allow wrapping */
+    overflow-wrap: break-word;    /* break long words */
+    word-break: break-word;       /* extra safety for super-long strings */
 }
 
 /* ⬇️ Keep the input visible without position:sticky (scroller handles the scroll) */
@@ -206,30 +212,3 @@
     color: #991b1b;
     border: 1px solid #fecaca;
 }
-/* scroller: prevent horizontal scroll from long words */
-.scroller {
-  overflow-y: auto;
-  overflow-x: hidden;            /* ⟵ add */
-  padding: 22px 8px 12px;
-}
-
-/* bubble: force wrap for very long strings */
-.bubble {
-  background: #d9d9d9;
-  border-radius: 16px;
-  padding: 12px 14px;
-  max-width: min(680px, 85%);    /* optional: slightly narrower cap */
-  line-height: 1.35;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.12);
-  border: 1px solid rgba(0,0,0,0.08);
-  font-size: 18px;
-  color: #1a1a1a;
-
-  /* NEW: wrapping rules for single mega-words */
-  white-space: pre-wrap;         /* keep manual line breaks */
-  overflow-wrap: anywhere;       /* modern, breaks anywhere if needed */
-  word-break: break-word;        /* fallback for older engines */
-  hyphens: auto;                 /* optional: nicer hyphenation */
-}
-
-

@@ -16,7 +16,7 @@
   border-radius: 20px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   padding: 2.5rem 3rem;
-  max-width: 800px;
+  max-width: 1100px;
   width: 100%;
   text-align: center;
 }
@@ -115,6 +115,28 @@
 .messageBtn:hover {
   transform: scale(1.03);
   background-color: #d53432;
+}
+
+.errorContainer {
+  /* Retained for consistent top margin and layout */
+  margin-top: 20px;
+  width: 100%;
+}
+
+.alertError {
+  /* New styles provided by user */
+  color: #991b1b;
+  background-color: #fef2f2;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 500;
+  border-style: solid;
+  border-color: #fecaca;
+  border-width: 1px;
+  max-width: 300px; /* Constrains size */
+  box-sizing: border-box;
+  margin: 0 auto 0 auto; /* Centers the error box */
 }
 
 /* Responsive */

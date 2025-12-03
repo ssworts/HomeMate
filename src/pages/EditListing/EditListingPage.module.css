@@ -1,0 +1,36 @@
+.title {
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+body
+{
+    background-color: #f7f7f7;
+}
+
+.pageWrapper {
+    display: flex;
+    justify-content: center;
+    padding: 2rem 1rem; /* Top/Bottom padding, Side padding */
+    min-height: 100vh;
+}
+
+.contentBox {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px #0000000f;
+    /*padding: 2rem;*/
+    padding: 24px 22px 56px;
+    width: 100%;
+    max-width: 1100px; /* Limits width so it doesn't stretch too far on large screens */
+    height: fit-content;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) 
+{
+   .pageWrapper
+   {
+    padding: 0%;
+   }
+}

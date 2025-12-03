@@ -19,15 +19,15 @@ export default function CreateListingPage() {
         mode: "onSubmit",
     });
 
+    // UPDATED: Clear field-level validation errors after 5 seconds (was 3000)
     useEffect(() => {
         if (Object.keys(errors).length > 0) {
             const timer = setTimeout(() => {
                 clearErrors();
-            }, 3000);
+            }, 5000);
             return () => clearTimeout(timer);
         }
-    }, [submitCount, errors]);
-
+    }, [submitCount, errors, clearErrors]);
 
     const navigate = useNavigate();
 
@@ -43,16 +43,26 @@ export default function CreateListingPage() {
         e.target.value = "";
     };
 
-
     const nonNegativeRule = {
         validate: (value) =>
             Number(value) >= 0 || "Numerical inputs cannot be negative",
     };
 
-
     // 🔔 Same pattern as SettingsPage: flash banner (success/error)
     const [flash, setFlash] = useState({ type: "", text: "" });
     const showFlash = (text, type = "error") => setFlash({ type, text });
+
+    // NEW: useEffect hook to dismiss flash error messages after 5 seconds
+    useEffect(() => {
+        if (flash.text && flash.type === "error") {
+            const timer = setTimeout(() => {
+                setFlash({ type: "", text: "" }); // Clear the message
+            }, 5000); 
+
+            // Cleanup function to clear the timeout if the component unmounts or flash changes
+            return () => clearTimeout(timer);
+        }
+    }, [flash]);
 
     const onError = () => {
         showFlash("Please fill out all required fields", "error");
@@ -64,7 +74,6 @@ export default function CreateListingPage() {
             e.preventDefault();
         }
     };
-
 
     async function onSubmit(data) {
         const formData = new FormData();
@@ -101,11 +110,10 @@ export default function CreateListingPage() {
             }
         }
 
-// ✅ Append files after collecting the rest of the data
+        // ✅ Append files after collecting the rest of the data
         selectedImages.forEach((file) => {
             formData.append("images[]", file);
         });
-
 
         try {
             const res = await fetch(`${BASE_URL}backend/create_listing.php`, {
@@ -140,7 +148,7 @@ export default function CreateListingPage() {
             className={styles.component}
             noValidate
         >
-            <div className={styles.inputGroup}>
+            <div className="input-group">
                 <label htmlFor="title">Title</label>
                 <input
                     id="title"
@@ -155,7 +163,7 @@ export default function CreateListingPage() {
                 {errors.title && <p className={styles.fieldError}>{errors.title.message}</p>}
             </div>
 
-            <div className={styles.inputGroup}>
+            <div className="input-group">
                 <label htmlFor="rent">Rent</label>
                 <input
                     type="number"
@@ -175,7 +183,7 @@ export default function CreateListingPage() {
                 {errors.rent && <p className={styles.fieldError}>{errors.rent.message}</p>}
             </div>
 
-            <div className={styles.inputGroup}>
+            <div className="input-group">
                 <label htmlFor="address1">Address</label>
                 <input
                     id="address1"
@@ -186,7 +194,10 @@ export default function CreateListingPage() {
                     placeholder="Street Address"
                     aria-invalid={!!errors.addressLine1}
                 />
-                <input
+               
+            </div>
+            <div className="input-group">
+                 <input
                     id="address2"
                     {...register("addressLine2", {
                         maxLength: { value: 100, message: "Address cannot exceed 100 characters" },
@@ -202,7 +213,7 @@ export default function CreateListingPage() {
                 )}
             </div>
 
-            <div className={styles.inputGroup}>
+            <div className="input-group">
                 <label htmlFor="images">Upload Photo</label>
                 <input
                     type="file"
@@ -235,7 +246,7 @@ export default function CreateListingPage() {
             </div>
 
 
-            <div className={`${styles.inputGroup} ${styles.utilitiesGroup}`}>
+            <div className={`${styles.formGroup} ${styles.utilitiesGroup}`}>
                 <label>Utilities/Amenities Included</label>
                 <div>
                     <div>
@@ -297,74 +308,82 @@ export default function CreateListingPage() {
                 </div>
             </div>
 
-            <div className={styles.inputGroup}>
-                <label htmlFor="bedrooms"># Bedrooms</label>
-                <input
-                    type="number"
-                    id="bedrooms"
-                    {...register("bedrooms", {
-                        required: "# Bedrooms is required",
-                        min: { value: 1, message: "# Bedrooms must be at least 1" },
-                        ...nonNegativeRule,
-                    })}
-                    onKeyDown={preventInvalidNumericInput}
-                    onInput={(e) => {
-                        if (e.target.value < 0) e.target.value = 0;
-                    }}
-                    placeholder="# Bedrooms"
-                    aria-invalid={!!errors.bedrooms}
-                />
+            {/* Group Bedrooms, Bathrooms, and Size into two rows */}
+            <div className={styles.row}>
+                <div className={`${styles.half} input-group`}>
+                    <label htmlFor="bedrooms"># Bedrooms</label>
+                    <input
+                        type="number"
+                        id="bedrooms"
+                        {...register("bedrooms", {
+                            required: "# Bedrooms is required",
+                            min: { value: 1, message: "# Bedrooms must be at least 1" },
+                            ...nonNegativeRule,
+                        })}
+                        onKeyDown={preventInvalidNumericInput}
+                        onInput={(e) => {
+                            if (e.target.value < 0) e.target.value = 0;
+                        }}
+                        placeholder="# Bedrooms"
+                        aria-invalid={!!errors.bedrooms}
+                    />
 
-                {errors.bedrooms && (
-                    <p className={styles.fieldError}>{errors.bedrooms.message}</p>
-                )}
+                    {errors.bedrooms && (
+                        <p className={styles.fieldError}>{errors.bedrooms.message}</p>
+                    )}
+                </div>
+
+                <div className={`${styles.half} input-group`}>
+                    <label htmlFor="bathrooms"># Bathrooms</label>
+                    <input
+                        type="number"
+                        id="bathrooms"
+                        {...register("bathrooms", {
+                            required: "# Bathrooms is required",
+                            min: { value: 1, message: "# Bathrooms must be at least 1" },
+                            ...nonNegativeRule,
+                        })}
+                        onKeyDown={preventInvalidNumericInput}
+                        onInput={(e) => {
+                            if (e.target.value < 0) e.target.value = 0;
+                        }}
+                        placeholder="# Bathrooms"
+                        aria-invalid={!!errors.bathrooms}
+                    />
+                    {errors.bathrooms && (
+                        <p className={styles.fieldError}>{errors.bathrooms.message}</p>
+                    )}
+                </div>
             </div>
 
-            <div className={styles.inputGroup}>
-                <label htmlFor="bathrooms"># Bathrooms</label>
-                <input
-                    type="number"
-                    id="bathrooms"
-                    {...register("bathrooms", {
-                        required: "# Bathrooms is required",
-                        min: { value: 1, message: "# Bathrooms must be at least 1" },
-                        ...nonNegativeRule,
-                    })}
-                    onKeyDown={preventInvalidNumericInput}
-                    onInput={(e) => {
-                        if (e.target.value < 0) e.target.value = 0;
-                    }}
-                    placeholder="# Bathrooms"
-                    aria-invalid={!!errors.bathrooms}
-                />
-                {errors.bathrooms && (
-                    <p className={styles.fieldError}>{errors.bathrooms.message}</p>
-                )}
+            <div className={styles.row}>
+                <div className={`${styles.half} input-group`}>
+                    <label htmlFor="square_foot">Size (sqft)</label>
+                    <input
+                        type="number"
+                        id="square_foot"
+                        {...register("square_foot", {
+                            required: "Size is required",
+                            min: { value: 1, message: "Size must be at least 1 sqft" },
+                            ...nonNegativeRule,
+                        })}
+                        onKeyDown={preventInvalidNumericInput}
+                        onInput={(e) => {
+                            if (e.target.value < 0) e.target.value = 0;
+                        }}
+                        placeholder="Size in sqft"
+                        aria-invalid={!!errors.square_foot}
+                    />
+                    {errors.square_foot && (
+                        <p className={styles.fieldError}>{errors.square_foot.message}</p>
+                    )}
+                </div>
+                <div className={styles.half}>
+                    {/* Empty half for alignment */}
+                </div>
             </div>
-
-            <div className={styles.inputGroup}>
-                <label htmlFor="square_foot">Size (sqft)</label>
-                <input
-                    type="number"
-                    id="square_foot"
-                    {...register("square_foot", {
-                        required: "Size is required",
-                        min: { value: 1, message: "Size must be at least 1 sqft" },
-                        ...nonNegativeRule,
-                    })}
-                    onKeyDown={preventInvalidNumericInput}
-                    onInput={(e) => {
-                        if (e.target.value < 0) e.target.value = 0;
-                    }}
-                    placeholder="Size in sqft"
-                    aria-invalid={!!errors.square_foot}
-                />
-                {errors.square_foot && (
-                    <p className={styles.fieldError}>{errors.square_foot.message}</p>
-                )}
-            </div>
-
-            <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
+            
+            <div className="input-group">
                 <label htmlFor="description">Description</label>
                 <textarea
                     id="description"
@@ -374,17 +393,20 @@ export default function CreateListingPage() {
                     })}
                     placeholder="Describe the neighborhood, commute, roommates, utilities, etc."
                     aria-invalid={!!errors.description}
+                    className={styles.descriptionTextarea}
+                    rows={8}
+                    style={{ resize: "vertical" }}
                 />
                 {errors.description && (
                     <p className={styles.fieldError}>{errors.description.message}</p>
                 )}
             </div>
 
-            <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
+            <div className="input-group">
                 <TagsInput control={control} name="tags" label="Tags (e.g., vegetarian, dog, cat)" />
             </div>
 
-            <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
+            <div className="input-group">
                 <Controller
                     name="roommates"
                     control={control}
@@ -394,17 +416,18 @@ export default function CreateListingPage() {
                 />
             </div>
 
-            <div className={styles.inputGroup}>
+            {/* This div is now a custom group for the rating/comments */}
+            <div className={styles.ratingGroup}>
                 <Controller
                     name="landlord_rating"
                     control={control}
                     rules={{
-                        required: "Landlord rating is required",
-                        validate: (v) => v > 0 || "Landlord rating is required",
+                        required: "Roomates rating is required",
+                        validate: (v) => v > 0 || "Roomates rating is required",
                     }}
                     render={({ field }) => (
                         <div>
-                            <label>Landlord Rating</label>
+                            <label>Roomates Rating</label>
                             <br />
                             <Rating
                                 emptySymbol={<span style={{ fontSize: "2rem", color: "#ccc" }}>☆</span>}
@@ -419,15 +442,18 @@ export default function CreateListingPage() {
                     )}
                 />
 
-                <div className={styles.comments}>
-                    <label htmlFor="comments">Comments</label>
+                <div className="input-group">
+                    <label htmlFor="comments">Roommate Comments</label>
                     <textarea
                         id="comments"
                         {...register("comments", {
                             maxLength: { value: 500, message: "Comments cannot exceed 500 characters" },
                         })}
-                        placeholder="Landlord comments"
+                        placeholder="Tell us what your roommates are like (lifestyle, cleanliness, noise habits, schedules, personalities, etc.)"
                         aria-invalid={!!errors.comments}
+                        className={styles.commentsTextarea}
+                        rows={4}
+                        style={{ resize: "vertical" }}
                     />
                     {errors.comments && (
                         <p className={styles.fieldError}>{errors.comments.message}</p>

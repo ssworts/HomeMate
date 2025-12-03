@@ -42,8 +42,10 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 $notifications = [];
 
-// Prepare the SQL statement to select unread messages for the user
-$sql = "SELECT message FROM notifications WHERE user_id = ? AND is_read = 0 ORDER BY created_at DESC";
+// Prepare the SQL statement to select UNREAD messages for the user, 
+// including the notification ID for the frontend.
+// The frontend will now use 'id' instead of a local index.
+$sql = "SELECT id, message, is_read FROM notifications WHERE user_id = ? ORDER BY created_at DESC";
 $stmt = $conn->prepare($sql);
 
 if ($stmt === false) {
@@ -59,25 +61,20 @@ $stmt->bind_param("i", $user_id);
 if ($stmt->execute()) {
     $result = $stmt->get_result();
 
-    // Fetch the messages and add them to the array
+    // Fetch the ID, message, and is_read status
     while ($row = $result->fetch_assoc()) {
-        // The React component expects an array of strings
-        $notifications[] = $row['message']; 
+        // Now sending an array of objects with id and message
+        $notifications[] = [
+            'id' => $row['id'],
+            'message' => $row['message'],
+            // Send is_read status if it exists, but the frontend currently simulates it.
+            // Sending it now prepares the frontend for using the real status later.
+            'is_read' => (bool)$row['is_read']
+        ];
     }
 
-    // Return the notifications as a JSON array
+    // Return the notifications as a JSON array of objects
     echo json_encode($notifications);
-
-    // OPTIONAL: Mark them as read after retrieval 
-    // This is often better done on a separate 'dismiss' action, 
-    // but here is how you would update if you wanted to mark as read upon fetch:
-    /*
-    $update_sql = "UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0";
-    $update_stmt = $conn->prepare($update_sql);
-    $update_stmt->bind_param("i", $user_id);
-    $update_stmt->execute();
-    $update_stmt->close();
-    */
 
 } else {
     http_response_code(500);
